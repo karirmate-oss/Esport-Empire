@@ -1,0 +1,39 @@
+# Lambang logam untuk hero yang belum punya ilustrasi. Nama file sama, jadi otomatis tergantikan saat gambar masuk.
+from playwright.sync_api import sync_playwright as P
+from PIL import Image
+import io,sys
+C={0:('#c9774f','#5a2a1c'),1:('#4fae8a','#143f33'),2:('#9a80dc','#33245f'),3:('#d3a24a','#55390f')}
+G={
+'Badak':(0,'<path d="M50 12c3 24 10 34 26 44-4 18-12 28-26 34-14-6-22-16-26-34 16-10 23-20 26-44z"/><path class="d" d="M50 34c2 12 6 18 13 24-3 10-7 15-13 19-6-4-10-9-13-19 7-6 11-12 13-24z"/><path d="M14 40c2 12 6 18 12 22l-2 8c-9-6-13-16-10-30zM86 40c-2 12-6 18-12 22l2 8c9-6 13-16 10-30z"/>'),
+'Paket':(0,'<path d="M50 14 84 30v38L50 86 16 68V30z"/><path class="d" d="M50 46v34L22 65V34zM78 34v31L54 77V46z"/><path d="M32 22l34 17v14l-8 4V44L24 27z"/>'),
+'Lampu':(0,'<path d="M38 24a12 12 0 0 1 24 0h-6a6 6 0 0 0-12 0zM32 26h36l-6 9H38zM36 38h28l7 34H29zM26 75h48v9H26z"/><path class="d" d="M50 43c8 9 10 14 7 20-3 6-11 6-14 0-3-6 1-10 7-20z"/>'),
+'Raja':(0,'<path d="M12 32l20 18 18-32 18 32 20-18-9 42H21zM21 78h58v9H21z"/><path class="d" d="M50 52l7 9-7 9-7-9zM32 60l4 5-4 5-4-5zM68 60l4 5-4 5-4-5z"/>'),
+'Jauh':(0,'<path d="M16 58 62 24l10 14-46 34zM64 20l10-7 14 20-10 7zM40 66l8-6 18 28h-9zM36 68l-14 20h9l12-16z"/><path class="d" d="M30 55 58 34l4 6-28 21z"/>'),
+'Tamu':(0,'<path d="M18 20c20-8 44-8 64 0 2 34-8 56-32 68C26 76 16 54 18 20z"/><path class="d" d="M26 40c8-6 14-5 20 2-6 7-14 7-20-2zM74 40c-8-6-14-5-20 2 6 7 14 7 20-2zM38 66c8 5 16 5 24 0-5 10-19 10-24 0zM46 14h8v14h-8z"/>'),
+'Hansip':(1,'<path d="M22 14l12-4 40 66-12 8zM78 14l-12-4-40 66 12 8z"/><path class="d" d="M50 34 38 56h9l-5 20 20-26h-9l7-16z"/>'),
+'Aman':(1,'<path d="M28 44V32a22 22 0 0 1 44 0v12h-11V32a11 11 0 0 0-22 0v12zM20 44h60v42H20z"/><path class="d" d="M50 53a7 7 0 0 1 4 13l3 13H43l3-13a7 7 0 0 1 4-13z"/>'),
+'Gusi':(1,'<path d="M12 28c24-10 52-10 76 0-2 12-8 18-16 20l-8 38-10-34h-8L36 86l-8-38c-8-2-14-8-16-20z"/><path class="d" d="M20 31c20-7 40-7 60 0-20 5-40 5-60 0z"/>'),
+'Nolen':(1,'<path d="M50 12a38 38 0 1 1 0 76 38 38 0 0 1 0-76zm0 10a28 28 0 1 0 0 56 28 28 0 0 0 0-56z"/><path d="M46 28h8v20l16 10-5 7-19-12z"/><circle cx="50" cy="50" r="5" class="d"/>'),
+'Joyo':(1,'<path d="M50 8c4 16 30 34 30 56 0 8-6 12-13 12H33c-7 0-13-4-13-12C20 42 46 24 50 8zM46 76h8v16h-8z"/><path class="d" d="M50 28c2 10 16 22 16 34 0 4-3 6-7 6H41c-4 0-7-2-7-6 0-12 14-24 16-34z"/><path d="M50 44l7 10-7 11-7-11z"/>'),
+'Sunsun':(1,'<path d="M50 6l8 18 18-8-6 19 20 5-16 13 12 16-20-1-1 20-15-13-15 13-1-20-20 1 12-16L10 40l20-5-6-19 18 8z"/><circle class="d" cx="50" cy="48" r="17"/><circle cx="50" cy="48" r="10"/>'),
+'Nanas':(2,'<path d="M50 38c18 0 26 12 24 28-2 14-12 24-24 24s-22-10-24-24c-2-16 6-28 24-28zM50 6l6 14 12-8-4 14 12 2-16 8H40l-16-8 12-2-4-14 12 8z"/><path class="d" d="M50 46l7 7-7 7-7-7zM34 60l6 6-6 6-5-6zM66 60l5 6-5 6-6-6zM50 66l7 7-7 7-7-7z"/>'),
+'Lunak':(2,'<path d="M30 74c-24 0-24-28-4-30 0-22 32-28 40-8 24-4 28 34 4 38z"/><path class="d" d="M28 56c14-8 24 8 44-2-8 12-28 8-44 2z"/><path d="M34 80l-4 10M50 80l-4 12M66 80l-4 10" class="s"/>'),
+'Sikelop':(2,'<path d="M6 50c22-34 66-34 88 0-22 34-66 34-88 0z"/><circle class="d" cx="50" cy="50" r="20"/><circle cx="50" cy="50" r="12"/><circle class="d" cx="50" cy="50" r="5"/>'),
+'Kagu':(2,'<path d="M82 10C44 14 20 40 22 72L12 90l8 2 9-16c32 0 52-26 53-66z"/><path class="d" d="M74 20C52 34 38 50 30 70c12-22 26-38 44-50zM60 30l-2 16M48 42l-2 16"/><path class="s2" d="M58 34v16M46 46v16"/>'),
+'Gorden':(2,'<path d="M10 14h80v10H10zM14 26h30c0 26-8 46-26 62h-4zM86 26H56c0 26 8 46 26 62h4z"/><path class="d" d="M22 28h5c0 22-2 38-8 52zM78 28h-5c0 22 2 38 8 52zM34 28h4c-1 14-4 26-9 36zM66 28h-4c1 14 4 26 9 36z"/>'),
+'Cicil':(2,'<ellipse cx="38" cy="78" rx="26" ry="10"/><ellipse cx="38" cy="64" rx="26" ry="10"/><ellipse cx="38" cy="50" rx="26" ry="10"/><circle cx="66" cy="34" r="24"/><circle class="d" cx="66" cy="34" r="17"/><path d="M62 22h8v24h-8zM56 26h16v5H56zM56 38h18v5H56z"/><path class="d" d="M14 57c10 8 38 8 48 0M14 71c10 8 38 8 48 0" style="fill:none;stroke-width:3"/>'),
+'Brodi':(3,'<path d="M8 58l44-16 8 20-44 16zM54 38l22-6 8 24-22 6z"/><path d="M78 30c14-2 14 26 6 26z"/><path class="d" d="M18 60l30-11 4 9-30 11zM60 42l12-3 4 13-12 3z"/><path d="M10 40c10-4 8-14 18-18 0 8 10 6 14 0 0 10-12 18-32 18z"/>'),
+'Klint':(3,'<path d="M44 8h12v10c14 4 20 14 20 30 0 14 4 20 10 26H14c6-6 10-12 10-26 0-16 6-26 20-30z"/><circle cx="50" cy="82" r="9"/><path class="d" d="M34 34c-3 8-2 22-5 32h8c2-12 0-22 3-32zM18 68h64v4H18z"/>'),
+'Granjer':(3,'<path d="M50 90V48h0M46 46h8v44h-8z"/><path d="M50 50C28 50 14 36 14 12c22 0 36 14 36 38zM50 62c0-20 12-34 36-34 0 22-14 34-36 34z"/><path class="d" d="M22 20c10 6 18 14 24 26-12-6-20-14-24-26zM78 34c-10 4-18 12-24 22 12-4 20-12 24-22z"/>'),
+'Melis':(3,'<path d="M50 6l20 11v23L50 51 30 40V17zM28 46l20 11v23L28 91 8 80V57zM72 46l20 11v23L72 91 52 80V57z"/><path class="d" d="M50 16l11 6v13l-11 6-11-6V22zM28 56l11 6v13l-11 6-11-6V62zM72 56l11 6v13l-11 6-11-6V62z"/>'),
+'Popol':(3,'<path d="M20 44h60l-8 46H28z"/><circle cx="30" cy="36" r="13"/><circle cx="50" cy="26" r="16"/><circle cx="70" cy="36" r="13"/><path class="d" d="M34 48h8l3 38h-8zM58 48h8l-3 38h-8z"/><circle class="d" cx="46" cy="22" r="4"/><circle class="d" cx="66" cy="33" r="3"/>'),
+'Hanab':(3,'<path d="M50 40l-5-30h10zM56 42l18-25 6 8zM58 50l32-3v9zM56 58l24 18-7 6zM44 42 26 17l-6 8zM42 50l-32-3v9zM44 58 20 76l7 6zM47 60h6l3 34H44z"/><circle class="d" cx="50" cy="50" r="9"/><circle cx="50" cy="50" r="5"/>')}
+def page(n,w,h):
+    r,g=G[n];a,b=C[r];k=w*.6 if h==w else w*.74;x=(w-k)/2;y=(h-k)/2 if h==w else h*.2
+    rays=''.join(f'<path d="M{w/2} {y+k/2}L{w/2+900*__import__("math").cos(i*.5236-.09)} {y+k/2+900*__import__("math").sin(i*.5236-.09)}L{w/2+900*__import__("math").cos(i*.5236+.09)} {y+k/2+900*__import__("math").sin(i*.5236+.09)}z" fill="#fff" opacity=".045"/>' for i in range(12))
+    return f'''<body style="margin:0"><svg width="{w}" height="{h}" viewBox="0 0 {w} {h}" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="b" cx=".5" cy="{(y+k/2)/h}" r=".78"><stop stop-color="{a}"/><stop offset=".5" stop-color="{b}"/><stop offset="1" stop-color="#101a24"/></radialGradient><linearGradient id="m" x2=".5" y2="1"><stop stop-color="#fdf6e6"/><stop offset=".42" stop-color="#d8c5a0"/><stop offset=".6" stop-color="#a38b63"/><stop offset="1" stop-color="#e3d2ac"/></linearGradient><filter id="v" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur in="SourceAlpha" stdDeviation="1.1" result="q"/><feSpecularLighting in="q" surfaceScale="3.4" specularConstant=".95" specularExponent="17" lighting-color="#fff" result="s"><feDistantLight azimuth="235" elevation="42"/></feSpecularLighting><feComposite in="s" in2="SourceAlpha" operator="in" result="s"/><feDropShadow in="SourceGraphic" dx="1.4" dy="2.6" stdDeviation="2" flood-color="#000" flood-opacity=".6" result="d"/><feMerge><feMergeNode in="d"/><feMergeNode in="s"/></feMerge></filter><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0"/></filter></defs><style>.g *{{fill:url(#m)}}.g .d{{fill:{b};stroke:{b}}}.g .s,.g .s2{{fill:none;stroke:#d8c5a0;stroke-width:5;stroke-linecap:round}}.g .s2{{stroke:{b};stroke-width:3}}</style><rect width="{w}" height="{h}" fill="url(#b)"/>{rays}<rect width="{w}" height="{h}" filter="url(#n)"/><g transform="translate({x} {y}) scale({k/100})" class="g" filter="url(#v)">{g}</g></svg>'''
+with P() as p:
+    b=p.chromium.launch();g=b.new_page()
+    for n in G:
+        for s,w,h in(('ikon',256,256),('kartu',512,768)):
+            g.set_viewport_size({'width':w,'height':h});g.set_content(page(n,w,h));Image.open(io.BytesIO(g.screenshot())).convert('RGB').save(f'land/h/{n.lower()}_{s}.webp',quality=86)
