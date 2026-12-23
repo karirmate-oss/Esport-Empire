@@ -15,6 +15,8 @@ def cari(teks, tunggu=40):
         L = dump()
         for t, d, *b in L:
             if (t or d).strip().startswith(teks): return [int(x) for x in b]
+        for t, d, *b in L:  # popup layar penuh bawaan Android, muncul sekali
+            if t == "Got it": a, b1, c, d1 = map(int, b); sh(f"input tap {(a+c)//2} {(b1+d1)//2}")
         time.sleep(1)
     foto("gagal"); print("Yang terlihat:", [t or d for t, d, *_ in L if t or d]); print(sh(f"logcat -d -b crash | tail -40; logcat -d | grep -iE 'chromium|AndroidRuntime|{PK}' | tail -60"))
     sys.exit(f"Tidak ketemu: {teks}")
