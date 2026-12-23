@@ -1,0 +1,170 @@
+package id.esportsempire.game;
+
+import android.app.Activity;
+import android.graphics.Color;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.view.WindowManager;
+import android.webkit.RenderProcessGoneDetail;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+
+/** Menjalankan game dari assets. Aplikasi ini tidak punya izin internet. */
+public class MainActivity extends Activity {
+    // Alamat lokal tetap: simpanan game terikat ke alamat ini, jadi jangan diganti.
+    private static final String ASAL = "https://game.esportsempire.invalid/";
+    private WebView web;
+
+    @Override
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        if (Build.VERSION.SDK_INT >= 28) {
+            WindowManager.LayoutParams p = getWindow().getAttributes();
+            p.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            getWindow().setAttributes(p);
+        }
+
+        FrameLayout akar = new FrameLayout(this);
+        akar.setBackgroundColor(getColor(R.color.latar));
+        web = new WebView(this);
+        web.setBackgroundColor(Color.TRANSPARENT);
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        web.setVerticalScrollBarEnabled(false);
+        web.setHorizontalScrollBarEnabled(false);
+        web.setLongClickable(false);
+        web.setOnLongClickListener(v -> true);
+        akar.addView(web, new FrameLayout.LayoutParams(-1, -1));
+        // Geser isi game dari lubang kamera / poni layar.
+        akar.setOnApplyWindowInsetsListener((v, in) -> {
+            if (Build.VERSION.SDK_INT >= 28 && in.getDisplayCutout() != null) {
+                v.setPadding(in.getDisplayCutout().getSafeInsetLeft(), 0, in.getDisplayCutout().getSafeInsetRight(), 0);
+            } else {
+                v.setPadding(0, 0, 0, 0);
+            }
+            return in;
+        });
+        setContentView(akar);
+
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setUseWideViewPort(true);
+        s.setTextZoom(100); // ukuran huruf besar di HP tidak merusak tata letak
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(false);
+        web.setWebViewClient(new Klien());
+        web.loadUrl(ASAL + "index.html");
+
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(0, this::kembali);
+        }
+        layarPenuh();
+    }
+
+    private class Klien extends WebViewClient {
+        @Override
+        public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+            String u = r.getUrl().toString();
+            String jalur = r.getUrl().getPath();
+            if (u.startsWith(ASAL) && jalur != null) {
+                try {
+                    String f = jalur.substring(1);
+                    return new WebResourceResponse(jenis(f), f.matches(".*\\.(html|js)") ? "utf-8" : null, getAssets().open(f));
+                } catch (IOException e) {
+                    // jatuh ke 404 di bawah
+                }
+            }
+            return new WebResourceResponse("text/plain", "utf-8", 404, "Tidak ada", null, new ByteArrayInputStream(new byte[0]));
+        }
+
+        @Override
+        public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+            return !r.getUrl().toString().startsWith(ASAL);
+        }
+
+        @Override
+        public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+            // Mesin tampilan dimatikan sistem (memori penuh): muat ulang dari simpanan.
+            ((FrameLayout) v.getParent()).removeView(v);
+            v.destroy();
+            web = null;
+            recreate();
+            return true;
+        }
+    }
+
+    private static String jenis(String f) {
+        if (f.endsWith(".html")) return "text/html";
+        if (f.endsWith(".js")) return "text/javascript";
+        if (f.endsWith(".webp")) return "image/webp";
+        if (f.endsWith(".png")) return "image/png";
+        if (f.endsWith(".woff2")) return "font/woff2";
+        return "application/octet-stream";
+    }
+
+    private void kembali() {
+        if (web == null) return;
+        web.evaluateJavascript("window.kembali?kembali():false", h -> {
+            if (!"true".equals(h)) moveTaskToBack(true);
+        });
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() { // Android 12 ke bawah
+        kembali();
+    }
+
+    @SuppressWarnings("deprecation")
+    private void layarPenuh() {
+        if (Build.VERSION.SDK_INT >= 30) {
+            getWindow().setDecorFitsSystemWindows(false);
+            WindowInsetsController c = getWindow().getDecorView().getWindowInsetsController();
+            if (c != null) {
+                c.hide(WindowInsets.Type.systemBars());
+                c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            }
+        } else {
+            getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                    | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                    | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+        }
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean fokus) {
+        super.onWindowFocusChanged(fokus);
+        if (fokus) layarPenuh();
+    }
+
+    @Override
+    protected void onPause() { // telepon masuk, pindah aplikasi: draft dan match ikut berhenti
+        if (web != null) { web.onPause(); web.pauseTimers(); }
+        super.onPause();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (web != null) { web.resumeTimers(); web.onResume(); }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (web != null) { web.destroy(); web = null; }
+        super.onDestroy();
+    }
+}

@@ -14,7 +14,11 @@ Cara main: buka `game/index.html` di browser. Tidak perlu proses build.
 | `game/sys.js` | Data hero, counter, peluang menang |
 | `game/h/` | Ikon dan kartu hero |
 | `hero-asli/` | Hasil potongan gambar hero |
+| `android/` | Aplikasi Android (pembungkus offline dari `game/`) |
 | `alat/` | Script pemotong gambar, emblem, map, PDF prompt |
 | `tes/` | Tes otomatis (Python + Playwright), jalankan dari folder utama |
 
-Belum ada: build APK, dan gambar hero selain 6 Roam pertama.
+APK dibuat otomatis oleh GitHub Actions setiap ada perubahan, hasilnya di halaman Releases.
+`android/uji.keystore` hanya untuk versi uji. Rilis Play Store harus memakai kunci lain yang tidak disimpan di repo.
+
+Belum ada: gambar hero selain 6 Roam pertama.

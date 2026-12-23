@@ -154,3 +154,5 @@ mg.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.di
 mg.addEventListener("input",e=>{if(e.target.id==="nm"){S.cr.name=e.target.value;const p=mg.querySelector(".stg");if(p)p.innerHTML=stage()}});
 const boot=d=>{if(d?.S){S=d.S;G=d.G?upg(d.G):null;if(G&&S.v==="shell"&&G.lv)S.tab="match"}draw()},hot=window.claude?.hot;hot?.snapshot?.(()=>({S,G}));hot?.ready?hot.ready(boot):boot(hot?.data);
 }
+/* Tombol back Android: true = sudah ditangani di dalam game */
+window.kembali=()=>{const m=$("mo");if(m){m.querySelector("button")?.click();return true}if(Match.playing())return true;if(S.v==="create"){S.v="title"}else if(S.v==="recruit"){S.v="create"}else if(S.v==="shell"&&S.tab!=="home"){S.tab="home";S.sub="";S.sv=null}else return false;draw();return true};

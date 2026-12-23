@@ -1,0 +1,28 @@
+plugins { id 'com.android.application' }
+
+def nomor = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+
+android {
+    namespace 'id.esportsempire.game'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'id.esportsempire.game'
+        minSdk 26
+        targetSdk 36
+        versionCode nomor
+        versionName "0.1.$nomor"
+    }
+    // File game dipakai langsung dari folder game/, tidak disalin.
+    sourceSets { main { assets.srcDirs = ['../../game'] } }
+    // Kunci khusus versi uji supaya APK baru bisa menimpa APK lama. Rilis Play Store wajib pakai kunci lain.
+    signingConfigs {
+        uji {
+            storeFile file('../uji.keystore')
+            storePassword 'android'
+            keyAlias 'uji'
+            keyPassword 'android'
+        }
+    }
+    buildTypes { release { minifyEnabled false; signingConfig signingConfigs.uji } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}

@@ -1,0 +1,38 @@
+"""Tes APK di emulator: pasang, main sebentar, tombol back, tutup paksa, simpanan harus tetap ada."""
+import os, re, subprocess as sp, sys, time
+PK = "id.esportsempire.game"; os.makedirs("layar", exist_ok=True); n = 0
+def adb(*a, t=60): return sp.run(["adb", *a], capture_output=True, timeout=t)
+def sh(c, t=60): return adb("shell", c, t=t).stdout.decode(errors="replace")
+def foto(nama):
+    global n; n += 1
+    open(f"layar/{n:02}-{nama}.png", "wb").write(adb("exec-out", "screencap", "-p").stdout)
+def dump():
+    sh("rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml")
+    return re.findall(r'text="([^"]*)"[^>]*?content-desc="([^"]*)"[^>]*?bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', sh("cat /sdcard/u.xml"))
+def cari(teks, tunggu=40):
+    akhir = time.time() + tunggu; L = []
+    while time.time() < akhir:
+        L = dump()
+        for t, d, *b in L:
+            if (t or d).strip().startswith(teks): return [int(x) for x in b]
+        time.sleep(1)
+    foto("gagal"); print("Yang terlihat:", [t or d for t, d, *_ in L if t or d]); print(sh("logcat -d -t 200 | grep -iE 'chromium|AndroidRuntime'"))
+    sys.exit(f"Tidak ketemu: {teks}")
+def tekan(teks):
+    a, b, c, d = cari(teks); sh(f"input tap {(a+c)//2} {(b+d)//2}"); time.sleep(1.5); print("tekan", teks)
+def buka(): sh(f"am start -W -n {PK}/.MainActivity"); time.sleep(4)
+
+print(adb("install", "-r", sys.argv[1], t=180).stdout.decode()); sh("logcat -c")
+buka(); cari("Karier baru", 90); foto("judul")
+tekan("Karier baru"); foto("klub")
+tekan("Lanjut pilih pemain"); tekan("Pilihkan otomatis"); foto("rekrut")
+tekan("Mulai"); cari("Pekan depan"); foto("home")
+tekan("Liga"); foto("kalender")
+sh("input keyevent 4"); time.sleep(1.5); cari("Pekan depan"); print("back ke Home: OK")
+tekan("Pekan depan"); foto("pekan-2")
+sh(f"am force-stop {PK}"); time.sleep(1); buka()
+tekan("Lanjutkan"); cari("Pekan depan"); foto("setelah-ditutup"); print("simpanan tetap ada: OK")
+sh("input keyevent 4"); time.sleep(2)
+assert PK not in sh("dumpsys activity activities | grep -m1 -i topResumedActivity"), "back di Home harusnya mengecilkan aplikasi"
+log = sh("logcat -d"); salah = [x for x in log.splitlines() if "FATAL EXCEPTION" in x or ("chromium" in x and re.search(r"Uncaught|ERROR:CONSOLE", x))]
+print("error:", salah); sys.exit(1 if salah else 0)
