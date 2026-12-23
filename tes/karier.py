@@ -32,9 +32,23 @@ with P() as p:
             if not G['free']:
                 C=G['cup'];L=[x for x in G['pl']if x['id']in G['line']]
                 if C.get('ev'):lk[0]+=1;lk[1]+=C['end']['me']=='juara'
-                else:log.append(f"m{G['mus']} pkn{int(G['wk'])} {C['id']} {C['end']['me'][:3]}({C['fin'][:14]}) ovr{round(sum(map(ov,L))/5)} kas{round(G['uang'],1)} rep{G['rep']} lokal {lk[1]}/{lk[0]} batal/bubar{lk[2]}")
+                else:log.append(f"m{G['mus']} pkn{int(G['wk'])} {C['id']} {C['end']['me'][:3]}({C['fin'][:14]}) ovr{round(sum(map(ov,L))/5)} kas{round(G['uang'],1)} rep{G['rep']} fans{G['fans']} poin{G['poin']} lokal {lk[1]}/{lk[0]} batal/bubar{lk[2]}")
                 c('[data-a=season]');continue
             train()
+            hb=[x for x in G['pl'] if x['kt']==1 and x['id'] in G['line'] and x.get('nb',0)<=(G['mus']-1)*24+int(G['wk'])]
+            if hb and G['wk']>=12:
+                c('.rl [data-v=roster]');c(f'[data-a=sel][data-v="{hb[0]["id"]}"]')
+                if g.is_enabled('[data-a=knt]'):
+                    c0('[data-a=knt]')
+                    for _ in range(4):
+                        if g.locator('.ng .go:not([disabled])').count():c0('.ng .go')
+                    if g.locator('.ng').count():c0('.ng [data-batal]')
+                    ok()
+                ok();c('.rl [data-v=home]')
+            if G['uang']>[14,60,300][G['tier']] and min(G['st'].values())<2:
+                c('.rl [data-v=roster]');c('[data-a=sub][data-v=sf]')
+                if g.locator('[data-a=stf].go').count():g.locator('[data-a=stf].go').first.click()
+                c('.rl [data-v=home]')
             if g.locator('[data-a=daftar]:not([disabled])').count():c('[data-a=daftar]');log.append(f"  daftar m{G['mus']} pkn{int(G['wk'])}");ok()
             if G['rep']>=5 and G['sp']<0:c('.rl [data-v=menu]');c('[data-a=sub][data-v=sponsor]');c('[data-a=spon][data-v="1"]');c('.rl [data-v=home]')
             if G['tier']==1:
@@ -49,7 +63,13 @@ with P() as p:
                 for x in sorted(G['mk'],key=lambda x:-ov(x)):
                     L=next(y for y in G['pl']if y['id']==G['line'][x['role']])
                     if ov(x)>ov(L)+4 and G['uang']-x['val']>(200 if G['tier']==2 else 40) and len(G['pl'])<7 and not(G['tier']==1 and G['uang']>350):
-                        c(f'[data-a=sel][data-v="{x["id"]}"]');c('[data-a=buy]');ok();c('.rl [data-v=roster]');c(f'[data-a=sel][data-v="{x["id"]}"]');c('[data-a=line]');c(f'[data-a=sel][data-v="{L["id"]}"]');c('[data-a=sell]');ok();break
+                        c(f'[data-a=sel][data-v="{x["id"]}"]');c0('[data-a=buy]')
+                        for _ in range(4):
+                            if g.locator('.ng .go:not([disabled])').count():c0('.ng .go')
+                        if g.locator('.ng').count():c0('.ng [data-batal]')
+                        ok()
+                        if not any(y['id']==x['id'] for y in g.evaluate(SV)['pl']):break
+                        c('.rl [data-v=roster]');c(f'[data-a=sel][data-v="{x["id"]}"]');c('[data-a=line]');c(f'[data-a=sel][data-v="{L["id"]}"]');c('[data-a=sell]');ok();break
                 c('.rl [data-v=home]')
             if g.locator('[data-a=mulai]').count():c('[data-a=mulai]');continue
             q=g.locator('[data-a=lokal]:not([disabled])')
