@@ -32,13 +32,13 @@ jobs:
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: python3 tes/android.py Esports-Empire-0.1.${{ github.run_number }}.apk
-      - uses: actions/upload-artifact@v4
+      - name: Simpan screenshot dan APK ke cabang hasil-uji
         if: always()
-        with:
-          name: hasil
-          path: |
-            *.apk
-            layar/
+        run: |
+          mkdir -p hasil && cp *.apk layar/*.png hasil/ 2>/dev/null || true
+          cd hasil && git init -q -b hasil-uji && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Hasil uji build ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" hasil-uji
       - name: Rilis uji
         env: { GH_TOKEN: '${{ github.token }}' }
         run: gh release create v0.1.${{ github.run_number }} *.apk --prerelease --title "Esports Empire 0.1.${{ github.run_number }} (uji)" --notes "APK uji untuk Android 8 ke atas."

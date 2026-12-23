@@ -16,11 +16,11 @@ def cari(teks, tunggu=40):
         for t, d, *b in L:
             if (t or d).strip().startswith(teks): return [int(x) for x in b]
         time.sleep(1)
-    foto("gagal"); print("Yang terlihat:", [t or d for t, d, *_ in L if t or d]); print(sh("logcat -d -t 200 | grep -iE 'chromium|AndroidRuntime'"))
+    foto("gagal"); print("Yang terlihat:", [t or d for t, d, *_ in L if t or d]); print(sh(f"logcat -d -b crash | tail -40; logcat -d | grep -iE 'chromium|AndroidRuntime|{PK}' | tail -60"))
     sys.exit(f"Tidak ketemu: {teks}")
 def tekan(teks):
     a, b, c, d = cari(teks); sh(f"input tap {(a+c)//2} {(b+d)//2}"); time.sleep(1.5); print("tekan", teks)
-def buka(): sh(f"am start -W -n {PK}/.MainActivity"); time.sleep(4)
+def buka(): print(sh(f"am start -W -n {PK}/.MainActivity 2>&1")); time.sleep(4)
 
 print(adb("install", "-r", sys.argv[1], t=180).stdout.decode()); sh("logcat -c")
 buka(); cari("Karier baru", 90); foto("judul")
