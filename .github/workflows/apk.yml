@@ -1,18 +1,20 @@
-name: APK
+name: varian
 on:
   push:
-    branches: [main]
-    paths: ['game/**', 'android/**', 'tes/android.py', '.github/workflows/apk.yml']
-  workflow_dispatch:
+    branches: [uji-tampilan]
 permissions:
   contents: write
-concurrency: { group: apk, cancel-in-progress: true }
 jobs:
   apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        v: [tanpajersey, tanpacrest, tanpageser, sponsor, tanpagradien, gpulain]
     steps:
       - uses: actions/checkout@v4
+      - run: python3 tes/varian.py ${{ matrix.v }}
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
@@ -32,15 +34,5 @@ jobs:
           profile: pixel_6
           cores: 4
           ram-size: 4096M
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu ${{ matrix.v == 'gpulain' && 'swangle_indirect' || 'swiftshader_indirect' }} -noaudio -no-boot-anim
           script: python3 tes/android.py Esports-Empire-0.1.${{ github.run_number }}.apk
-      - name: Simpan screenshot dan APK ke cabang hasil-uji
-        if: always()
-        run: |
-          mkdir -p hasil && cp *.apk layar/*.png hasil/ 2>/dev/null || true
-          cd hasil && git init -q -b hasil-uji && git add -A
-          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Hasil uji build ${{ github.run_number }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" hasil-uji
-      - name: Rilis uji
-        env: { GH_TOKEN: '${{ github.token }}' }
-        run: gh release create v0.1.${{ github.run_number }} *.apk --prerelease --title "Esports Empire 0.1.${{ github.run_number }} (uji)" --notes "APK uji untuk Android 8 ke atas."
