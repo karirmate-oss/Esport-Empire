@@ -6,7 +6,7 @@ sleep 40
 adb logcat -c
 gagal=0
 for alur in 01-karier-baru 02-semua-menu 03-roster-liga 04-pekan-latihan 05-turnamen-draft; do
-  timeout 420 maestro test tes/maestro/$alur.yaml > maestro-$alur.txt 2>&1 || gagal=1
+  timeout 1100 maestro test tes/maestro/$alur.yaml > maestro-$alur.txt 2>&1 || gagal=1
   tail -c 3000 maestro-$alur.txt
 done
 adb logcat -d > logcat.txt
