@@ -44,7 +44,7 @@ tekan("Menu"); time.sleep(1); tekan("Keuangan"); cari("Gaji pemain"); foto("keua
 tekan("Upload"); time.sleep(5); foto("pemilih-gambar"); ak = sh("dumpsys activity activities | grep -E 'ResumedActivity|topResumed' | head -3"); print("pemilih gambar:", ak.strip()[:200])
 if PK in ak.split("\n")[0]: sys.exit("Pemilih gambar tidak terbuka")
 sh("input keyevent 4"); time.sleep(3); cari("Logo klub"); print("kembali dari pemilih gambar: OK")
-tekan("Menu"); time.sleep(1); tekan("Sponsor"); time.sleep(2); foto("sponsor"); sh("input keyevent 4"); time.sleep(1.5); cari("Pekan depan"); print("layar gear dan sponsor: OK")
+tekan("Menu"); time.sleep(1); tekan("Sponsor"); time.sleep(2); foto("sponsor"); sh("input keyevent 4"); time.sleep(1.5); cari("Lemari trofi"); sh("input keyevent 4"); time.sleep(1.5); cari("Pekan depan"); print("layar gear dan sponsor: OK")
 sh("input keyevent 4"); time.sleep(2)
 assert PK not in sh("dumpsys activity activities | grep -m1 -i topResumedActivity"), "back di Home harusnya mengecilkan aplikasi"
 L = sh("logcat -d").splitlines()  # crash proses lain (mis. UiAutomation milik alat tes) tidak dihitung
