@@ -14,7 +14,12 @@ function create(teams,seed){
   for(const s of[0,1]){for(let l=0;l<3;l++)[.13,.27,.4].forEach((f,k)=>{const t=s?1-f:f,[x,y]=pos(l,t);g.T.push({s,l,t,x,y,k,max:[4600,3600,2000][k],hp:[4600,3600,2000][k]})});g.T.push({s,l:-1,t:s,x:BASE[s][0],y:BASE[s][1],base:1,max:7500,hp:7500})}
   return g}
 
-const say=(g,s,txt,big)=>g.ev.push({t:g.t,s,txt,big});
+const say=(g,s,txt,big,x)=>g.ev.push({t:g.t,s,txt,big,...x});
+// Hitungan kill per hero. Multi-kill: kill beruntun berjarak paling lama 10 detik. Streak: kill sejak mati terakhir, tingkat 3, 5, 7.
+// Satu kill hanya menghasilkan satu nama: First Blood > Savage > Maniac > Triple > Shut Down > Double > streak > Slain.
+const JEDA=10,TK=[[7,"unstoppable",3],[5,"mega",2],[3,"spree",1]];
+const nama=(g,k,v)=>{k.mu=g.t-(k.mt??-99)<=JEDA?k.mu+1:1;if(k.mu===1)k.rt=(k.rt||0)+1;k.mt=g.t;k.st=(k.st||0)+1;const vs=v.st||0,m=[,,"double","triple","maniac","savage"][Math.min(5,k.mu)],tk=TK.find(x=>k.st>=x[0]);let n=g.kills[0]+g.kills[1]===1?"first":k.mu>2?m:vs>=3?"shutdown":k.mu===2?m:null;
+  if(!n&&tk&&tk[2]>(k.tk||0)){n=tk[1];k.tk=tk[2]}return{kn:n||"slain",k:k.s*5+k.i,v:v.s*5+v.i,multi:k.mu,rantai:k.rt,streak:k.st,putus:vs}};
 const gold=(g,s,n)=>g.H.forEach(h=>{if(h.s===s)h.gold+=n});
 const outer=(g,s,l)=>g.T.filter(t=>t.s===s&&t.l===l&&t.hp>0).sort((a,b)=>b.k-a.k)[0]||g.T.find(t=>t.s===s&&t.base);
 const front=(g,s,l)=>{const f=s?-1:1,w=g.W.filter(w=>w.s===s&&w.l===l).sort((a,b)=>(b.t-a.t)*f)[0],o=outer(g,s,l);let t=o.t+f*.015;if(w&&(w.t-t)*f>0)t=w.t-f*.02;return pos(l,t)};
@@ -24,9 +29,9 @@ function hurt(g,v,d,a){if(v.sh>0)d*=.5;if(v.tr==="agresif")d*=1.05;v.hp-=d;if(a)
   if(v.hp>0||v.dead)return;v.hp=0;v.d++;v.dead=8+g.t/60*2.4;v.rec=0;const o=1-v.s;
   let k=a;if(!k){const l=Object.entries(v.by).filter(e=>g.t-e[1]<12).sort((p,q)=>q[1]-p[1])[0];if(l)k=g.H.find(h=>h.s===o&&h.i==l[0])}
   if(k){k.k++;k.gold+=260;g.kills[o]++;let n=0;for(const h of g.H)if(h.s===o&&h!==k&&g.t-(h.by2?.[v.i]??-99)<10){h.a++;h.gold+=110;n++}
-    say(g,o,`${k.hero} mengalahkan ${v.hero}`);if(g.kills[0]+g.kills[1]===1)say(g,o,"FIRST BLOOD",1);
+    say(g,o,`${k.hero} mengalahkan ${v.hero}`,0,nama(g,k,v));
     if(g.H.filter(h=>h.s===v.s).every(h=>h.dead))say(g,o,"WIPE OUT",1)}else say(g,o,`${v.hero} gugur oleh turret`);
-  v.by={}}
+  v.st=0;v.tk=0;v.by={}}
 
 function plan(g){
   if(g.t>540&&Math.floor(g.t/50)!==g.pk){g.pk=Math.floor(g.t/50);for(const s of[0,1]){const alive=[0,1,2].map(l=>outer(g,1-s,l).k??-1);const lord=g.W.find(w=>w.s===s&&w.lord);g.push[s]=lord?lord.l:g.R()<.6?alive.indexOf(Math.min(...alive)):Math.floor(g.R()*3)}}
@@ -73,7 +78,7 @@ function step(g,dt){
     if(v){h.tg=v;(h.by2??={})[v.i]=g.t;const cm=(h.vs.includes(v.hero)?1.16:1)*(v.vs.includes(h.hero)?.9:1);hurt(g,v,dps*cm*dt,h);h.rec=0;if(h.ult&&h.cd<=0&&g.t>120&&!v.dead)cast(g,h,v,dps*cm)}
     else{const w=g.W.find(w=>w.s!==h.s&&D(w.x??0,w.y??0,h.x,h.y)<8),T=g.T.find(t=>t.s!==h.s&&t.hp>0&&D(t.x,t.y,h.x,h.y)<8),O=g.obj;
       if(O&&D(O.x,O.y,h.x,h.y)<8){h.tg=O;O.hp-=dps*(h.role==="Jungle"?2.2:1)*dt;h.hp-=(O.lord?26:14)*dt;if(h.hp<1)h.hp=1;
-        if(O.hp<=0){g.obj=null;g.nextObj=g.t+(O.lord?150:110);if(O.lord){g.lord[h.s]++;gold(g,h.s,220);const l=Math.floor(g.R()*3);g.W.push({s:h.s,l,t:h.s?.72:.28,hp:7000*late,lord:1});g.push[h.s]=l}else{(g.siege??=[0,0])[h.s]=g.t+50;g.turtle[h.s]++;gold(g,h.s,170)}say(g,h.s,O.lord?"LORD DIREBUT":"TURTLE DIREBUT",1)}}
+        if(O.hp<=0){g.obj=null;g.nextObj=g.t+(O.lord?150:110);if(O.lord){g.lord[h.s]++;gold(g,h.s,220);const l=Math.floor(g.R()*3);g.W.push({s:h.s,l,t:h.s?.72:.28,hp:7000*late,lord:1});g.push[h.s]=l}else{(g.siege??=[0,0])[h.s]=g.t+50;g.turtle[h.s]++;gold(g,h.s,170)}say(g,h.s,O.lord?"LORD DIREBUT":"TURTLE DIREBUT",1,{kn:O.lord?"lord":"turtle",k:h.s*5+h.i,obj:O.lord?"lord":"turtle"})}}
       else if(w){h.tg=w;w.hp-=dps*1.5*dt;h.gold+=(h.role==="Roam"?2:h.role==="Gold"?8:6.5)*h.far*dt}
       else if(T){h.tg=T;const cover=g.W.some(w=>w.s===h.s&&D(w.x??0,w.y??0,T.x,T.y)<9);T.hp-=dps*(cover?1.15:.12)*(P(g,h.s)==="split"&&h.role==="EXP"?1.4:1)*late*dt}
       else if(h.mode==="farm"&&D(h.x,h.y,h.gx,h.gy)<3)h.gold+=10*h.far*dt}

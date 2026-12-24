@@ -264,6 +264,7 @@ input{background:var(--p2)!important;color:var(--k);border-color:var(--ln)}input
 .bdr{width:18px!important;height:12px!important;border-radius:2px!important;flex:none;box-shadow:0 0 0 1px #0004;vertical-align:-1px}.ch2 .bdr{width:20px!important;height:13px!important}.nx .v .bdr{height:12px!important}
 .dw1{display:grid;grid-template-columns:124px minmax(0,1fr) 184px;gap:8px;min-height:0}.dwl{display:grid;grid-template-rows:repeat(6,minmax(0,1fr));gap:5px}.dwl button{height:auto;display:flex;align-items:center;gap:8px;padding:0 9px;font-size:12px;text-align:left;white-space:normal;line-height:1.2}.dw1 table td{height:31px}.dw1 .who svg.cr{width:17px;height:19px}.dw1 td,.dw1 th{padding:0 7px}.dwn{overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr);padding:10px 12px}.dwn h2{margin:0 0 4px;font-size:14px}.dwn .nw{overflow-y:auto;margin:0}.dwn .nw li{white-space:normal;overflow:visible;font-size:12px;line-height:1.35;font-weight:500}.dwn small{display:block;font-size:11px;color:var(--m)}
 .gdx .hr span{font-size:12px;letter-spacing:-.1px}.gdx{display:grid;grid-template-rows:32px minmax(0,1fr);min-height:0;height:100%}.ln{display:flex;gap:4px;padding:2px 8px 0}.ln button{flex:1;height:28px;padding:0 4px;font-size:12px;font-weight:700;border:0;border-radius:7px;background:#22323f;color:#b9cad6;box-shadow:none;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}.ln button[aria-pressed=true]{background:var(--gd,#e6c682);color:#1b2730}.ln i{font:600 10px/1 PJ,sans-serif;opacity:.75}.gdx .gd{grid-template-rows:none;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:74px;gap:6px;padding:5px 8px 8px;overflow-y:auto;overscroll-behavior:contain;align-content:start;scrollbar-width:thin}.cxg{grid-template-rows:30px minmax(0,1fr)}.cxg>.ln{display:flex;padding:0}.cxg>.ln button{display:flex;overflow:visible;position:static}.cxg>.cxa{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:70px;align-content:start;gap:6px;overflow-y:auto;overscroll-behavior:contain;padding:3px;scrollbar-width:thin}.cxd{overflow-y:auto}
+#kn{position:absolute;left:50%;top:1px;width:312px;aspect-ratio:824/318;margin-left:-156px;pointer-events:none;z-index:3;visibility:hidden}#kn.on{visibility:visible}.knw{position:absolute;inset:0}.knb{position:absolute;inset:0;width:100%;height:100%;display:block}.knp{position:absolute;left:14.04%;top:52.77%;width:14.9%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:#14212e center/cover no-repeat;box-shadow:inset 0 0 0 3px var(--sisi)}.knp.r{left:85.98%}#kn.on .knw{animation:knin .22s cubic-bezier(.2,.9,.3,1.15) both}#kn.on.besar .knw{animation:knin .22s cubic-bezier(.2,.9,.3,1.15) both,knbs .5s .22s ease-out}#kn.off .knw{animation:knout .18s ease-in both}@keyframes knin{from{opacity:0;transform:translateY(-14px) scale(.86)}}@keyframes knout{to{opacity:0;transform:translateY(-10px) scale(.96)}}@keyframes knbs{40%{transform:scale(1.06)}}@media(prefers-reduced-motion:reduce){#kn .knw{animation-name:none!important}}#fd{left:0;right:0;top:122px;justify-items:center}
 </style></head><body><main id="st">
 <section id="mg"></section>
 <section id="draft" hidden>
@@ -273,13 +274,14 @@ input{background:var(--p2)!important;color:var(--k);border-color:var(--ln)}input
 </section>
 <section id="live" hidden>
 <div class="hd" id="h1"></div>
-<div class="lv"><div class="sw"><div class="sd" id="s0"></div><div class="ct" id="tc"></div></div><div class="mp"><canvas id="cv" role="img" aria-label="Peta taktis pertandingan dengan pergerakan hero"></canvas><div id="fd"></div><div class="n" id="bg"></div><div class="gb"><i id="gb"></i></div></div><div class="sw"><div class="sd R" id="s1"></div><div class="ct" id="sp"></div></div></div>
+<div class="lv"><div class="sw"><div class="sd" id="s0"></div><div class="ct" id="tc"></div></div><div class="mp"><canvas id="cv" role="img" aria-label="Peta taktis pertandingan dengan pergerakan hero"></canvas><div id="kn" aria-live="polite"></div><div id="fd"></div><div class="n" id="bg"></div><div class="gb"><i id="gb"></i></div></div><div class="sw"><div class="sd R" id="s1"></div><div class="ct" id="sp"></div></div></div>
 </section>
 <section id="end" hidden></section>
 </main>
 <script src="comp.js"></script>
 <script src="sys.js"></script>
 <script src="sim.js"></script>
+<script src="kill.js"></script>
 <script src="match.js"></script>
 <script src="app.js"></script>
 </body></html>
