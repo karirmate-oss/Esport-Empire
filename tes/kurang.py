@@ -23,9 +23,9 @@ with P() as p:
             q.click()
         ok()
     # 1. batas peringkat: poin dinaikkan, turnamen yang muncul harus sesuai peringkat, lalu turun lagi
-    B={"Warkop":80,"Piala RT":80,"Pos Ronda":80,"Konter":80,"Pasar Malam":80,"Warnet":65,"Kafe Senja":65,"Karang Taruna":65,"Sablon":65,"17-an":65,"Ngabuburit":65}
-    rk=lambda x:1+sum(t['p']>x['poin'] for t in x['rk'])
-    for poin in(4,300,480,4):
+    B={"Warkop":1,"Piala RT":1,"Pos Ronda":1,"Konter":1,"Pasar Malam":1,"Warnet":2,"Kafe Senja":2,"Karang Taruna":2,"Sablon":2,"17-an":2,"Ngabuburit":2};A=[0,8,4,1]
+    rk=lambda x:1+sum(t['p']>x['poin'] for t in x['rk'] if t['t']==3)
+    for poin in(4,110,900,4):
         ada=set();salah=[]
         for ul in range(5):
             muat(KJ+f'G.poin={poin};G.lok=[];G.rmr=[];G.dn.micc=1;G.wk={1+ul*4}')
@@ -33,7 +33,7 @@ with P() as p:
                 pekan(1);x=G()
                 for t in x['lok']+x['rmr']:
                     ada.add(t['s'])
-                    if rk(x)<B.get(t['s'],45):salah.append((t['s'],rk(x)))
+                    if rk(x)<A[B.get(t['s'],3)]:salah.append((t['s'],rk(x)))
         print('poin',poin,'peringkat',rk(x),'muncul',sorted(ada),'SALAH' if salah else 'sesuai',salah[:3])
     muat(KJ+'G.poin=300');g.click('.rl [data-v=liga]');g.click('[data-a=lv][data-v=r]');g.wait_for_timeout(100);g.screenshot(path=f'{O}/peringkat.png')
     # 2. pemain dilepas ke klub lain, tanpa cadangan
@@ -52,7 +52,7 @@ with P() as p:
             for i in range(g.locator('.tabs.seg [data-a=sub]').count()):g.locator('.tabs.seg [data-a=sub]').nth(i).click();ok()
         g.click('.rl [data-v=home]')
         for t in('ist','mek','retri'):
-            q=g.locator(f'[data-a=train][data-v={t}]:not([disabled])' if t!='retri' else '[data-a=retri]')
+            q=g.locator(f'.tr [data-a=train][data-v={t}]:not([disabled])' if t!='retri' else '[data-a=retri]')
             if q.count():
                 q.click();
                 if t=='retri' and g.locator('#mo').count():g.reload();g.click('[data-a=cont]')
@@ -74,7 +74,7 @@ with P() as p:
     x=G();print('beli:',any(y['id']==778 for y in x['pl']));ok();g.click('.rl [data-v=home]');print('terisi otomatis:',G()['line'][3]==778)
     # 5. kompetisi resmi dengan lubang: diskualifikasi
     muat(KJ+'G.reg.micc=1;G.lok=[];G.wk=7;G.rep=20;G.fans=1000;',s0);a=G();g.wait_for_timeout(80)
-    q=g.locator('[data-a=mulai]');print('tombol mulai',q.count(),'pekan',a['wk'])
+    q=g.locator('.rs1 [data-a=mulai]');print('tombol mulai',q.count(),'pekan',a['wk'])
     if q.count():
         q.click();g.wait_for_timeout(60);g.screenshot(path=f'{O}/resmi.png');g.click('#mo button:has-text("Mundur")');ok();x=G();print('mundur: rep',a['rep'],x['rep'],'fans',a['fans'],x['fans'],'percaya',a['ow']['py'],x['ow']['py'],'cup',x.get('cup') and x['cup'].get('id'),'|',x['news'][0]);assert x['dn'].get('micc');pekan(2)
     # 6. slot pengganti

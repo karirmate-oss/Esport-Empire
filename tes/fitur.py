@@ -14,7 +14,7 @@ with P() as p:
     c('.rl [data-v=roster]');s('roster');c('[data-a=dt][data-v=s]');s('profil');c('[data-a=dt][data-v=r]');s('rapor kosong');c('[data-a=knt]');s('nego');c('[data-f="-1"]');c('[data-f="-1"]');c('[data-f="-1"]');c('[data-ok]');s('tawar balik')
     while g.locator('#mo').count():c('#mo .go');g.wait_for_timeout(60)
     s('sesudah nego')
-    c('[data-a=sub][data-v=tr]');c('[data-a=dt][data-v=s]');s('bursa belum dipantau');c('[data-a=pnt]');s('bursa terpantau');c('[data-a=sub][data-v=co]');s('coach');c('[data-a=sub][data-v=sf]');c('[data-a=stf][data-v=ana]');s('staf')
+    c('[data-a=sub][data-v=tr]');c('[data-a=dt][data-v=s]');s('bursa belum dipantau');c('[data-a=pnt]');s('bursa terpantau');c('[data-a=sub][data-v=co]');s('coach');c('[data-a=sub][data-v=sf]');c('[data-a=stf] >> nth=0');s('staf')
     c('[data-a=sub][data-v=ak]');s('tanpa akademi');c('[data-a=sub][data-v=tr]');c('[data-a=fl][data-v=t]');s('talenta tanpa akademi');c('[data-a=fl][data-v=b]');s('tanpa klub');c('[data-a=fl][data-v=k]');s('di klub')
     c('[data-a=sub][data-v=ak]');c('[data-a=akl]');c('#mo .go');s('akademi kosong');c('[data-a=talen]');c('[data-a=tampung]');c('#mo .go');s('akademi bina')
     ubah('G.ak[0].age=17;G.ak[0].pot=88');c('.rl [data-v=roster]');c('[data-a=sub][data-v=ak]');c('[data-a=promo]');s('promosi');c('#mo .go');c('[data-a=dt][data-v=b]');s('bina roster')
@@ -39,6 +39,8 @@ with P() as p:
         print('  retri',g.inner_text('.rtr p'));s('retri usai')
     c('[data-batal]')
     # pinjam dan pinjamkan
+    ubah('delete G.kj;G.mk.forEach(p=>{if(p.kb)p.kb="Kos Putra 12"})')
+    while g.locator('#mo').count():c('#mo .go');g.wait_for_timeout(60)
     c('.rl [data-v=roster]');c('[data-a=sub][data-v=tr]');c('[data-a=fl][data-v=k]');c('tr:has(.kb1):nth-child(3)');c('[data-a=pinjam]');s('pinjam');c('#mo .go');s('pinjaman di roster')
     c('[data-a=sub][data-v=tr]');g.evaluate(f'()=>{{const G=JSON.parse(localStorage["{K}"]);window._n=G.pl.length}}')
     c('[data-a=fl][data-v=b]');c('[data-a=buy]')

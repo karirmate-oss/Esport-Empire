@@ -27,8 +27,10 @@ with P() as p:
     menu('fasilitas');f('ruang1');n=0
     while g.locator('[data-a=fac]:not([disabled])').count():g.click('[data-a=fac]');n+=1
     f('ruang5');print('RUANG upgrade',n,'kali, level',SV()['rl'],'kas',round(SV()['uang'],1),'tombol ruangan',g.locator('[data-a=fac]').count());menu('gear');g.click('[data-a=gv][data-v=p]');g.click('[data-a=gs][data-v=kr]');print('kursi Legendary terbuka',g.locator('[data-a=beli][data-v="65"]').is_enabled());g.click('[data-a=beli][data-v="65"]');f('g7');g.reload();g.click('[data-a=cont]');print('sesudah dimuat ulang: level',SV()['rl'],'kursi dipakai',any(x['n']==65 and x['p'] for x in SV()['inv']))
-    menu('sponsor');f('s1');g.click('[data-a=spon]:not([disabled])');f('s2');g.click('#mo .go');print('proposal',SV()['pro'])
-    ubah('G.pro=[{id:"52",w:1,ren:1}];G.rep=130;G.wk=3;delete G.kj');g.click('[data-a=pekan]');f('s3');print(g.inner_text('#mo h2'));g.click('#mo .go');g.wait_for_timeout(200);print(g.inner_text('#mo p'));g.click('#mo .go')
+    menu('sponsor');f('s1');g.click('[data-a=spon]:not([disabled]) >> nth=0');g.click('[data-a=sponA]');f('s2');print('proposal terkirim',len(SV()['pro']))
+    ubah('G.pro=[{id:"52",w:1,ren:1}];G.rep=130;G.wk=3;delete G.kj');g.click('[data-a=pekan]');f('s3');print(g.inner_text('#mo h2'));g.click('#mo .go');g.wait_for_timeout(200)
+    while g.locator('#mo').count():g.click('#mo .go');g.wait_for_timeout(60)
+    menu('sponsor');g.click('[data-a=st1][data-v="0"]');f('s3b');g.click('[data-a=twt] >> nth=0');g.click('#mo .go');print('sponsor aktif',[x['id'] for x in SV()['sps']])
     ubah('G.sps.push({id:"36",k:1,kt:2,sat:60},{id:"55",k:1,kt:2,sat:80},{id:"21",k:1,kt:1,sat:30},{id:"30",k:1,kt:2,sat:60})');menu('sponsor');f('s4');g.click('[data-a=spd]');f('s5');g.click('#mo .go');menu('klub');f('klub')
     G=SV();print('headset sponsor dipakai',sum(1 for x in G['inv'] if x['n']==48 and x['p'] in G['line'] and x['sp']))
     # peluang per reputasi

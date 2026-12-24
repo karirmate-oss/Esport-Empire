@@ -1,6 +1,8 @@
 from playwright.sync_api import sync_playwright as P
 import sys
 U='file://'+__import__("os").path.abspath("game/index.html")+'';SV='()=>JSON.parse(localStorage["esports-empire-1"])';ov=lambda x:x['mek']*.3+x['mak']*.25+x['lan']*.2+x['tf']*.25
+class Log(list):
+    def append(self,x):super().append(x);print(x,flush=True)
 with P() as p:
     b=p.chromium.launch()
     for run in range(int(sys.argv[1])):
@@ -17,24 +19,27 @@ with P() as p:
         for q in('[data-a=new]','[data-a=rec]','[data-a=fill]','[data-a=begin]'):c(q)
         import os
         if os.environ.get('AWAL'):g.evaluate('js=>{const G=JSON.parse(localStorage["esports-empire-1"]);new Function("G",js)(G);localStorage["esports-empire-1"]=JSON.stringify(G)}',os.environ['AWAL']);g.reload();g.click('[data-a=cont]')
-        log=[];n=0;sp=0;lk=[0,0,0];last=None
+        log=Log();n=0;sp=0;tg=0;lk=[0,0,0];last=None
         def train():
             global_n=0
+            if os.environ.get('MALAS'):return
             while True:
                 G=g.evaluate(SV)
-                if not G['ses']:return
+                if not G['ses'] or not any(G['line']):return
                 st=min(x['sta']for x in G['pl']if x['id']in G['line']);k='ist'if st<60 else('mek','mak','scr')[(G['wk']*2|0 if 0 else int(G['wk']*2)+G['ses'])%3]
+                ok();c('.rl [data-v=home]')
                 if not g.is_enabled(f'[data-a=train][data-v={k}]'):k='ist'
                 c(f'[data-a=train][data-v={k}]')
         for step in range(int(sys.argv[2])):
             ok();c('.rl [data-v=home]');G=g.evaluate(SV)
             if e:break
+            tg=max(tg,G['nung'])
             if G.get('cup')and not G['cup'].get('end')and not G['free']:
                 train();c('.rl [data-v=match]');c('[data-a=sim]');ok();continue
             if not G['free']:
                 C=G['cup'];L=[x for x in G['pl']if x['id']in G['line']]
-                if C.get('ev'):lk[0]+=1;lk[1]+=C['end']['me']=='juara'
-                else:log.append(f"m{G['mus']} pkn{int(G['wk'])} {C['id']} {C['end']['me'][:3]}({C['fin'][:14]}) ovr{round(sum(map(ov,L))/5)} kas{round(G['uang'],1)} rep{G['rep']} fans{G['fans']} spon{[c['id'] for c in G['sps']]} tolak{len(G['stl'])} gear{len(G['inv'])} poin{G['poin']} umur {[x['age'] for x in L]} akademi {len(G['ak'])}")
+                if C.get('ev'):lk[0]+=1;lk[1]+=C['end']['me']=='juara';log.append(f"  lokal m{G['mus']} pkn{int(G['wk'])} {C['ev']['s']} {C['end']['me'][:3]} ovr{round(sum(map(ov,L))/5)} vs {C['ev']['lo']}-{C['ev']['hi']} tajam{round(sum(x.get('fr',60) for x in L)/5)} sta{round(sum(x['sta'] for x in L)/5)} kas{round(G['uang'],1)}") if os.environ.get('RINCI') else None
+                else:log.append(f"m{G['mus']} pkn{int(G['wk'])} {C['id']} {C['end']['me'][:3]}({C['fin'][:14]}) ovr{round(sum(map(ov,L))/5)} tajam{round(sum(x.get("fr",60) for x in L)/5)} kas{round(G['uang'],1)} rep{G['rep']} fans{G['fans']} spon{[c['id'] for c in G['sps']]} tolak{len(G['stl'])} gear{len(G['inv'])} poin{G['poin']} umur {[x['age'] for x in L]} akademi {len(G['ak'])}")
                 c('[data-a=season]');continue
             train()
             if None in G['line']:
@@ -78,12 +83,20 @@ with P() as p:
                 if g.locator('[data-a=stf].go').count():g.locator('[data-a=stf].go').first.click()
                 c('.rl [data-v=home]')
             if g.locator('[data-a=daftar]:not([disabled])').count():c('[data-a=daftar]');log.append(f"  daftar m{G['mus']} pkn{int(G['wk'])}");ok()
-            if G['rep']>=3 and len(G['pro'])<2 and G['wk']%2<1:
+            if G['rep']>=3 and (G['twr'] or G['wk']%6<1):
                 c('.rl [data-v=menu]');c('[data-a=sub][data-v=sponsor]')
-                for t in(5,4,3,2,1):
-                    c(f'[data-a=st1][data-v="{t}"]')
-                    if g.locator('[data-a=spon]:not([disabled])').count():c('[data-a=spon]:not([disabled])');ok();sp=sp+1;break
-                c('.rl [data-v=home]')
+                if G['twr']:
+                    if g.locator('[data-a=st1][data-v="0"]').count():c('[data-a=st1][data-v="0"]')
+                    for i in range(g.locator('[data-a=twt]').count()):
+                        if g.locator('[data-a=twt]').count()<=i:break
+                        c0(f'[data-a=twt] >> nth={i}')
+                        if g.locator('#mo .go:has-text("Terima")').count():c0('#mo .go');sp+=1;break
+                        c0('#mo button >> nth=0')
+                else:
+                    for t in(1,2,3,4,5):
+                        c(f'[data-a=st1][data-v="{t}"]')
+                        if g.locator('[data-a=sponA]:not([disabled])').count():c('[data-a=sponA]')
+                ok();c('.rl [data-v=home]')
             if G['uang']>[12,60,250][G['tier']] and G['wk']%4<1:
                 c('.rl [data-v=menu]');c('[data-a=sub][data-v=gear]')
                 for i in range(5):
@@ -107,7 +120,9 @@ with P() as p:
                 for x in sorted(G['mk'],key=lambda x:-ov(x)):
                     L=next(y for y in G['pl']if y['id']==G['line'][x['role']])
                     if x['age']>17 and ov(x)>ov(L)+4 and G['uang']-x['val']>(200 if G['tier']==2 else 40) and len(G['pl'])<7 and not(G['tier']==1 and G['uang']>350):
-                        c(f'[data-a=sel][data-v="{x["id"]}"]');c0('[data-a=buy]')
+                        c(f'[data-a=sel][data-v="{x["id"]}"]')
+                        if not g.is_enabled('[data-a=buy]'):continue
+                        c0('[data-a=buy]')
                         for _ in range(4):
                             if g.locator('.ng .go:not([disabled])').count():c0('.ng .go')
                         if g.locator('.ng').count():c0('.ng [data-batal]')
@@ -123,4 +138,4 @@ with P() as p:
                 if g.evaluate(SV)['free']:lk[2]+=1
                 continue
             c('[data-a=pekan]')
-        print('\n'.join(log));print('proposal dikirim',sp);print('error',e[:2],'\n')
+        print('lokal ikut, juara',lk[:2],'musim',G['mus'],'kas',round(G['uang'],1),'sponsor diterima',sp,'pekan gaji menunggak',tg);print('error',e[:2],'\n')

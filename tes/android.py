@@ -38,7 +38,13 @@ tekan("Pekan depan"); foto("pekan-2")
 sh(f"am force-stop {PK}"); time.sleep(1); buka()
 tekan("Lanjutkan"); cari("Pekan depan"); foto("setelah-ditutup"); print("simpanan tetap ada: OK")
 tekan("Aman"); time.sleep(1); foto("target-dipilih"); print("target pemilik dipilih: OK")
-tekan("Menu"); time.sleep(3); tekan("Gear"); cari("Headset", 25); foto("gear"); tekan("Headset"); cari("Robot Basic"); foto("gear-headset"); tekan("Sponsor"); time.sleep(2); foto("sponsor"); sh("input keyevent 4"); time.sleep(1.5); cari("Pekan depan"); print("layar gear dan sponsor: OK")
+tekan("Menu"); time.sleep(3); foto("menu"); tekan("Perlengkapan"); cari("Headset", 25); foto("gear"); tekan("Headset"); cari("Robot Basic"); foto("gear-headset")
+tekan("Menu"); time.sleep(1); tekan("Keuangan"); cari("Gaji pemain"); foto("keuangan"); tekan("Menu"); time.sleep(1); tekan("Identitas klub"); cari("Logo klub"); foto("identitas")
+# pemilih gambar bawaan Android harus terbuka saat tombol Upload ditekan
+tekan("Upload"); time.sleep(5); foto("pemilih-gambar"); ak = sh("dumpsys activity activities | grep -E 'ResumedActivity|topResumed' | head -3"); print("pemilih gambar:", ak.strip()[:200])
+if PK in ak.split("\n")[0]: sys.exit("Pemilih gambar tidak terbuka")
+sh("input keyevent 4"); time.sleep(3); cari("Logo klub"); print("kembali dari pemilih gambar: OK")
+tekan("Menu"); time.sleep(1); tekan("Sponsor"); time.sleep(2); foto("sponsor"); sh("input keyevent 4"); time.sleep(1.5); cari("Pekan depan"); print("layar gear dan sponsor: OK")
 sh("input keyevent 4"); time.sleep(2)
 assert PK not in sh("dumpsys activity activities | grep -m1 -i topResumedActivity"), "back di Home harusnya mengecilkan aplikasi"
 L = sh("logcat -d").splitlines()  # crash proses lain (mis. UiAutomation milik alat tes) tidak dihitung
