@@ -1,0 +1,16 @@
+appId: id.esportsempire.game
+name: Karier baru sampai Home
+---
+- launchApp: { clearState: true }
+- extendedWaitUntil: { visible: "Karier baru.*", timeout: 90000 }
+- takeScreenshot: mae-01-judul
+- tapOn: "Karier baru.*"
+- assertVisible: "Lanjut pilih pemain"
+- tapOn: "Garis"
+- takeScreenshot: mae-02-klub
+- tapOn: "Lanjut pilih pemain"
+- tapOn: "Pilihkan otomatis"
+- takeScreenshot: mae-03-rekrut
+- tapOn: "Mulai karier"
+- extendedWaitUntil: { visible: "Pekan depan", timeout: 20000 }
+- takeScreenshot: mae-04-home

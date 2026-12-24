@@ -1,0 +1,29 @@
+appId: id.esportsempire.game
+name: Roster, pemain, Liga, dan profil klub
+---
+- launchApp: { clearState: false }
+- extendedWaitUntil: { visible: "Lanjutkan.*", timeout: 60000 }
+- tapOn: "Lanjutkan.*"
+- extendedWaitUntil: { visible: "Pekan depan", timeout: 20000 }
+- tapOn: "Roster"
+- tapOn: "Profil"
+- extendedWaitUntil: { visible: "Upload foto", timeout: 15000 }
+- tapOn: "Scouting"
+- extendedWaitUntil: { visible: "Tanpa klub.*", timeout: 15000 }
+- takeScreenshot: mae-31-scouting
+- tapOn: "Coach"
+- tapOn: "Staf"
+- extendedWaitUntil: { visible: "Pelamar", timeout: 15000 }
+- tapOn: "Akademi"
+- takeScreenshot: mae-32-akademi
+- tapOn: "Liga"
+- tapOn: "Peringkat lokal"
+- extendedWaitUntil: { visible: "Indonesia", timeout: 15000 }
+- tapOn: "Peringkat internasional"
+- extendedWaitUntil: { visible: "Undangan turnamen", timeout: 15000 }
+- takeScreenshot: mae-33-internasional
+- tapOn: { text: "Tier 1", index: 0 }
+- extendedWaitUntil: { visible: "Prestasi", timeout: 15000 }
+- takeScreenshot: mae-34-profil-klub
+- back
+- assertNotVisible: "Prestasi"

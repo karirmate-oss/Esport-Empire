@@ -10,6 +10,7 @@ Cara main: buka `game/index.html` di browser. Tidak perlu proses build.
 | `game/app.js` | Klub, kalender, keuangan, menu |
 | `game/comp.js` | Format turnamen |
 | `game/match.js` | Draft, live match, hasil, suara |
+| `game/jurus.js` | Efek visual jurus 122 hero saat war, hanya tampilan |
 | `game/sim.js` | Simulasi 5 lawan 5 |
 | `game/sys.js` | Data hero, counter, peluang menang |
 | `game/h/` | Ikon dan kartu hero |
@@ -17,6 +18,7 @@ Cara main: buka `game/index.html` di browser. Tidak perlu proses build.
 | `android/` | Aplikasi Android (pembungkus offline dari `game/`) |
 | `tes/dunia.py`, `tes/rencana.js` | Uji dunia klub 40 musim dan keadilan rencana main |
 | `tes/pembinaan.py` | Uji ratusan pemain muda: apakah pembinaan menentukan hasil |
+| `tes/jurus.py`, `tes/maestro/` | Uji efek jurus, dan alur aplikasi di emulator dengan Maestro (cabang `uji/`) |
 | `alat/` | Script pemotong gambar, emblem, map, PDF prompt |
 | `tes/` | Tes otomatis (Python + Playwright), jalankan dari folder utama |
 

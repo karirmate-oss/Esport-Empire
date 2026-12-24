@@ -1,0 +1,17 @@
+appId: id.esportsempire.game
+name: Latihan, pekan depan, tutup paksa, simpanan tetap ada
+---
+- launchApp: { clearState: false }
+- extendedWaitUntil: { visible: "Lanjutkan.*", timeout: 60000 }
+- tapOn: "Lanjutkan.*"
+- extendedWaitUntil: { visible: "Pekan depan", timeout: 20000 }
+- tapOn: "Istirahat.*"
+- takeScreenshot: mae-41-latihan
+- tapOn: "Pekan depan"
+- waitForAnimationToEnd
+- takeScreenshot: mae-42-pekan
+- killApp
+- launchApp: { clearState: false }
+- extendedWaitUntil: { visible: "Lanjutkan.*", timeout: 60000 }
+- tapOn: "Lanjutkan.*"
+- takeScreenshot: mae-43-lanjut

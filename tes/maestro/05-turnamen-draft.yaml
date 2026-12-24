@@ -1,0 +1,23 @@
+appId: id.esportsempire.game
+name: Ikut turnamen lokal sampai draft
+---
+- launchApp: { clearState: false }
+- extendedWaitUntil: { visible: "Lanjutkan.*", timeout: 60000 }
+- tapOn: "Lanjutkan.*"
+- tapOn: { text: "Aman", optional: true }
+- extendedWaitUntil: { visible: "Pekan depan", timeout: 20000 }
+- repeat:
+    times: 10
+    while:
+      notVisible: "Ikut"
+    commands:
+      - tapOn: "Pekan depan"
+      - tapOn: { text: "Aman", optional: true }
+- tapOn: { text: "Ikut", index: 0 }
+- tapOn: { text: "Ikut", rightOf: "Batal" }
+- tapOn: "Match"
+- extendedWaitUntil: { visible: "Masuk ke draft", timeout: 15000 }
+- takeScreenshot: mae-51-match
+- tapOn: "Masuk ke draft"
+- extendedWaitUntil: { visible: "Otomatis", timeout: 15000 }
+- takeScreenshot: mae-52-draft
