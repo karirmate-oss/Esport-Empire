@@ -1,0 +1,63 @@
+appId: id.esportsempire.game
+name: Semua halaman Menu bisa dibuka dan kembali
+---
+- launchApp: { clearState: false }
+- extendedWaitUntil: { visible: "Lanjutkan.*", timeout: 60000 }
+- tapOn: "Lanjutkan.*"
+- extendedWaitUntil: { visible: "Pekan depan", timeout: 20000 }
+- tapOn: "Menu"
+- tapOn: "Jalan ke pro.*"
+- extendedWaitUntil: { visible: "Cara main yang benar", timeout: 10000 }
+- takeScreenshot: mae-100-menu
+- tapOn: "Menu"
+- tapOn: "Lemari trofi.*"
+- extendedWaitUntil: { visible: "Trofi lokal", timeout: 10000 }
+- takeScreenshot: mae-101-menu
+- tapOn: "Menu"
+- tapOn: "Riwayat.*"
+- extendedWaitUntil: { visible: "Kabar klub", timeout: 10000 }
+- takeScreenshot: mae-102-menu
+- tapOn: "Menu"
+- tapOn: "Identitas klub.*"
+- extendedWaitUntil: { visible: "Ke menu utama", timeout: 10000 }
+- takeScreenshot: mae-103-menu
+- tapOn: "Menu"
+- tapOn: "Pemilik.*"
+- extendedWaitUntil: { visible: "Target musim.*", timeout: 10000 }
+- takeScreenshot: mae-104-menu
+- tapOn: "Menu"
+- tapOn: "Hero.*"
+- extendedWaitUntil: { visible: "Cocok.*", timeout: 10000 }
+- takeScreenshot: mae-105-menu
+- tapOn: "Menu"
+- tapOn: "Taktik.*"
+- extendedWaitUntil: { visible: "Kuasai Turtle.*", timeout: 10000 }
+- takeScreenshot: mae-106-menu
+- tapOn: "Menu"
+- tapOn: "Ruang Latihan.*"
+- extendedWaitUntil: { visible: "Upgrade.*", timeout: 10000 }
+- takeScreenshot: mae-107-menu
+- tapOn: "Menu"
+- tapOn: "Perlengkapan.*"
+- extendedWaitUntil: { visible: "Headset.*", timeout: 10000 }
+- takeScreenshot: mae-108-menu
+- tapOn: "Menu"
+- tapOn: "Divisi.*"
+- extendedWaitUntil: { visible: "Honor of Kings.*", timeout: 10000 }
+- takeScreenshot: mae-109-menu
+- tapOn: "Menu"
+- tapOn: "Keuangan.*"
+- extendedWaitUntil: { visible: "Biaya rutin per pekan", timeout: 10000 }
+- takeScreenshot: mae-110-menu
+- tapOn: "Menu"
+- tapOn: "Sponsor.*"
+- extendedWaitUntil: { visible: "Slot sponsor", timeout: 10000 }
+- takeScreenshot: mae-111-menu
+- tapOn: "Menu"
+- tapOn: "Medsos dan toko.*"
+- extendedWaitUntil: { visible: "Produksi jersey", timeout: 10000 }
+- takeScreenshot: mae-112-menu
+- back
+- extendedWaitUntil: { visible: "Lemari trofi.*", timeout: 8000 }
+- back
+- extendedWaitUntil: { visible: "Pekan depan", timeout: 8000 }
