@@ -9,31 +9,33 @@ with P() as p:
     awal=g.evaluate(f'localStorage["{K}"]')
     G=lambda:g.evaluate(f'JSON.parse(localStorage["{K}"])')
     def ok():
-        for _ in range(5):
-            if g.locator('#mo').count():g.click('#mo .go')
+        for _ in range(12):
+            if not g.locator('#mo').count():break
+            q=g.locator('#mo .go:not([disabled])')
+            if q.count():q.first.click()
+            else:print('dialog',g.inner_text('#mo')[:80].replace('\n',' | '));g.locator('#mo button:not([disabled])').first.click()
+            g.wait_for_timeout(20)
     def muat(js,seed=awal):
         g.evaluate('([k,s,js])=>{const G=JSON.parse(s);new Function("G",js)(G);const t=JSON.stringify(G);localStorage[k]=t;window.name=t}',[K,seed,js]);g.reload();g.wait_for_timeout(150)
         g.click('[data-a=cont]');g.wait_for_timeout(80)
     KJ='G.ow.tg={k:"lok",t:"x",h:1,u:1,d:1,m:G.mus,ok:0};delete G.kj;'
     def pekan(n):
         for _ in range(n):
-            ok();g.click('.rl [data-v=home]')
+            ok();g.wait_for_timeout(120);ok();g.click('.rl [data-v=home]')
             q=g.locator('[data-a=pekan]')
             if not q.count():break
             q.first.click()
         ok()
-    # 1. klub amatir: batas turnamen memakai OVR, turnamen lokal tidak memberi poin
-    B={"Warkop":1,"Piala RT":1,"Pos Ronda":1,"Konter":1,"Pasar Malam":1,"Warnet":2,"Kafe Senja":2,"Karang Taruna":2,"Sablon":2,"17-an":2,"Ngabuburit":2};A=[0,50,56,99]
-    for tb in(0,8,16,0):
-        ada=set();salah=[]
+    # 1. klub amatir bebas ikut semua kelas walau kuat; klub MDL hanya kelas kampus saat peringkatnya jatuh; klub MPL tidak ada
+    B={"Warkop","Piala RT","Pos Ronda","Konter","Pasar Malam","Warnet","Kafe Senja","Karang Taruna","Sablon","17-an","Ngabuburit"}
+    for nm,js in(('amatir',''),('amatir kuat','G.pl.forEach(p=>["mek","mak","lan","tf","kon"].forEach(k=>p[k]+=16));'),('MDL jatuh','G.tier=1;G.poin=0;'),('MDL atas','G.tier=1;G.poin=900;'),('MPL','G.tier=2;G.poin=0;')):
+        ada=set()
         for ul in range(5):
-            muat(KJ+f'G.pl.forEach(p=>["mek","mak","lan","tf","kon"].forEach(k=>p[k]+={tb}));G.lok=[];G.rmr=[];G.dn.micc=1;G.wk={1+ul*4}')
+            muat(KJ+js+f'G.uang=500;G.lok=[];G.rmr=[];G.dn={{micc:1,mdl:1,mpl:1}};G.wk={1+ul*4}')
             for _ in range(3):
-                pekan(1);ok();ok();o=g.evaluate('k=>{const G=JSON.parse(localStorage[k]),L=G.line.map(i=>G.pl.find(p=>p.id===i)).filter(Boolean);return Math.round(L.reduce((n,p)=>n+Sys.ovr(p),0)/L.length)}',K)
-                for t in G()['lok']:
-                    ada.add(t['s'])
-                    if o>A[B.get(t['s'],3)]:salah.append((t['s'],o))
-        print('OVR',o,'muncul',sorted(ada),'SALAH' if salah else 'sesuai',salah[:3])
+                pekan(1);ok();ok();ada|={t['s'] for t in G()['lok']}
+        kecil=ada&B;salah=(not kecil) if nm[0]=='a' else bool(kecil) if nm=='MDL jatuh' else bool(ada)
+        print(nm,'muncul',sorted(ada),'SALAH' if salah else 'sesuai')
     muat(KJ+'G.poin=300;');assert G().get('poin')==0;g.click('.rl [data-v=liga]');g.click('[data-a=lv][data-v=r]');g.wait_for_timeout(100);g.screenshot(path=f'{O}/peringkat.png')
     # 2. pemain dilepas ke klub lain, tanpa cadangan
     L='const p=G.pl.find(p=>p.id===G.line[3]);p.val=9;G.kj={i:"rvl",p:p.id,x:"Klub Uji"};G.lok=[{n:"Piala RT 05",s:"Piala RT",N:4,fee:0,p1:.5,p2:.1,lo:30,hi:38,ic:"rumah",xt:"mi"}];G.uang=5;G.main=0;'
