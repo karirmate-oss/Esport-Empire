@@ -38,7 +38,9 @@ tekan("Pekan depan"); foto("pekan-2")
 sh(f"am force-stop {PK}"); time.sleep(1); buka()
 tekan("Lanjutkan"); cari("Pekan depan"); foto("setelah-ditutup"); print("simpanan tetap ada: OK")
 tekan("Aman"); time.sleep(1); foto("target-dipilih"); print("target pemilik dipilih: OK")
+tekan("Menu"); tekan("Gear"); foto("gear"); tekan("Sponsor"); time.sleep(2); foto("sponsor"); sh("input keyevent 4"); time.sleep(1.5); cari("Pekan depan"); print("layar gear dan sponsor: OK")
 sh("input keyevent 4"); time.sleep(2)
 assert PK not in sh("dumpsys activity activities | grep -m1 -i topResumedActivity"), "back di Home harusnya mengecilkan aplikasi"
-log = sh("logcat -d"); salah = [x for x in log.splitlines() if "FATAL EXCEPTION" in x or ("chromium" in x and re.search(r"Uncaught|ERROR:CONSOLE", x))]
+L = sh("logcat -d").splitlines()  # crash proses lain (mis. UiAutomation milik alat tes) tidak dihitung
+salah = [x for i, x in enumerate(L) if ("FATAL EXCEPTION" in x and any(PK in y for y in L[i:i+4])) or ("chromium" in x and re.search(r"Uncaught|ERROR:CONSOLE", x))]
 print("error:", salah); sys.exit(1 if salah else 0)
