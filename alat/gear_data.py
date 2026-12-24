@@ -1,4 +1,4 @@
-"""Membuat game/data.js dari database gear milik pemilik game dan 100 sponsor. Gambar: game/g/<no>.webp untuk gear, game/s/<no>.webp untuk logo sponsor (otomatis dipakai kalau ada)."""
+"""Membuat game/data.js dari database gear milik pemilik game dan 100 sponsor. Gambar gear: game/aset/gear_<no 3 angka>.png (alat/potong_gear.py), game/s/<no>.webp untuk logo sponsor (otomatis dipakai kalau ada)."""
 import json,os,re
 HP='''Samsong Galaxy A06|0|1.5|35|32|30
 Xiaome Redmi 14C|0|1.6|37|35|32
@@ -78,31 +78,14 @@ net|Wi-Fi 300 Mbps|2|1|7
 net|Wi-Fi 500 Mbps|3|1.5|9
 net|Dedicated Internet 1 Gbps|4|5|12
 nt|Router Gaming Premium|2|3|Network 5
-nt|Backup Internet 5G|3|2|Reliability 8
-st|Tripod Smartphone|0|.1|Content 1
-st|Ring Light|0|.25|Content 2
-st|Microphone USB|1|.6|Content 3
-st|Webcam Full HD|1|.9|Content 4
-st|Kamera Mirrorless|2|8|Content 7
-st|Streaming PC|2|12|Content 8
-st|Streaming Setup Pro|3|25|Content 12
-st|Broadcast Studio Package|4|60|Content 18
-dm|Kasur Basic|0|.7|Recovery 2
-dm|Kasur Premium|2|4|Recovery 6
-dm|AC Standard|1|3.5|Comfort 4
-dm|AC Inverter Premium|2|7|Comfort 7
-dm|Kulkas|1|3|Recovery 2
-dm|Sofa Lounge|2|5|Morale 4
-dm|Alat Fitness Basic|2|4|Recovery 5
-dm|Recovery Equipment Set|3|15|Recovery 10'''
+nt|Backup Internet 5G|3|2|Reliability 8'''
 G=[]
 for l in HP.split('\n'):n,r,h,a,b,c=l.split('|');G.append([len(G)+1,'hp',n,int(r),float(h),[int(a),int(b),int(c)]])
 for l in L.split('\n'):
     s,n,r,h,v=l.split('|');j={'hs':'Komunikasi','cl':'Cooling','kr':'Comfort','mj':'Comfort','net':'Network'}.get(s)
     if not j:j,v=v.split()
     G.append([len(G)+1,s,n,int(r),float(h),int(v),j])
-assert len(G)==95
-R=[["lat","Training Room",15,"Latihan dan scrim"],["str","Strategy Room",25,"Draft dan analisis lawan"],["dor","Player Dormitory",20,"Istirahat dan pemulihan"],["fit","Fitness & Recovery Room",35,"Kebugaran pemain"],["kon","Streaming Studio",50,"Konten dan fans"],["man","Management Office",30,"Sponsor dan manajemen"]]
+assert len(G)==79
 # 100 sponsor milik pemilik game. no|nama|bidang|manfaat|syarat. Satu klub hanya boleh punya satu sponsor per bidang.
 # u uang/pekan (jt), w bonus per menang resmi, g no gear untuk 5 pemain inti, d jenis:potongan harga gear, l logistik (stamina+moral per pekan), j bagian ongkos perjalanan,
 # n paket internet gratis, f fans konten, s stok jersey, c bonus hadiah juara, r pemulihan. syarat: m benci kekalahan, k wajib konten, l wajib aktif ikut turnamen
@@ -219,5 +202,5 @@ for t,T in enumerate((T1,T2,T3,T4,T5),1):
 assert len(SPONSOR)==100
 adir=lambda d:sorted(f[:-5] for f in os.listdir('game/'+d) if f.endswith('.webp')) if os.path.isdir('game/'+d) else []
 D=lambda x:json.dumps(x,ensure_ascii=False,separators=(',',':'))
-open('game/data.js','w').write('// Dibuat oleh alat/gear_data.py. Jangan diubah langsung.\nconst DB={gear:['+',\n'.join(map(D,G))+'],\nroom:'+D(R)+',\nspon:['+',\n'.join(map(D,SPONSOR))+'],\ngg:'+D([int(x) for x in adir('g')])+',gs:'+D(adir('s'))+'};\nif(typeof module!=="undefined")module.exports=DB;\n')
+open('game/data.js','w').write('// Dibuat oleh alat/gear_data.py. Jangan diubah langsung.\nconst DB={gear:['+',\n'.join(map(D,G))+'],\nspon:['+',\n'.join(map(D,SPONSOR))+'],\ngs:'+D(adir('s'))+'};\nif(typeof module!=="undefined")module.exports=DB;\n')
 print(len(G),'gear',len(SPONSOR),'sponsor')
