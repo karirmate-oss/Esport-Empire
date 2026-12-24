@@ -153,7 +153,7 @@ play(){if(!G.lv)autoLatih();const o=opp();Match.start({names:[es(G.name),o.n],cr
 // ---- klub hidup: kontrak, staf, pantauan, kapten, arahan, rapor, peringkat, kejadian, media ----
 const kasL=(t,m)=>{if(!m)return;G.uang=Math.max(0,Math.round((G.uang+m)*1000)/1000);G.kas.unshift([t,m]);G.kas.length=Math.min(12,G.kas.length)},absw=()=>(G.mus-1)*24+wk(),SK3=()=>[1,8,40][G.tier],wg=p=>p.gk??p.gaji;
 const STF={ana:["Analis","Saran draft lebih tepat, hero andalan lawan terbaca","M4 20V10M10 20V4M16 20v-7M21 20H3"],psi:["Psikolog","Moral pulih tiap pekan","M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"],fis:["Fisioterapis","Stamina pulih lebih cepat","M3 12h4l3-8 4 16 3-8h4"],med:["Admin medsos","Fans dari konten bertambah","M4 7h11v10H4zM15 11l5-3v8l-5-3z"],pan:["Pemandu bakat","Lebih banyak pantauan, talenta muda muncul di bursa","M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5"]};
-const stH=k=>Math.round((G.st[k]+1)*[.6,6,20][G.tier]*10)/10,stG=()=>Object.values(G.st).reduce((a,b)=>a+b,0)*[.03,.5,2][G.tier];
+const stH=k=>Math.round((G.st[k]+1)*[.6,6,20][G.tier]*10)/10,stG=()=>Object.values(G.st).reduce((a,b)=>a+b,0)*[.03,.2,1][G.tier];
 const kapP=()=>inti().find(p=>p.id===G.kpt),kap=()=>{const p=kapP();return p?Math.round(cl((p.mak-40)/5,0,8)+(p.tr==="kapten"?6:0)):0};
 const tim=()=>({pl:inti(),chem:G.chem,coach:{...G.co,draft:Math.min(99,G.co.draft+G.st.ana*6)},kap:kap(),talk:G.tk?.v||0});
 const siap=g=>{g.st??={ana:0,psi:0,fis:0,med:0,pan:0};g.pt??=1;g.md??="r";g.mc??={s:0,h:1,j:0};g.rn??="";g.mf??=0;g.poin??=Math.round(g.rep*4);g.pl.forEach(p=>{p.kt??=2+p.a%2;p.gk??=p.gaji});g.kpt??=[...g.pl].filter(p=>g.line.includes(p.id)).sort((a,b)=>(b.tr==="kapten")*20+b.mak-(a.tr==="kapten")*20-a.mak)[0]?.id;
@@ -193,7 +193,7 @@ const nego=(p,buy)=>{let d=2,f=1,sb=3,ps=buy?`${p.n} mau mendengar tawaranmu.`:p
   sb--;if(sb<=0){m.remove();p.nb=absw()+4;save();draw();modal("Agen pergi",`Negosiasi dengan ${p.n} buntu. Coba lagi empat pekan lagi.`,[["Lanjut"]]);return}
   if(g>=D*.85){f=Math.min(1.6,Math.ceil(D/p.gaji*20)/20);ps=`Agen menawar balik: ${jt(Math.round(p.gaji*f*100)/100)} untuk ${d} musim.`}else ps="Agen tersinggung. Tawarannya terlalu rendah.";v()};mg.append(m)};
 // arahan tim: cocok tidaknya tergantung sifat pemain dan keadaan
-const ARH={semangat:["Semangati",{agresif:2,clutch:1,kapten:1,rajin:0,tenang:-1}],tenang:["Tenangkan",{tenang:2,clutch:1,kapten:1,rajin:0,agresif:-1}],tuntut:["Tuntut menang",{rajin:2,kapten:1,clutch:1,agresif:0,tenang:-1}]};
+const ARH={semangat:["Semangati",{agresif:2,clutch:1,kapten:1,rajin:0,tenang:-1}],tenang:["Tenangkan",{tenang:2,clutch:1,kapten:1,rajin:0,agresif:-1}],tuntut:["Tuntut",{rajin:2,kapten:1,clutch:1,agresif:0,tenang:-1}]};
 const arah=(k,z,p)=>{const df=z[0]-z[1],c=k==="semangat"?(df<0||p<.45?1:0):k==="tenang"?(df>0||p>.55?1:0):(df<0&&p>.5?1:-.5),E=inti().map(x=>[x,ARH[k][1][x.tr]+c-(k==="tuntut"&&x.mor<50?1.5:0)]).sort((a,b)=>b[1]-a[1]),a=E.reduce((n,e)=>n+e[1],0)/5,v=Math.max(-.03,Math.min(.03,a*.012)),bk=E.filter(e=>e[1]>=2).map(e=>e[0].n),jl=E.filter(e=>e[1]<0).map(e=>e[0].n);return{k,v,t:(bk.length?`${bk.slice(0,2).join(" dan ")} terbakar semangat. `:a>.4?"Tim mengangguk setuju. ":"Tim mendengarkan datar. ")+(jl.length?`${jl.slice(0,2).join(" dan ")} malah tegang.`:"")}};
 const ARB=()=>Object.entries(ARH).map(([k,v])=>`<button data-a="arh" data-v="${k}">${v[0]}</button>`).join("");
 // rapor

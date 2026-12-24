@@ -16,7 +16,8 @@ def cari(teks, tunggu=40):
         for t, d, *b in L:
             if (t or d).strip().startswith(teks): return [int(x) for x in b]
         for t, d, *b in L:  # popup layar penuh bawaan Android, muncul sekali
-            if t == "Got it": a, b1, c, d1 = map(int, b); sh(f"input tap {(a+c)//2} {(b1+d1)//2}")
+            if "Esports Empire" in t and "responding" in t: foto("macet"); sys.exit("Game macet")
+            if t in ("Got it", "Wait"): a, b1, c, d1 = map(int, b); sh(f"input tap {(a+c)//2} {(b1+d1)//2}")
         time.sleep(1)
     foto("gagal"); print("Yang terlihat:", [t or d for t, d, *_ in L if t or d]); print(sh(f"logcat -d -b crash | tail -40; logcat -d | grep -iE 'chromium|AndroidRuntime|{PK}' | tail -60"))
     sys.exit(f"Tidak ketemu: {teks}")
@@ -25,7 +26,7 @@ def tekan(teks):
 def buka(): print(sh(f"am start -W -n {PK}/.MainActivity 2>&1")); time.sleep(4)
 
 sh("settings put secure immersive_mode_confirmations confirmed")
-print(adb("install", "-r", sys.argv[1], t=180).stdout.decode()); sh("logcat -c"); time.sleep(20)  # beri waktu emulator tenang dulu
+print(adb("install", "-r", sys.argv[1], t=180).stdout.decode()); sh("logcat -c"); sh("settings put global hide_error_dialogs 1"); time.sleep(40)  # beri waktu emulator tenang dulu
 buka(); cari("Karier baru", 90); foto("judul")
 tekan("Karier baru"); foto("klub")
 tekan("Lanjut pilih pemain"); tekan("Pilihkan otomatis"); foto("rekrut")
