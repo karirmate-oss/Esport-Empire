@@ -11,6 +11,9 @@ mct:{n:"MCT SEA",s:"MCT",lo:62,hi:72,N:8,rep:5,intl:1,st:[{k:"se",n:8,bo:[3,5,5]
 wc:{n:"Wild Card M-Series",s:"Wild Card",lo:66,hi:76,N:8,rep:5,intl:1,st:[{k:"se",n:8,bo:[3,5,5],nm:"Sistem gugur",q:1}],win:[[30,50,90]],champ:0},
 mpl:{n:"MPL Indonesia",s:"MPL",lo:67,hi:82,N:9,rep:3,st:[{k:"rr",n:9,bo:[3],nm:"Reguler",q:6},{k:"m6",n:6,bo:[5,5,5,7,7],nm:"Playoff"}],win:[14,[40,55,65,80,150]],champ:120},
 msc:{n:"MSC",s:"MSC",lo:74,hi:87,N:16,rep:8,intl:1,st:[{k:"gs",n:16,bo:[3,3,3],nm:"Fase grup",q:8},{k:"se",n:8,bo:[5,5,7],nm:"Knockout"}],win:[[45,55,60],[110,170,300]],champ:300},
+ni:{n:"Nusantara Invitational",s:"Nusantara",lo:50,hi:62,N:8,rep:2,st:[{k:"se",n:8,bo:[3,3,5],nm:"Sistem gugur"}],win:[[6,12,25]],champ:15},
+ai:{n:"Asia Invitational",s:"Asia Inv",lo:64,hi:76,N:8,rep:5,intl:1,st:[{k:"se",n:8,bo:[3,5,5],nm:"Sistem gugur"}],win:[[25,40,80]],champ:80},
+we:{n:"World Elite Cup",s:"World Elite",lo:78,hi:90,N:8,rep:9,intl:1,st:[{k:"se",n:8,bo:[5,5,7],nm:"Sistem gugur"}],win:[[80,140,260]],champ:300},
 m:{n:"M-Series",s:"M-Series",lo:76,hi:90,N:16,rep:12,intl:1,st:[{k:"sw",n:16,bo:[1,3],nm:"Swiss",q:8},{k:"de",n:8,bo:[5,5,5,5,5,7],nm:"Knockout"}],win:[50,[130,160,180,200,240,500]],champ:800}};
 const se=(S,bo)=>{const M=[],R=Math.log2(S.length),nm=["Final","Semifinal","Perempat final","16 besar"];let p=S.map(t=>({t}));for(let r=0;r<R;r++){const n=[];for(let i=0;i<p.length;i+=2){n.push(w(M.length));M.push({r,a:p[i],b:p[i+1],bo:bo[r],lb:nm[R-r-1]})}p=n}return M};
 const bk=[0,7,3,4,1,6,2,5];

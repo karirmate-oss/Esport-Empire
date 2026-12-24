@@ -19,6 +19,7 @@ const gold=(g,s,n)=>g.H.forEach(h=>{if(h.s===s)h.gold+=n});
 const outer=(g,s,l)=>g.T.filter(t=>t.s===s&&t.l===l&&t.hp>0).sort((a,b)=>b.k-a.k)[0]||g.T.find(t=>t.s===s&&t.base);
 const front=(g,s,l)=>{const f=s?-1:1,w=g.W.filter(w=>w.s===s&&w.l===l).sort((a,b)=>(b.t-a.t)*f)[0],o=outer(g,s,l);let t=o.t+f*.015;if(w&&(w.t-t)*f>0)t=w.t-f*.02;return pos(l,t)};
 
+const P=(g,s)=>g.pl?.[s];
 function hurt(g,v,d,a){if(v.sh>0)d*=.5;if(v.tr==="agresif")d*=1.05;v.hp-=d;if(a)v.by[a.i]=g.t,a.dmg+=d;
   if(v.hp>0||v.dead)return;v.hp=0;v.d++;v.dead=8+g.t/60*2.4;v.rec=0;const o=1-v.s;
   let k=a;if(!k){const l=Object.entries(v.by).filter(e=>g.t-e[1]<12).sort((p,q)=>q[1]-p[1])[0];if(l)k=g.H.find(h=>h.s===o&&h.i==l[0])}
@@ -39,14 +40,15 @@ function plan(g){
       const O=g.obj;
       if(threat&&(h.role!=="EXP"||threat.base))go=[threat.x,threat.y],h.mode="bertahan";
       else if(O&&g.call[s]&&(["Jungle","Roam","Mid"].includes(h.role)||O.lord||(tac===2&&h.role==="Gold"&&h.hp>h.max*.85&&g.t>420)))go=[O.x-f*2,O.y+f*2],h.mode="objektif";
-      else if((g.t>540||(g.siege?.[s]>g.t&&h.role!=="EXP"))&&!(h.role==="EXP"&&g.push[s]!==0&&h.i===0&&g.R()<.9))go=front(g,s,g.push[s]),h.mode="push";
-      else if(h.role==="Jungle"){if(h.gank<0&&g.R()<.03)h.gank=Math.floor(g.R()*3),h.gt=g.t+18;if(h.gank>=0){go=front(g,s,h.gank);h.mode="gank";if(g.t>h.gt)h.gank=-1}else{go=CAMP[s][h.camp];h.mode="farm";if(D(h.x,h.y,...go)<4&&(h.cw=(h.cw||0)+1)>7)h.cw=0,h.camp=(h.camp+1)%4}}
-      else go=front(g,s,h.role==="EXP"?0:h.role==="Mid"?1:h.role==="Gold"?2:Math.floor(g.t/35)%2?1:2);
+      else if((g.t>540||(g.siege?.[s]>g.t&&h.role!=="EXP"))&&!(h.role==="EXP"&&g.push[s]!==0&&h.i===0&&(P(g,s)==="split"||g.R()<.9)))go=front(g,s,g.push[s]),h.mode="push";
+      else if(h.role==="Jungle"){if(h.gank<0&&g.R()<(P(g,s)==="invade"&&g.t<360?.06:.03))h.gank=Math.floor(g.R()*3),h.gt=g.t+18;if(h.gank>=0){go=front(g,s,h.gank);h.mode="gank";if(g.t>h.gt)h.gank=-1}else{go=CAMP[s][h.camp];h.mode="farm";if(D(h.x,h.y,...go)<4&&(h.cw=(h.cw||0)+1)>7)h.cw=0,h.camp=(h.camp+1)%4}}
+      else go=front(g,s,h.role==="EXP"?0:h.role==="Mid"?1:h.role==="Gold"?2:P(g,s)==="gold"?2:P(g,s)==="invade"&&g.t<300?1:Math.floor(g.t/35)%2?1:2);
       if(en.length&&pw(al)<pw(en)*(tac===1?.88:tac===0?.96:.9)&&h.mode!=="bertahan"){go=[h.x+(B[0]-h.x)*.4,h.y+(B[1]-h.y)*.4];h.mode="mundur"}
       else if(en.length){const v=en.sort((a,b)=>a.hp-b.hp)[0],tw=g.T.some(t=>t.s!==s&&t.hp>0&&D(t.x,t.y,v.x,v.y)<9);if(!tw||v.hp<v.max*.25)go=[v.x-f*4,v.y+f*4],h.mode="duel"}}
     const a=h.i*1.256;h.gx=go[0]+Math.cos(a)*(h.mode==="mundur"?1:2.6);h.gy=go[1]+Math.sin(a)*(h.mode==="mundur"?1:2.6)}
 }
 
+const rc=(g,h)=>{const k=P(g,h.s),t=g.t;return k==="invade"?t<300?1.05:t>660?.965:1:k==="late"?t<300?.965:t>600?1.035:1:k==="gold"?h.role==="Gold"?t>420?1.09:1:h.role==="EXP"?.95:1:k==="split"?h.role==="EXP"&&t>240?1.1:1:1};
 const ph=(h,t)=>(1+h.cv*.13*Math.max(-1,Math.min(1,(t-480)/420)))*(t<300?h.lan:h.tf)*(h.tr==="agresif"&&t<360?1.08:1)*(h.tr==="clutch"&&t>600?1.06:1);
 const near=(g,h,s,r)=>g.H.filter(o=>o.s===s&&!o.dead&&D(o.x,o.y,h.x,h.y)<r);
 function cast(g,h,v,b){const E=near(g,h,1-h.s,11),A=near(g,h,h.s,12),low=A.some(o=>o.hp<o.max*.55),go={burst:1,dash:v.hp<v.max*.45,aoe:E.length>1||v.hp<v.max*.5,stun:E.length>1||v.hp<v.max*.6,heal:low,shield:low,rage:1,slow:E.length>1||low}[h.ult];if(!go)return;
@@ -54,7 +56,7 @@ function cast(g,h,v,b){const E=near(g,h,1-h.s,11),A=near(g,h,h.s,12),low=A.some(
 function step(g,dt){
   if(g.over>=0)return;g.t+=dt;const late=1+g.t/500;
   if(g.t>=g.wave){g.wave+=30;for(const s of[0,1])for(let l=0;l<3;l++)g.W.push({s,l,t:s,hp:420*late})}
-  if(!g.obj&&g.t>=g.nextObj){const lord=g.t>=475;const p=PIT[Math.floor(g.R()*2)];g.obj={x:p[0],y:p[1],lord,hp:lord?7000:3200,max:lord?7000:3200};for(const s of[0,1])g.call[s]=g.R()<[.63,.71,.7][g.tac[s]]?1:0;if(!g.call[0]&&!g.call[1])g.call[g.R()<.5?0:1]=1;say(g,-1,lord?"LORD MUNCUL":"TURTLE MUNCUL",1)}
+  if(!g.obj&&g.t>=g.nextObj){const lord=g.t>=475;const p=PIT[Math.floor(g.R()*2)];g.obj={x:p[0],y:p[1],lord,hp:lord?7000:3200,max:lord?7000:3200};for(const s of[0,1])g.call[s]=g.R()<[.63,.71,.7][g.tac[s]]+(P(g,s)==="turtle"?.06:P(g,s)==="split"?-.02:0)?1:0;if(!g.call[0]&&!g.call[1])g.call[g.R()<.5?0:1]=1;say(g,-1,lord?"LORD MUNCUL":"TURTLE MUNCUL",1)}
   if((g.think-=dt)<=0){g.think=1;plan(g)}
   for(const w of g.W){const f=w.s?-1:1,[x,y]=pos(w.l,w.t);w.x=x;w.y=y;const dps=(w.lord?170:26)*late;
     const e=g.W.find(o=>o.s!==w.s&&o.l===w.l&&(o.t-w.t)*f>-.01&&(o.t-w.t)*f*LEN[w.l]<4);
@@ -62,18 +64,18 @@ function step(g,dt){
     if(e)e.hp-=dps*dt;else if(T){T.hp-=dps*(w.lord?1:1.8)*dt}else w.t+=f*1.7*dt/LEN[w.l]}
   for(const t of g.flip?[...g.T].reverse():g.T){if(t.hp<=0)continue;const w=g.W.find(w=>w.s!==t.s&&D(w.x??0,w.y??0,t.x,t.y)<8);if(w)w.hp-=(w.lord?95:30)*late*dt;
     t.hit=null;for(const h of g.H)if(h.s!==t.s&&!h.dead&&D(h.x,h.y,t.x,t.y)<8){t.hit=h;hurt(g,h,(w?22:130)*dt);break}}
-  g.flip=!g.flip;for(const h of g.flip?[...g.H].reverse():g.H){const B=BASE[h.s];h.max=(1000+h.gold*.12)*h.sk*h.hm;h.gold+=3.2*h.far*dt;h.tg=null;
+  g.flip=!g.flip;for(const h of g.flip?[...g.H].reverse():g.H){const B=BASE[h.s];h.max=(1000+h.gold*.12)*h.sk*h.hm;h.gold+=3.2*h.far*(P(g,h.s)==="late"&&g.t<600?1.06:P(g,h.s)==="turtle"?.95:1)*dt;h.tg=null;
     if(h.dead){h.dead-=dt;if(h.dead<=0){h.dead=0;h.max=(1000+h.gold*.12)*h.sk*h.hm;h.hp=h.max;h.x=B[0];h.y=B[1]}continue}
     const atB=D(h.x,h.y,...B)<7;if(atB)h.hp=Math.min(h.max,h.hp+h.max*.22*dt);else h.hp=Math.min(h.max,h.hp+h.max*.003*dt);
     for(const k of["cd","stun","sh","rage","weak"])if(h[k]>0)h[k]-=dt;if(h.stun>0)continue;
-    const dps=(45+h.gold*.007)*h.sk*h.dm*ph(h,g.t)*(h.rage>0?1.6:1)*(h.weak>0?.62:1)*(.8+g.R()*.4);let v=null;
+    const dps=(45+h.gold*.007)*h.sk*h.dm*ph(h,g.t)*rc(g,h)*(h.rage>0?1.6:1)*(h.weak>0?.62:1)*(.8+g.R()*.4);let v=null;
     for(const o of g.H)if(o.s!==h.s&&!o.dead&&D(o.x,o.y,h.x,h.y)<9&&(!v||o.hp<v.hp))v=o;
     if(v){h.tg=v;(h.by2??={})[v.i]=g.t;const cm=(h.vs.includes(v.hero)?1.16:1)*(v.vs.includes(h.hero)?.9:1);hurt(g,v,dps*cm*dt,h);h.rec=0;if(h.ult&&h.cd<=0&&g.t>120&&!v.dead)cast(g,h,v,dps*cm)}
     else{const w=g.W.find(w=>w.s!==h.s&&D(w.x??0,w.y??0,h.x,h.y)<8),T=g.T.find(t=>t.s!==h.s&&t.hp>0&&D(t.x,t.y,h.x,h.y)<8),O=g.obj;
       if(O&&D(O.x,O.y,h.x,h.y)<8){h.tg=O;O.hp-=dps*(h.role==="Jungle"?2.2:1)*dt;h.hp-=(O.lord?26:14)*dt;if(h.hp<1)h.hp=1;
         if(O.hp<=0){g.obj=null;g.nextObj=g.t+(O.lord?150:110);if(O.lord){g.lord[h.s]++;gold(g,h.s,220);const l=Math.floor(g.R()*3);g.W.push({s:h.s,l,t:h.s?.72:.28,hp:7000*late,lord:1});g.push[h.s]=l}else{(g.siege??=[0,0])[h.s]=g.t+50;g.turtle[h.s]++;gold(g,h.s,170)}say(g,h.s,O.lord?"LORD DIREBUT":"TURTLE DIREBUT",1)}}
       else if(w){h.tg=w;w.hp-=dps*1.5*dt;h.gold+=(h.role==="Roam"?2:h.role==="Gold"?8:6.5)*h.far*dt}
-      else if(T){h.tg=T;const cover=g.W.some(w=>w.s===h.s&&D(w.x??0,w.y??0,T.x,T.y)<9);T.hp-=dps*(cover?1.15:.12)*late*dt}
+      else if(T){h.tg=T;const cover=g.W.some(w=>w.s===h.s&&D(w.x??0,w.y??0,T.x,T.y)<9);T.hp-=dps*(cover?1.15:.12)*(P(g,h.s)==="split"&&h.role==="EXP"?1.4:1)*late*dt}
       else if(h.mode==="farm"&&D(h.x,h.y,h.gx,h.gy)<3)h.gold+=10*h.far*dt}
     if(h.mode==="mundur"&&!v&&!atB&&h.mode2==="heal"){h.rec+=dt;if(h.rec>7){h.x=B[0];h.y=B[1];h.rec=0}}
     const d=D(h.gx,h.gy,h.x,h.y);if(d>.6&&!(h.rec>2)){const q=Math.min(d,(v&&h.mode==="duel"?1.6:2.7)*dt);h.x+=(h.gx-h.x)/d*q;h.y+=(h.gy-h.y)/d*q}}
