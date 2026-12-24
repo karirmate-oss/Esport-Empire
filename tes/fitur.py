@@ -10,7 +10,9 @@ with P() as p:
     g.goto(U,wait_until='domcontentloaded')
     for q in('[data-a=new]','[data-a=rec]','[data-a=fill]','[data-a=begin]'):c(q)
     ubah('G.uang=90;G.fans=4000;G.pl[0].kt=1;G.wk=2');s('home');c('[data-a=rn]')
-    c('.rl [data-v=roster]');s('roster');c('[data-a=dt][data-v=s]');s('profil');c('[data-a=dt][data-v=r]');s('rapor kosong');c('[data-a=knt]');s('nego');c('[data-f="-1"]');c('[data-f="-1"]');c('[data-f="-1"]');c('[data-ok]');s('tawar balik');c('[data-ok]');s('sepakat');c('#mo .go')
+    c('.rl [data-v=roster]');s('roster');c('[data-a=dt][data-v=s]');s('profil');c('[data-a=dt][data-v=r]');s('rapor kosong');c('[data-a=knt]');s('nego');c('[data-f="-1"]');c('[data-f="-1"]');c('[data-f="-1"]');c('[data-ok]');s('tawar balik')
+    while g.locator('#mo').count():c('#mo .go');g.wait_for_timeout(60)
+    s('sesudah nego')
     c('[data-a=sub][data-v=tr]');c('[data-a=dt][data-v=s]');s('bursa belum dipantau');c('[data-a=pnt]');s('bursa terpantau');c('[data-a=sub][data-v=co]');s('coach');c('[data-a=sub][data-v=sf]');c('[data-a=stf][data-v=ana]');s('staf')
     c('.rl [data-v=liga]');c('[data-a=lv][data-v=r]');s('peringkat');c('.rl [data-v=menu]');c('[data-a=sub][data-v=media]');c('[data-a=prd][data-v="1"]');s('media');c('[data-a=sub][data-v=klub]');s('klub')
     for k in g.evaluate('()=>0') or ['bgd','rib','jud','vir','izn','rvl','hpr','uji','foto','nob','kt']:
