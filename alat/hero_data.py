@@ -107,10 +107,10 @@ Arlot Esmer Predrin>Kadi Belerik Dirot
 Chiki Kurma Hida Masak>Valira Kari Diggi
 Dirot Marti Kaleng Yujong Terios>Akay Belerik Lolit
 Alpa Alukart Agus Leomor Aldos>Belerik Kari Kadi
-Aulos Almond Banez Cowo Tamu>Dirot Busa Brodi
+Aulos Almond Banez Cowo Jamus>Dirot Busa Brodi
 Bendera Cicin Preya Guin Badak>Mino Kadi Perangko
-Jauh Jualan Rojer Lampu Luka>Belerik Klint Diggi
-Sitar Paket Poveus Silvi Raja>Kadi Valira Brodi
+Jahit Jualan Rojer Lupa-Lupa Luka>Belerik Klint Diggi
+Sitar Pakito Poveus Silvi Mistar>Kadi Valira Brodi
 Sore Sunat Suyup Eksborg Ying Rujak Silong>Kari Kadi Belerik
 Fani Harli Lingling Aman>Kadi Hanab Busa
 Helkur Natal Matil Selen>Kadi Perangko Diggi

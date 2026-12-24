@@ -15,11 +15,11 @@ Esteh: penyihir es berhijab, gaun hijau zamrud dan perak, tongkat kristal besar,
 Rujak: petarung perempuan, zirah merah menyala asimetris, palu batu raksasa berapi, melompat menyerang
 #EXP
 Badak: pria kekar botak, zirah besi abu-abu bercula di kedua bahu, kapak raksasa, retakan tanah merah
-Paket: kurir perang muda, zirah oranye dan hitam, perisai peti baja, sepatu roket berapi
-Lampu: prajurit perempuan, zirah kuningan, tombak berlentera, tebasan cahaya kuning terang
-Raja: raja muda bermahkota emas, zirah hitam bermotif batik, tombak pusaka, aura emas
-Jauh: pengembara tua berjubah biru, tongkat tombak panjang, pusaran angin biru
-Tamu: petarung bertopeng kayu ukir, beskap zirah hitam merah, dua gada berantai, api ungu
+Pakito: kurir perang muda, zirah oranye dan hitam, perisai peti baja, sepatu roket berapi
+Lupa-Lupa: prajurit perempuan, zirah kuningan, tombak berlentera, tebasan cahaya kuning terang
+Mistar: raja muda bermahkota emas, zirah hitam bermotif batik, tombak pusaka, aura emas
+Jahit: pengembara tua berjubah biru, tongkat tombak panjang, pusaran angin biru
+Jamus: petarung bertopeng kayu ukir, beskap zirah hitam merah, dua gada kayu berukir, api hijau zamrud
 #Jungle
 Hansip: penjaga malam berkumis, zirah hijau tua ringan, sarung berkibar, dua pentungan listrik, kilat hijau
 Aman: pria berzirah baja putih bermotif gembok, pedang besar berbentuk kunci, kilau biru es
