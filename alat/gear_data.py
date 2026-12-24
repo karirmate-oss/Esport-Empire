@@ -1,70 +1,70 @@
 """Membuat game/data.js dari database gear milik pemilik game dan 100 sponsor. Gambar gear: game/aset/gear_<no 3 angka>.png (alat/potong_gear.py), game/s/<no>.webp untuk logo sponsor (otomatis dipakai kalau ada)."""
 import json,os,re
-HP='''Samsong Galaxy A06|0|1.5|35|32|30
-Xiaome Redmi 14C|0|1.6|37|35|32
+HP='''Samsong Galaksi A06|0|1.5|35|32|30
+Xiaome Redmo 14C|0|1.6|37|35|32
 Infinex Hot 50|0|1.8|40|38|35
 Realmee C67|0|2|42|40|36
 VIVOX Y28|0|2.2|43|41|38
 OPPX A60|0|2.3|44|42|39
-Samsong Galaxy A16|0|2.5|47|45|42
-Xiaome Redmi Note 13|0|2.7|49|47|44
+Samsong Galaksi A16|0|2.5|47|45|42
+Xiaome Redmo Note 13|0|2.7|49|47|44
 Infinex Note 40 Pro|1|3|53|52|49
 Realmee Narzo 70 Pro|1|3.3|55|54|50
-Samsong Galaxy A35|1|3.7|57|56|52
-Xiaome Poco X6|1|3.9|60|59|55
+Samsong Galaksi A35|1|3.7|57|56|52
+Xiaome Pocko X6|1|3.9|60|59|55
 Infinex GT 20 Pro|1|4.2|64|65|62
-Samsong Galaxy A55|1|4.7|62|61|56
-Xiaome Poco X7 Pro|1|5|70|70|65
+Samsong Galaksi A55|1|4.7|62|61|56
+Xiaome Pocko X7 Pro|1|5|70|70|65
 Realmee GT 6T|1|5.5|72|71|65
-Xiaome Poco F6|2|6|76|75|68
-Xiaome Poco F7 Pro|2|7|80|80|73
+Xiaome Pocko F6|2|6|76|75|68
+Xiaome Pocko F7 Pro|2|7|80|80|73
 Realmee GT 6|2|7.5|79|78|71
 OnePluss 12R|2|8|81|80|74
-Samsong Galaxy S24|2|9|83|82|73
+Samsong Galaksi S24|2|9|83|82|73
 Xiaome 14T Pro|2|9.5|84|83|75
-Appel iPhone 15 Pro|2|10|85|86|72
-Appel iPhone 16|2|11|87|87|75
-Samsong Galaxy S25|3|12|91|90|81
-Samsong Galaxy S25 Ultra|3|17|94|93|84
+Appel iFon 15 Pro|2|10|85|86|72
+Appel iFon 16|2|11|87|87|75
+Samsong Galaksi S25|3|12|91|90|81
+Samsong Galaksi S25 Ultra|3|17|94|93|84
 Xiaome 15 Ultra|3|16|94|93|84
 OnePluss 13|3|13|93|93|86
-Appel iPhone 16 Pro|3|15|92|93|79
-Appel iPhone 16 Pro Max|3|18|94|94|81
-Appel iPhone 17|3|14|94|94|83
-Appel iPhone 17 Pro|3|19|97|97|89
-Appel iPhone 17 Pro Max|3|22|98|98|90
-ASUZ ROG Phone 8 Pro|4|14|92|95|95
+Appel iFon 16 Pro|3|15|92|93|79
+Appel iFon 16 Pro Max|3|18|94|94|81
+Appel iFon 17|3|14|94|94|83
+Appel iFon 17 Pro|3|19|97|97|89
+Appel iFon 17 Pro Max|3|22|98|98|90
+ASUZ RAG Phone 8 Pro|4|14|92|95|95
 RedMajic 9 Pro|4|13|91|94|96
 RedMajic 10 Pro|4|16|95|97|97
-ASUZ ROG Phone 9|4|17|95|97|96
-ASUZ ROG Phone 9 Pro|4|20|97|98|98
+ASUZ RAG Phone 9|4|17|95|97|96
+ASUZ RAG Phone 9 Pro|4|20|97|98|98
 RedMajic 11 Pro|4|21|98|99|99
 RedMajic 11S Pro|4|24|99|99|99'''
 L='''hs|Robot Basic Earphone|0|.1|1
-hs|Vivan Gaming Earphone|0|.175|2
-hs|Fantech Scar|1|.3|3
-hs|JBL Quantum 50|1|.4|4
+hs|Vivann Gaming Earphone|0|.175|2
+hs|Fantekz Scar|1|.3|3
+hs|JBX Kuantum 50|1|.4|4
 hs|Logiteck G333|2|.75|5
 hs|Razzer Hammerhead|2|1.2|6
 hs|HyperZ Cloud Earbuds|3|1.5|7
 hs|SteelSeriez Tusq|3|1.7|8
 hs|Soni INZONE Buds|4|3|9
-hs|Bose QuietComfort|4|4|10
+hs|Bozz QuietKomfort|4|4|10
 cl|Mini Cooling Fan|0|.1|2
 cl|Memo CX07|0|.18|3
-cl|Flydigi B5|1|.35|5
-cl|BlackShark FunCooler|1|.45|6
+cl|Flydigo B5|1|.35|5
+cl|BlekShark FunCooler|1|.45|6
 cl|RedMajic Cooler 5|2|.7|8
 cl|ASUZ AeroActive Cooler|2|1.2|10
-cl|BlackShark Magnetic Pro|3|1.5|12
+cl|BlekShark Magnetic Pro|3|1.5|12
 cl|RedMajic Cooler Elite|4|2|15
 kr|Kursi Plastik|0|.1|1
 kr|Kursi Kantor Basic|0|.5|2
 kr|Gaming Chair Basic|1|.9|4
-kr|Fantech Gaming Chair|1|1.8|6
+kr|Fantekz Gaming Chair|1|1.8|6
 kr|Razzer Iskur|2|5|8
-kr|SecretLab Titan|3|7.5|10
-kr|Herman Miller Gaming|4|18|15
+kr|SekretLab Titan|3|7.5|10
+kr|Hermen Millar Gaming|4|18|15
 mj|Meja Lipat|0|.25|1
 mj|Meja Belajar|0|.5|2
 mj|Meja Gaming Basic|1|1|4

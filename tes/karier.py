@@ -37,6 +37,12 @@ with P() as p:
                 else:log.append(f"m{G['mus']} pkn{int(G['wk'])} {C['id']} {C['end']['me'][:3]}({C['fin'][:14]}) ovr{round(sum(map(ov,L))/5)} kas{round(G['uang'],1)} rep{G['rep']} fans{G['fans']} spon{[c['id'] for c in G['sps']]} tolak{len(G['stl'])} gear{len(G['inv'])} poin{G['poin']} umur {[x['age'] for x in L]} akademi {len(G['ak'])}")
                 c('[data-a=season]');continue
             train()
+            if None in G['line']:
+                log.append(f"  kosong {[i for i,x in enumerate(G['line']) if x is None]} m{G['mus']} pkn{int(G['wk'])}")
+                if g.locator('[data-a=mulai]').count():
+                    c0('[data-a=mulai]');c0('#mo button:has-text("Mundur")');log.append('  MUNDUR');ok();continue
+                if g.locator('[data-a=drt]').count():g.locator('[data-a=drt]').first.click();ok()
+                c('.rl [data-v=home]');c('[data-a=pekan]');continue
             hb=[x for x in G['pl'] if x['kt']==1 and x['id'] in G['line'] and x.get('nb',0)<=(G['mus']-1)*24+int(G['wk'])]
             if hb and G['wk']>=12:
                 c('.rl [data-v=roster]');c(f'[data-a=sel][data-v="{hb[0]["id"]}"]')

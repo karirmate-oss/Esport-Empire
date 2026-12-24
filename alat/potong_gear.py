@@ -1,5 +1,5 @@
 """Potong lembar perlengkapan jadi game/aset/gear_001.png .. gear_079.png dan training_room_lv1.png .. lv5.png.
-pakai: potong_gear.py ruang hp1_20 hp21_40 headset cooler kursi meja internet"""
+pakai: potong_gear.py ruang hp1_20 hp21_40 headset cooler kursi meja internet hp_revisi"""
 import cv2,sys,os,imagequant,numpy as np
 from PIL import Image
 A=sys.argv[1:];O='game/aset';os.makedirs(O,exist_ok=True)
@@ -12,7 +12,7 @@ def belah(m,n,ax):   # batas n bagian: jalur paling kosong di sekitar pembagian 
 def simpan(im,p):
     imagequant.quantize_pil_image(im,dithering_level=1.0,max_colors=256,min_quality=0,max_quality=100).save(p,optimize=True)
 S=360
-def lembar(p,kol,bar,no,n):
+def lembar(p,kol,bar,no,n,ids=None):
     im=np.array(Image.open(p).convert('RGBA'))
     if im[...,3].min()>250:raise SystemExit(p+' tidak transparan')
     a=im[...,3]>20;Y=belah(a,bar,1);k=0
@@ -26,8 +26,10 @@ def lembar(p,kol,bar,no,n):
             ys,xs=np.nonzero(cel[...,3]>20);assert len(ys)>4000,(p,k)
             assert xs.min()>0 or c==0,(p,k,'terpotong');g=Image.fromarray(cel[ys.min():ys.max()+1,xs.min():xs.max()+1]);z=min(1.0,(S-16)/max(g.size))
             if z<1:g=g.resize((round(g.width*z),round(g.height*z)),Image.LANCZOS)
-            f=Image.new('RGBA',(S,S),(0,0,0,0));f.paste(g,((S-g.width)//2,(S-g.height)//2));simpan(f,f'{O}/gear_{no+k:03}.png');k+=1
+            f=Image.new('RGBA',(S,S),(0,0,0,0));f.paste(g,((S-g.width)//2,(S-g.height)//2));simpan(f,f'{O}/gear_{ids[k] if ids else no+k:03}.png');k+=1
 for p,(k,b,no,n) in zip(A[1:],[(5,4,1,20),(5,4,21,20),(5,2,41,10),(4,2,51,8),(4,2,59,7),(3,2,66,6),(4,2,72,8)]):lembar(p,k,b,no,n)
+# revisi HP: gear 38, 23, 24, 29 sampai 33, 26
+lembar(A[8],3,3,0,9,[38,23,24,29,30,31,32,33,26])
 # ruang latihan: 5 segi enam di latar polos
 im=cv2.imread(A[0]);H,W=im.shape[:2]
 for i in range(5):
