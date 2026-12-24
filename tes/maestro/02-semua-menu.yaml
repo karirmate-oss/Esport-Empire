@@ -43,7 +43,7 @@ name: Semua halaman Menu bisa dibuka dan kembali
 - takeScreenshot: mae-108-menu
 - tapOn: "Menu"
 - tapOn: "Divisi.*"
-- extendedWaitUntil: { visible: "Honor of Kings.*", timeout: 10000 }
+- extendedWaitUntil: { visible: ".*Honor of Kings.*", timeout: 10000 }
 - takeScreenshot: mae-109-menu
 - tapOn: "Menu"
 - tapOn: "Keuangan.*"

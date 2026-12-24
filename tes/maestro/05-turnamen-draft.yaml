@@ -5,6 +5,7 @@ name: Ikut turnamen lokal, draft otomatis, live match
 - extendedWaitUntil: { visible: "Lanjutkan.*", timeout: 60000 }
 - tapOn: "Lanjutkan.*"
 - extendedWaitUntil: { visible: "Pekan depan", timeout: 20000 }
+- tapOn: { text: "Aman", optional: true }
 - repeat:
     times: 10
     while:
