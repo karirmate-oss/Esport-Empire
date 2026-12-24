@@ -1,13 +1,18 @@
 package id.esportsempire.game;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -23,7 +28,9 @@ import java.io.IOException;
 public class MainActivity extends Activity {
     // Alamat lokal tetap: simpanan game terikat ke alamat ini, jadi jangan diganti.
     private static final String ASAL = "https://game.esportsempire.invalid/";
+    private static final int PILIH_GAMBAR = 7;
     private WebView web;
+    private ValueCallback<Uri[]> tunggu;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -63,8 +70,9 @@ public class MainActivity extends Activity {
         s.setTextZoom(100); // ukuran huruf besar di HP tidak merusak tata letak
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setAllowFileAccess(false);
-        s.setAllowContentAccess(false);
+        s.setAllowContentAccess(true); // gambar yang dipilih pemain dibaca lewat content://
         web.setWebViewClient(new Klien());
+        web.setWebChromeClient(new Pemilih());
         web.loadUrl(ASAL + "index.html");
 
         if (Build.VERSION.SDK_INT >= 33) {
@@ -103,6 +111,32 @@ public class MainActivity extends Activity {
             recreate();
             return true;
         }
+    }
+
+    /** Pemilih gambar sistem untuk logo, jersey, dan foto pemain. Tidak butuh izin penyimpanan. */
+    private class Pemilih extends WebChromeClient {
+        @Override
+        public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+            if (tunggu != null) tunggu.onReceiveValue(null);
+            tunggu = cb;
+            try {
+                startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), PILIH_GAMBAR);
+            } catch (ActivityNotFoundException e) {
+                tunggu = null;
+                cb.onReceiveValue(null);
+            }
+            return true;
+        }
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    protected void onActivityResult(int kode, int hasil, Intent data) {
+        super.onActivityResult(kode, hasil, data);
+        if (kode != PILIH_GAMBAR || tunggu == null) return;
+        Uri u = hasil == RESULT_OK && data != null ? data.getData() : null;
+        tunggu.onReceiveValue(u == null ? null : new Uri[]{u});
+        tunggu = null;
     }
 
     private static String jenis(String f) {

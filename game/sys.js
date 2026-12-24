@@ -141,12 +141,13 @@ const comp=hs=>{const k=hs.map(h=>H[h]),o=[];if(!k.some(h=>h.kls==="Tank"))o.pus
 const side=(T,E)=>{const hs=T.hs,sy=syn(hs),cp=comp(hs),F={pemain:0,usia:0,kondisi:0,kuasa:0,counter:0,susunan:0,kompak:0,coach:0,taktik:0},kap=T.kap??(T.pl.some(p=>p.tr==="kapten")?6:0);
  const U=T.pl.map((p,i)=>{const h=H[hs[i]],o=ovr(p),f={pemain:ln(1+(o-52)*.018),usia:ln(umur(p)),kondisi:ln(.88+.12*p.sta/100)+ln(.97+.05*p.mor/100)+(T.talk||0)+ln(1-.055*(p.tl||0)/100),kuasa:ln(.93+.12*ms(p,h.n)/100)+(T.off?.[i]?ln(.84):0),counter:E?Math.max(-.2,Math.min(.2,E.hs.reduce((n,x)=>n+(h.vs.includes(x)?.075:0)-(h.weak.includes(x)?.075:0),0))):0,susunan:sy.filter(s=>s.includes(h.n)).length*.03-cp.length*.03,kompak:ln(1+(Math.min(100,T.chem+kap)-50)*.0008),coach:ln(1+((T.coach?.tak??40)-50)*.0014),taktik:T.str||0};let t=0;for(const k in f){F[k]+=f[k]/5;t+=f[k]}
   const c=CL[h.kls],b=BAL[h.n]||1;return{name:p.n,hero:h.n,sk:Math.exp(t),hm:c[0]*b,dm:c[1]*b,cv:h.cv,ult:h.ult,un:h.sk[2],vs:h.vs,lan:1+(p.lan-o)*.008,tf:1+(p.tf-o)*.008,far:1+(p.mak-52)*.006,kon:p.kon,tr:p.tr}});return{U,F,sy,cp}};
-const W={f:5.9};
+const W={f:6.4};
 const sig=x=>1/(1+Math.exp(-x));
 const evaluate=(A,B)=>{const a=side(A,B),b=side(B,A),c=A.hs.reduce((n,h)=>n+net(h,B.hs),0),L={};for(const k in a.F)L[k]=(a.F[k]-b.F[k])*W.f;const x=Object.values(L).reduce((n,v)=>n+v,0),p=sig(x),pts={};const d=Math.abs(x)>1e-6?(p-.5)/x:.25;for(const k in L)pts[k]=L[k]*d*100;return{a,b,p,x,pts,net:c}};
 const NM={pemain:"Kemampuan pemain",usia:"Usia pemain",counter:"Counter hero",kuasa:"Penguasaan hero",susunan:"Susunan hero",kondisi:"Stamina dan mental",kompak:"Kekompakan",coach:"Taktik coach",taktik:"Rencana main"};
 // nilai hero untuk draft; coach yang bagus menilai lebih akurat
 const value=(h,T,E,dr,R=Math.random)=>{const r=H[h].role,p=T.pl[r];return ms(p,h)/100*1.5+net(h,E.hs)*.34+(syn([...T.hs,h]).length-syn(T.hs).length)*.35+(R()-.5)*(1-dr/100)*2.4};
-const live=(g,x0)=>{const L={t:.08,o:.2,k:.06},tw=s=>g.T.filter(t=>t.s!==s&&t.down).length,q=Math.min(1,g.t/700);if(g.over>=0)return g.over?0:1;return sig(x0*(1-q*.75)*1.2+L.t*(tw(0)-tw(1))+L.o*((g.lord[0]-g.lord[1])*2+g.turtle[0]-g.turtle[1])+L.k*(g.H.filter(h=>h.s===1&&h.dead).length-g.H.filter(h=>h.s===0&&h.dead).length))};
+// peluang saat match berjalan, dicocokkan dengan ribuan cuplikan simulasi (tes/peluang.js): selisih gold, turret, Lord yang sedang jalan, dan hero yang gugur
+const live=(g,x0)=>{if(g.over>=0)return g.over?0:1;const L=g.t>900,G=[0,0],tw=s=>g.T.filter(t=>t.s!==s&&t.down&&!t.base).length,ld=s=>g.W.filter(w=>w.s===s&&w.lord).length,md=s=>g.H.filter(h=>h.s===s&&h.dead>3).length;g.H.forEach(h=>G[h.s]+=h.gold);return sig(x0*(1-.5*Math.min(1,g.t/900))+(G[0]-G[1])/(G[0]+G[1])*2*Math.min(2,g.t/330)+.14*(tw(0)-tw(1))+(L?1.3:.4)*(ld(0)-ld(1))+(L?.25:.05)*(md(1)-md(0)))};
 return{belajar,umur,RL,H,HR,CL,UL,TR,SYN,NM,ovr,ms,net,syn,comp,side,evaluate,value,live,sig}})();
 if(typeof module!=="undefined")module.exports=Sys;
