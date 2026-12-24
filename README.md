@@ -23,4 +23,4 @@ Cara main: buka `game/index.html` di browser. Tidak perlu proses build.
 APK dibuat otomatis oleh GitHub Actions setiap ada perubahan, hasilnya di halaman Releases.
 `android/uji.keystore` hanya untuk versi uji. Rilis Play Store harus memakai kunci lain yang tidak disimpan di repo.
 
-Belum ada: gambar hero selain 6 Roam pertama.
+Belum ada: gambar 6 hero EXP dari Lembar 2 (Badak, Paket, Lampu, Raja, Jauh, Tamu), sementara memakai lambang.
