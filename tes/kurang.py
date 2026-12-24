@@ -20,22 +20,21 @@ with P() as p:
             ok();g.click('.rl [data-v=home]')
             q=g.locator('[data-a=pekan]')
             if not q.count():break
-            q.click()
+            q.first.click()
         ok()
-    # 1. batas peringkat: poin dinaikkan, turnamen yang muncul harus sesuai peringkat, lalu turun lagi
-    B={"Warkop":1,"Piala RT":1,"Pos Ronda":1,"Konter":1,"Pasar Malam":1,"Warnet":2,"Kafe Senja":2,"Karang Taruna":2,"Sablon":2,"17-an":2,"Ngabuburit":2};A=[0,8,4,1]
-    rk=lambda x:1+sum(t['p']>x['poin'] for t in x['rk'] if t['t']==3)
-    for poin in(4,110,900,4):
+    # 1. klub amatir: batas turnamen memakai OVR, turnamen lokal tidak memberi poin
+    B={"Warkop":1,"Piala RT":1,"Pos Ronda":1,"Konter":1,"Pasar Malam":1,"Warnet":2,"Kafe Senja":2,"Karang Taruna":2,"Sablon":2,"17-an":2,"Ngabuburit":2};A=[0,50,56,99]
+    for tb in(0,8,16,0):
         ada=set();salah=[]
         for ul in range(5):
-            muat(KJ+f'G.poin={poin};G.lok=[];G.rmr=[];G.dn.micc=1;G.wk={1+ul*4}')
+            muat(KJ+f'G.pl.forEach(p=>["mek","mak","lan","tf","kon"].forEach(k=>p[k]+={tb}));G.lok=[];G.rmr=[];G.dn.micc=1;G.wk={1+ul*4}')
             for _ in range(3):
-                pekan(1);x=G()
-                for t in x['lok']+x['rmr']:
+                pekan(1);ok();ok();o=g.evaluate('k=>{const G=JSON.parse(localStorage[k]),L=G.line.map(i=>G.pl.find(p=>p.id===i)).filter(Boolean);return Math.round(L.reduce((n,p)=>n+Sys.ovr(p),0)/L.length)}',K)
+                for t in G()['lok']:
                     ada.add(t['s'])
-                    if rk(x)<A[B.get(t['s'],3)]:salah.append((t['s'],rk(x)))
-        print('poin',poin,'peringkat',rk(x),'muncul',sorted(ada),'SALAH' if salah else 'sesuai',salah[:3])
-    muat(KJ+'G.poin=300');g.click('.rl [data-v=liga]');g.click('[data-a=lv][data-v=r]');g.wait_for_timeout(100);g.screenshot(path=f'{O}/peringkat.png')
+                    if o>A[B.get(t['s'],3)]:salah.append((t['s'],o))
+        print('OVR',o,'muncul',sorted(ada),'SALAH' if salah else 'sesuai',salah[:3])
+    muat(KJ+'G.poin=300;');assert G().get('poin')==0;g.click('.rl [data-v=liga]');g.click('[data-a=lv][data-v=r]');g.wait_for_timeout(100);g.screenshot(path=f'{O}/peringkat.png')
     # 2. pemain dilepas ke klub lain, tanpa cadangan
     L='const p=G.pl.find(p=>p.id===G.line[3]);p.val=9;G.kj={i:"rvl",p:p.id,x:"Klub Uji"};G.lok=[{n:"Piala RT 05",s:"Piala RT",N:4,fee:0,p1:.5,p2:.1,lo:30,hi:38,ic:"rumah",xt:"mi"}];G.uang=5;G.main=0;'
     muat(KJ+L);g.wait_for_timeout(150);g.screenshot(path=f'{O}/tawar.png');g.click('#mo button:has-text("Lepas")');g.wait_for_timeout(120);print('sesudah lepas:',g.inner_text('#mo p')[:140]);ok()
