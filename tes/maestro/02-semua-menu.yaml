@@ -35,7 +35,7 @@ name: Semua halaman Menu bisa dibuka dan kembali
 - takeScreenshot: mae-106-menu
 - tapOn: "Menu"
 - tapOn: "Ruang Latihan.*"
-- extendedWaitUntil: { visible: "Upgrade.*", timeout: 10000 }
+- extendedWaitUntil: { visible: "Level 2.*", timeout: 10000 }
 - takeScreenshot: mae-107-menu
 - tapOn: "Menu"
 - tapOn: "Perlengkapan.*"

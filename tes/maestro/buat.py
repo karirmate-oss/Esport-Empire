@@ -34,7 +34,7 @@ tulis("01-karier-baru.yaml", "Karier baru sampai Home", [
 
 MENU = [("Jalan ke pro", "Cara main yang benar"), ("Lemari trofi", "Trofi lokal"), ("Riwayat", "Kabar klub"),
         ("Identitas klub", "Ke menu utama"), ("Pemilik", "Target musim.*"), ("Hero", "Cocok.*"),
-        ("Taktik", "Kuasai Turtle.*"), ("Ruang Latihan", "Upgrade.*"), ("Perlengkapan", "Headset.*"),
+        ("Taktik", "Kuasai Turtle.*"), ("Ruang Latihan", "Level 2.*"), ("Perlengkapan", "Headset.*"),
         ("Divisi", "Honor of Kings.*"), ("Keuangan", "Biaya rutin per pekan"), ("Sponsor", "Slot sponsor"),
         ("Medsos dan toko", "Produksi jersey")]
 L = list(LANJUT)
@@ -53,3 +53,11 @@ tulis("03-roster-liga.yaml", "Roster, pemain, Liga, dan profil klub", LANJUT + [
 tulis("04-pekan-latihan.yaml", "Latihan, pekan depan, tutup paksa, simpanan tetap ada", LANJUT + [
     tap("Istirahat.*"), foto("41-latihan"), tap("Pekan depan"), "- waitForAnimationToEnd", foto("42-pekan"), "- killApp",
     "- launchApp: { clearState: false }", tunggu("Lanjutkan.*", 60000), tap("Lanjutkan.*"), foto("43-lanjut")])
+
+CARI = ["- repeat:", "    times: 10", "    while:", '      notVisible: "Ikut"', "    commands:",
+        '      - tapOn: "Pekan depan"', '      - tapOn: { text: "Aman", optional: true }']
+tulis("05-turnamen-draft.yaml", "Ikut turnamen lokal, draft otomatis, live match", LANJUT + CARI + [
+    '- tapOn: { text: "Ikut", index: 0 }', '- tapOn: { text: "Ikut", rightOf: "Batal" }', tap("Match"),
+    tunggu("Masuk ke draft"), foto("51-match"), tap("Masuk ke draft"), tunggu("Otomatis"), foto("52-draft"), tap("Otomatis"),
+    tunggu("Mulai.*", 180000), foto("53-draft-selesai"), tap("Mulai.*"), "- waitForAnimationToEnd", foto("54-rencana"),
+    '- tapOn: { text: "Mulai.*", optional: true }', tunggu("Lewati", 30000), foto("55-live"), tap("4×"), tunggu("Lanjut.*|Selesai.*", 240000), foto("56-hasil")])
