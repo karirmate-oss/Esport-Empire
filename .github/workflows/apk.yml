@@ -32,7 +32,7 @@ jobs:
           profile: pixel_6
           cores: 4
           ram-size: 4096M
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu swangle_indirect -noaudio -no-boot-anim
           script: python3 tes/android.py Esports-Empire-0.1.${{ github.run_number }}.apk
       - name: Simpan screenshot dan APK ke cabang hasil-uji
         if: always()
