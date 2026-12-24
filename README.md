@@ -15,6 +15,7 @@ Cara main: buka `game/index.html` di browser. Tidak perlu proses build.
 | `game/h/` | Ikon dan kartu hero |
 | `hero-asli/` | Hasil potongan gambar hero |
 | `android/` | Aplikasi Android (pembungkus offline dari `game/`) |
+| `tes/pembinaan.py` | Uji ratusan pemain muda: apakah pembinaan menentukan hasil |
 | `alat/` | Script pemotong gambar, emblem, map, PDF prompt |
 | `tes/` | Tes otomatis (Python + Playwright), jalankan dari folder utama |
 
