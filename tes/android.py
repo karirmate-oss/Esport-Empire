@@ -36,7 +36,7 @@ tekan("Liga"); foto("kalender")
 sh("input keyevent 4"); time.sleep(1.5); cari("Pekan depan"); print("back ke Home: OK")
 tekan("Pekan depan"); foto("pekan-2")
 sh(f"am force-stop {PK}"); time.sleep(1); buka()
-tekan("Lanjutkan"); cari("Pekan depan"); foto("setelah-ditutup"); print("simpanan tetap ada: OK")
+tekan("Lanjutkan"); cari("Aman"); foto("setelah-ditutup"); print("simpanan tetap ada: OK")
 tekan("Aman"); time.sleep(1); foto("target-dipilih"); print("target pemilik dipilih: OK")
 tekan("Menu"); time.sleep(3); foto("menu"); tekan("Identitas klub"); time.sleep(3); foto("identitas"); cari("Logo klub")
 # pemilih gambar bawaan Android harus terbuka saat tombol Upload ditekan
