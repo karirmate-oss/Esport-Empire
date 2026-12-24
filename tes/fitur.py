@@ -24,6 +24,30 @@ with P() as p:
         i=g.locator('#mo button');i.nth(0).click();g.wait_for_timeout(80)
         if k=='rvl':s('hasil kejadian')
         while g.locator('#mo').count():c('#mo .go');g.wait_for_timeout(80)
+    # retri: selalu menekan tepat waktu, lalu selalu terlalu cepat
+    c('.rl [data-v=home]');c('[data-a=retri]');s('retri awal')
+    for w in(1,0):
+        for i in range(5):
+            c('[data-k]')
+            if w:g.wait_for_function('()=>document.querySelector(".rtr.zn")',timeout=20000)
+            if w and i==0:s('retri zona')
+            g.evaluate('()=>document.querySelector("[data-k]").dispatchEvent(new PointerEvent("pointerdown",{bubbles:true}))');g.evaluate('()=>document.querySelector("#mo")._p=0')
+        print('  retri',g.inner_text('.rtr p'));s('retri usai')
+    c('[data-batal]')
+    # pinjam dan pinjamkan
+    c('.rl [data-v=roster]');c('[data-a=sub][data-v=tr]');c('[data-a=pinjam]');s('pinjam');c('#mo .go');s('pinjaman di roster')
+    c('[data-a=sub][data-v=tr]');g.evaluate(f'()=>{{const G=JSON.parse(localStorage["{K}"]);window._n=G.pl.length}}')
+    c('[data-a=buy]')
+    for _ in range(4):
+        if g.locator('.ng .go:not([disabled])').count():c('.ng .go')
+    while g.locator('#mo').count():c('#mo .go');g.wait_for_timeout(60)
+    c('.rl [data-v=roster]')
+    if g.locator('tr:has(.pil:text("Cadangan"))').count()>1:
+        g.locator('tr:has(.pil:text("Cadangan")):not(:has-text("Pinjaman"))').first.click();c('[data-a=dt][data-v=s]');g.evaluate('()=>{const t=document.querySelector(".trt");t.lastChild.data="Damage naik di awal, lebih mudah gugur"}');s('cadangan');c('[data-a=kirim]');c('#mo .go')
+    s('sesudah meminjamkan')
+    ubah('G.wk=24;G.free=1;delete G.kj;G.pl.forEach(p=>p.kt=p.pj?1:3)');c('[data-a=pekan]');g.wait_for_timeout(100)
+    while g.locator('#mo').count():c('#mo button:last-child');g.wait_for_timeout(60)
+    Z=g.evaluate(f'()=>JSON.parse(localStorage["{K}"])');print('  musim baru',Z['mus'],'pinjaman tersisa',sum(1 for x in Z['pl'] if x.get('pj')),'dipinjamkan',len(Z['lo']),'roster',len(Z['pl']),'inti lengkap',all(any(y['id']==i for y in Z['pl']) for i in Z['line']))
     # match BO3 di MICC: arahan, tonton, arahan antar game, rapor
     ubah('G.wk=7;G.reg.micc=1;delete G.kj;G.tier=0;G.free=1;G.lok=[];delete G.dn.micc');c('[data-a=mulai]');c('.rl [data-v=match]');s('persiapan');c('[data-a=arh][data-v=semangat]');s('arahan');c('[data-a=play]');c('#auto')
     while True:
@@ -34,4 +58,14 @@ with P() as p:
             if g.locator('#auto[aria-pressed=false]').count():c('#auto')
         else:s('hasil akhir');c('#nx');break
     s('rapor match');c('#mo .go');c('.rl [data-v=roster]');c('[data-a=dt][data-v=r]');s('rapor isi')
+    for i in range(3):
+        c('.rl [data-v=menu]');c('[data-a=sub][data-v=klub]');c('[data-a=title]');c('[data-a=new]');c('#mo .go');c('[data-a=take]')
+        if i==0:s('ambil alih')
+        c(f'[data-a=ambil][data-v="{i}"]');s(f'klub {i}')
+        for _ in range(3):
+            c('[data-a=pekan]');g.wait_for_timeout(60)
+            while g.locator('#mo').count():c('#mo .go');g.wait_for_timeout(60)
+            c('.rl [data-v=home]')
+        if i==0:c('.rl [data-v=menu]');c('[data-a=sub][data-v=kas]');s('utang')
+    c('.rl [data-v=roster]')
     print('back:',g.evaluate('()=>[kembali(),kembali()]'),'error',e)
