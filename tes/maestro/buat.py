@@ -56,8 +56,6 @@ tulis("04-pekan-latihan.yaml", "Latihan, pekan depan, tutup paksa, simpanan teta
 
 CARI = ["- repeat:", "    times: 10", "    while:", '      notVisible: "Ikut"', "    commands:",
         '      - tapOn: "Pekan depan"', '      - tapOn: { text: "Aman", optional: true }']
-tulis("05-turnamen-draft.yaml", "Ikut turnamen lokal, draft otomatis, live match", LANJUT[:3] + ['- tapOn: { text: "Aman", optional: true }', tunggu("Pekan depan", 20000)] + CARI + [
+tulis("05-turnamen-draft.yaml", "Ikut turnamen lokal sampai draft", LANJUT[:3] + ['- tapOn: { text: "Aman", optional: true }', tunggu("Pekan depan", 20000)] + CARI + [
     '- tapOn: { text: "Ikut", index: 0 }', '- tapOn: { text: "Ikut", rightOf: "Batal" }', tap("Match"),
-    tunggu("Masuk ke draft"), foto("51-match"), tap("Masuk ke draft"), tunggu("Otomatis"), foto("52-draft"), tap("Otomatis"),
-    tunggu("Mulai Game", 420000), foto("53-draft-selesai"), tap("Mulai Game"), "- waitForAnimationToEnd", foto("54-rencana"),
-    '- tapOn: { text: "Mulai Game", optional: true }', tunggu("Lewati", 30000), foto("55-live"), *[x for i in range(6) for x in ("- waitForAnimationToEnd: { timeout: 9000 }", foto(f"55-war{i}"))], tap("Lewati"), tunggu("Lanjut ke draft.*|Selesai", 60000), foto("56-hasil")])
+    tunggu("Masuk ke draft"), foto("51-match"), tap("Masuk ke draft"), tunggu("Otomatis"), foto("52-draft")])

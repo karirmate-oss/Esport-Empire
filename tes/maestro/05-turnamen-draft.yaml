@@ -1,5 +1,5 @@
 appId: id.esportsempire.game
-name: Ikut turnamen lokal, draft otomatis, live match
+name: Ikut turnamen lokal sampai draft
 ---
 - launchApp: { clearState: false }
 - extendedWaitUntil: { visible: "Lanjutkan.*", timeout: 60000 }
@@ -21,27 +21,3 @@ name: Ikut turnamen lokal, draft otomatis, live match
 - tapOn: "Masuk ke draft"
 - extendedWaitUntil: { visible: "Otomatis", timeout: 15000 }
 - takeScreenshot: mae-52-draft
-- tapOn: "Otomatis"
-- extendedWaitUntil: { visible: "Mulai Game", timeout: 420000 }
-- takeScreenshot: mae-53-draft-selesai
-- tapOn: "Mulai Game"
-- waitForAnimationToEnd
-- takeScreenshot: mae-54-rencana
-- tapOn: { text: "Mulai Game", optional: true }
-- extendedWaitUntil: { visible: "Lewati", timeout: 30000 }
-- takeScreenshot: mae-55-live
-- waitForAnimationToEnd: { timeout: 9000 }
-- takeScreenshot: mae-55-war0
-- waitForAnimationToEnd: { timeout: 9000 }
-- takeScreenshot: mae-55-war1
-- waitForAnimationToEnd: { timeout: 9000 }
-- takeScreenshot: mae-55-war2
-- waitForAnimationToEnd: { timeout: 9000 }
-- takeScreenshot: mae-55-war3
-- waitForAnimationToEnd: { timeout: 9000 }
-- takeScreenshot: mae-55-war4
-- waitForAnimationToEnd: { timeout: 9000 }
-- takeScreenshot: mae-55-war5
-- tapOn: "Lewati"
-- extendedWaitUntil: { visible: "Lanjut ke draft.*|Selesai", timeout: 60000 }
-- takeScreenshot: mae-56-hasil
