@@ -45,7 +45,7 @@ if PK in ak.split("\n")[0]: sys.exit("Pemilih gambar tidak terbuka")
 sh("input keyevent 4"); time.sleep(3); cari("Logo klub"); print("kembali dari pemilih gambar: OK")
 tekan("Menu"); time.sleep(1); tekan("Gear"); cari("Headset", 25); foto("gear"); tekan("Headset"); cari("Robot Basic"); foto("gear-headset")
 tekan("Menu"); time.sleep(1); tekan("Keuangan"); cari("Gaji pemain"); foto("keuangan")
-tekan("Menu"); time.sleep(1); tekan("Lemari trofi"); cari("Trofi lokal"); foto("trofi"); tekan("Liga"); time.sleep(1); tekan("Peringkat"); time.sleep(1); foto("peringkat")
+tekan("Menu"); time.sleep(1); tekan("Lemari trofi"); cari("Trofi lokal"); foto("trofi"); tekan("Liga"); time.sleep(1); tekan("Top region"); time.sleep(1); foto("peringkat")
 tekan("Menu"); time.sleep(1); tekan("Sponsor"); time.sleep(2); foto("sponsor"); sh("input keyevent 4"); time.sleep(1.5); cari("Lemari trofi"); sh("input keyevent 4"); time.sleep(1.5); cari("Pekan depan"); print("layar gear dan sponsor: OK")
 sh("input keyevent 4"); time.sleep(2)
 assert PK not in sh("dumpsys activity activities | grep -m1 -i topResumedActivity"), "back di Home harusnya mengecilkan aplikasi"
