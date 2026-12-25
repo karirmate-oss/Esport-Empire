@@ -30,5 +30,7 @@ Belum ada: gambar 6 hero EXP dari Lembar 2 (Badak, Pakito, Lupa-Lupa, Mistar, Ja
 ## AI pertandingan
 Tiap pemain memutuskan sendiri (`putuskan` di `game/sim.js`): farming, hutan, objektif, cek semak, menyergap, gank, bantu, atau dorong. Nilai tiap pilihan bergantung pada role, makro, HP, level, ult, jarak, dan apa yang terlihat (vision dan semak). Kekompakan menentukan seberapa cepat panggilan tim diikuti. Level, gold, dan barang memengaruhi damage dan HP; skill 1-2 dan ultimate punya cooldown dan bisa meleset sesuai mekanik.
 Ketuk pemain di panel atau hero di peta supaya kamera mengikutinya.
+Turnamen antarnegara (`NAT` di `game/app.js`) mengikuti jadwal asli: SEA Games dan Esports Nations Cup tahun ganjil, Asian Games empat tahun sekali, IESF tiap Desember. Musim 1 = awal 2026. Tidak ada batas pemain asing di klub.
+Uji timnas dan siaran langsung: `tes/timnas.py`.
 Uji turnamen: `tes/turnamen.py` (logo dan warna 25 turnamen di semua layar).
 Uji: `tes/lord.js` (tempo), `tes/imbang.js` (keseimbangan hero), `tes/peluang.js` (peluang menang), `tes/rencana.js`, `tes/sentuh.py` (area sentuh, saran, peringkat, draft).
