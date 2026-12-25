@@ -80,7 +80,7 @@ function lihat(g){for(const o of g.H){if(o.dead)continue;o.sm=SMK.findIndex(b=>D
   o.lh=v;if(v){o.lx=o.x;o.ly=o.y;o.lt=g.t}
   // ingatan posisi dibuang kalau tempatnya sudah terlihat kosong
   else if(o.lx!=null&&g.H.some(e=>e.s===s&&!e.dead&&D(e.x,e.y,o.lx,o.ly)<10))o.lx=null}}
-const KETO={obj:"Ke ",jalur:"Farming di lane",hutan:"Farming di hutan",gank:"Gank",bantu:"Bantu teman",dorong:"Dorong turret",cek:"Cek semak",sergap:"Sembunyi di semak",tunggu:"Menunggu tim"};
+const KETO={obj:"Ke ",jalur:"Farming",hutan:"Hutan",gank:"Gank",bantu:"Bantu teman",dorong:"Dorong",cek:"Cek semak",sergap:"Sembunyi",tunggu:"Tunggu tim"};
 const catat=(g,h,k,txt)=>{if(g.t-(h.ct?.[k]??-99)<40)return;(h.ct??={})[k]=g.t;g.ev.push({t:g.t,s:h.s,txt,ai:1})};
 // Tiap pemain menilai semua pilihan dari keadaan yang ia ketahui. Makro tinggi: penilaian lebih tepat, lebih cepat, dan ingat posisi lawan lebih lama.
 function putuskan(g,h,C){const s=h.s,o=1-s,hp=h.hp/h.max,ul=h.lv>=4&&h.cd<=0,mk=h.mk/100,O=g.obj,P0=O||{x:g.pit[0],y:g.pit[1],lord:g.nextObj>=475},sisa=O?0:g.nextObj-g.t,L=[],K=C.K,ro=h.role,add=(k,u,x,y,l)=>L.push({k,u,x,y,l});
@@ -115,7 +115,7 @@ function plan(g){lihat(g);
     h.fo=g.R()<.18+C[s].kom*.72;h.mode="";
     // mundur di saat yang tepat adalah bagian dari makro
     const tkt=h.max*((tac===0?.33:.3)+(h.tr==="agresif"?-.04:h.tr==="tenang"?.02:0))*(.72+mk*.8);
-    if(h.hp<tkt||(h.mode2==="heal"&&h.hp<h.max*.9)){h.mode2="heal";go=B;h.mode="mundur";h.ket="Mundur ke base";h.op=null}
+    if(h.hp<tkt||(h.mode2==="heal"&&h.hp<h.max*.9)){h.mode2="heal";go=B;h.mode="mundur";h.ket="Mundur";h.op=null}
     else{h.mode2="";
       const threat=g.T.find(t=>t.s===s&&t.hp>0&&(t.base||t.k===0)&&E.filter(o=>D(o.lx,o.ly,t.x,t.y)<12).length>1);
       if(LJ[s])go=[LJ[s].x+(B[0]-LJ[s].x)*.08,LJ[s].y+(B[1]-LJ[s].y)*.08],h.mode="bertahan",h.ket="Tahan Lord",h.op=null;
@@ -126,7 +126,7 @@ function plan(g){lihat(g);
         if(q.k==="cek"&&D(h.x,h.y,q.x,q.y)<5.5){g.cek[s][q.l]=g.t+28;h.dc=g.t}}
       // menilai kekuatan lawan yang diketahui; pemain dengan makro rendah lebih sering salah hitung
       const slh=1+(g.R()-.5)*(1-mk)*.55;
-      if(en.length&&pw(al)<pw(en)*slh*(tac===1?.88:tac===0?.96:.9)*(h.tr==="agresif"?.92:1)&&h.mode!=="bertahan"){go=[h.x+(B[0]-h.x)*.4,h.y+(B[1]-h.y)*.4];h.mode="mundur";h.ket="Menghindar";h.dc=Math.min(h.dc,g.t+1.5)}
+      if(en.length&&pw(al)<pw(en)*slh*(tac===1?.88:tac===0?.96:.9)*(h.tr==="agresif"?.92:1)&&h.mode!=="bertahan"){go=[h.x+(B[0]-h.x)*.4,h.y+(B[1]-h.y)*.4];h.mode="mundur";h.ket="Kabur";h.dc=Math.min(h.dc,g.t+1.5)}
       else if(en.length&&h.mode!=="cek"){const T=en.sort((a,b)=>D(a.lx,a.ly,h.x,h.y)-D(b.lx,b.ly,h.x,h.y))[0],tw=g.T.some(t=>t.s!==s&&t.hp>0&&D(t.x,t.y,T.lx,T.ly)<9);if((h.mode!=="sergap"||D(T.lx,T.ly,h.x,h.y)<9)&&(!tw||T.hp<T.max*.25))go=[T.lx-f*4,T.ly+f*4],h.mode="duel",h.ket="War"}}
     // formasi merah dicerminkan supaya kedua sisi sama adilnya
     const a=h.i*1.256,fr=h.mode==="mundur"||h.mode==="cek"||h.mode==="sergap"?1:2.6,fc=Math.cos(a)*fr,fs=Math.sin(a)*fr;h.gx=go[0]+(s?fs:fc);h.gy=go[1]+(s?fc:fs)}
