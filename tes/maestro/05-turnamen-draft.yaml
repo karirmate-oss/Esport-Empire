@@ -4,7 +4,8 @@ name: Ikut turnamen lokal sampai draft
 - launchApp: { clearState: false }
 - extendedWaitUntil: { visible: "Lanjutkan.*", timeout: 60000 }
 - tapOn: "Lanjutkan.*"
-- tapOn: { text: "Aman", optional: true }
+- tapOn: { text: "Aman|Biarkan|Biarkan saja|Abaikan|Meme kocak|Pakai dulu|Tetap latihan|Tolak|Kirim video|Nanti|Lanjut", optional: true }
+- tapOn: { text: "Lanjut", optional: true }
 - extendedWaitUntil: { visible: "Pekan depan", timeout: 20000 }
 - repeat:
     times: 10
@@ -12,7 +13,7 @@ name: Ikut turnamen lokal sampai draft
       notVisible: ".*tim, OVR.*"
     commands:
       - tapOn: { text: "Pekan depan", optional: true }
-      - tapOn: { text: "Aman", optional: true }
+      - tapOn: { text: "Aman|Biarkan|Biarkan saja|Abaikan|Meme kocak|Pakai dulu|Tetap latihan|Tolak|Kirim video|Nanti|Lanjut", optional: true }
 - tapOn: { text: "Rp.*", rightOf: { text: ".*tim, OVR.*", index: 0 } }
 - tapOn: { text: "Ikut", rightOf: "Batal" }
 - runFlow:
@@ -25,7 +26,7 @@ name: Ikut turnamen lokal sampai draft
             notVisible: ".*tim, OVR.*"
           commands:
             - tapOn: { text: "Pekan depan", optional: true }
-            - tapOn: { text: "Aman", optional: true }
+            - tapOn: { text: "Aman|Biarkan|Biarkan saja|Abaikan|Meme kocak|Pakai dulu|Tetap latihan|Tolak|Kirim video|Nanti|Lanjut", optional: true }
       - tapOn: { text: "Rp.*", rightOf: { text: ".*tim, OVR.*", index: 0 } }
       - tapOn: { text: "Ikut", rightOf: "Batal" }
 - tapOn: "Match"
