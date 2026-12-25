@@ -22,7 +22,7 @@ name: Roster, pemain, Liga, dan profil klub
 - tapOn: "Peringkat internasional"
 - extendedWaitUntil: { visible: "Undangan turnamen", timeout: 15000 }
 - takeScreenshot: mae-33-internasional
-- tapOn: { text: "Tier 1", index: 0 }
+- tapOn: { text: "MPL", index: 0 }
 - extendedWaitUntil: { visible: "Prestasi", timeout: 15000 }
 - takeScreenshot: mae-34-profil-klub
 - back
