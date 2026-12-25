@@ -9,11 +9,11 @@ name: Ikut turnamen lokal sampai draft
 - repeat:
     times: 10
     while:
-      notVisible: "Ikut"
+      notVisible: ".*tim, OVR.*"
     commands:
-      - tapOn: "Pekan depan"
+      - tapOn: { text: "Pekan depan", optional: true }
       - tapOn: { text: "Aman", optional: true }
-- tapOn: { text: "Ikut", index: 0 }
+- tapOn: { text: "Rp.*", rightOf: { text: ".*tim, OVR.*", index: 0 } }
 - tapOn: { text: "Ikut", rightOf: "Batal" }
 - tapOn: "Match"
 - extendedWaitUntil: { visible: "Masuk ke draft", timeout: 15000 }
