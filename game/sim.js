@@ -40,8 +40,8 @@ const outer=(g,s,l)=>g.T.filter(t=>t.s===s&&t.l===l&&t.hp>0).sort((a,b)=>b.k-a.k
 const front=(g,s,l)=>{const f=s?-1:1,w=g.W.filter(w=>w.s===s&&w.l===l).sort((a,b)=>(b.t-a.t)*f)[0],o=outer(g,s,l);let t=o.t+f*.015;if(w&&(w.t-t)*f>0)t=w.t-f*.02;return pos(l,t)};
 
 // ---- penyeimbang: Lord bisa ditahan dan tim yang tertinggal punya jalan kembali ----
-// lh darah Lord, ld serangan Lord ke turret, naik penguatan Lord berikutnya, jaga pengurang damage di dekat turret atau markas sendiri, kejar tambahan gold tim yang tertinggal, sg pertumbuhan serangan hero ke turret, beda pengaruh selisih kemampuan, hari naik turun performa tim, sendiri serangan Lord dan minion ke markas tanpa hero yang mengawal, sisa darah markas yang hanya bisa dihabisi hero, pukul serangan Lord ke hero lawan di dekatnya, berani keberanian hero yang bertarung di samping Lord, cepat batas bagian darah markas yang bisa hilang tiap detik, pulang jarak Lord saat tim bertahan mulai pulang ke markas yang sudah terbuka, jalan kecepatan Lord (berangkat dari markas sendiri), kawal jarak Lord ke markas lawan saat tim mulai mengawal, tunggu kecepatan Lord yang belum dikawal
-const TL={lh:3800,ld:55,naik:1.2,jaga:.12,kejar:1.1,dasar:.68,sg:1.2,tur:.35,base:4200,mati:2.4,beda:.45,hari:.1,sendiri:.15,sisa:.25,pukul:34,berani:1.8,cepat:.03,kawal:85,jalan:2.3,pulang:52,tunggu:.5};
+// lh darah Lord, ld serangan Lord ke turret, naik penguatan Lord berikutnya, jaga pengurang damage di dekat turret atau markas sendiri, kejar tambahan gold tim yang tertinggal, sg pertumbuhan serangan hero ke turret, beda pengaruh selisih kemampuan, hari naik turun performa tim, sendiri serangan Lord dan minion ke markas tanpa hero yang mengawal, sisa darah markas yang hanya bisa dihabisi hero, pukul serangan Lord ke hero lawan di dekatnya, berani keberanian hero yang bertarung di samping Lord, cepat batas bagian darah markas yang bisa hilang tiap detik, pulang jarak Lord saat tim bertahan mulai pulang ke markas yang sudah terbuka, recall lama recall, jalan kecepatan Lord (berangkat dari markas sendiri), kawal jarak Lord ke markas lawan saat tim mulai mengawal, tunggu kecepatan Lord yang belum dikawal
+const TL={lh:3800,ld:55,naik:1.2,jaga:.12,kejar:1.1,dasar:.68,sg:1.2,tur:.35,base:4200,mati:2.4,beda:.45,hari:.1,sendiri:.15,sisa:.25,pukul:34,berani:1.8,cepat:.03,kawal:85,jalan:2.3,recall:7,pulang:52,tunggu:.5};
 const P=(g,s)=>g.pl?.[s],KG=[.12,.007];
 // ---- momen keputusan ----
 // Muncul dari keadaan nyata di peta. Tiap pilihan mengubah tujuan hero selama DUR detik; tepat tidaknya dibanding pilihan terbaik (f, -1 sampai 1) mengubah kekuatan sampai 6%.
@@ -99,7 +99,7 @@ function putuskan(g,h,C){const s=h.s,o=1-s,hp=h.hp/h.max,ul=h.lv>=4&&h.cd<=0,mk=
   let bt=null,bv=0;for(const a of C.A){if(!a.tg?.role||a===h)continue;const d=D(a.x,a.y,h.x,h.y);if(d>42)continue;const n=C.E.filter(e=>D(e.lx,e.ly,a.x,a.y)<13).length-C.A.filter(x=>D(x.x,x.y,a.x,a.y)<13).length,v=.5+n*.07+C.kom*.16-d*.007;if(v>bv)bv=v,bt=a}if(bt)add("bantu",bv+(hp-.6)*.3+(ul?.06:0)-(ro==="Gold"?.1:0),bt.x,bt.y);
   if((ro==="Roam"||h.kls==="Assassin")&&g.t>70&&!C.dekat){const b=SMK.map((b,i)=>[D(b[0],b[1],h.x,h.y)+D(b[0],b[1],50,50)*.4,i]).sort((x,y)=>x[0]-y[0])[0][1];if(h.sg<g.t)add("sergap",.44+(h.kls==="Assassin"?.07:0)+(P(g,s)==="invade"?.07:0),SMK[b][0],SMK[b][1],b)}
   const nz=(.05+(1-mk)*.42)*(h.tr==="tenang"?.75:1);for(const x of L){x.u+=(g.R()-.5)*2*nz+(h.op&&h.op.k===x.k&&h.op.l===x.l?.1:0)}
-  L.sort((a,b)=>b.u-a.u);const q=L[0];if(q.k!==h.op?.k){if(q.k==="cek")catat(g,h,"cek",`${h.hero} memeriksa semak`);else if(q.k==="obj"&&O&&(ro==="EXP"||ro==="Gold"))catat(g,h,"obj",`${h.hero} ikut perebutan ${O.lord?"Lord":"Turtle"}`);else if(q.k==="jalur"&&O&&ro!=="Gold")catat(g,h,"jalur",`${h.hero} memilih jaga lane`);else if(q.k==="sergap")h.sg=g.t+70}
+  L.sort((a,b)=>b.u-a.u);const q=L[0];if(q.k!==h.op?.k){if(q.k==="cek")catat(g,h,"cek",`${h.hero} cek semak`);else if(q.k==="obj"&&O&&(ro==="EXP"||ro==="Gold"))catat(g,h,"obj",`${h.hero} ikut rebutan ${O.lord?"Lord":"Turtle"}`);else if(q.k==="jalur"&&O&&ro!=="Gold")catat(g,h,"jalur",`${h.hero} memilih jaga lane`);else if(q.k==="sergap")h.sg=g.t+70}
   h.dc=g.t+(q.k==="sergap"?9:2.5+(1-mk)*3);return q}
 function plan(g){lihat(g);
   if(g.t>540&&Math.floor(g.t/50)!==g.pk){g.pk=Math.floor(g.t/50);for(const s of[0,1]){const alive=[0,1,2].map(l=>outer(g,1-s,l).k??-1);const lord=g.W.find(w=>w.s===s&&w.lord);g.push[s]=lord?lord.l:g.R()<.6?alive.indexOf(Math.min(...alive)):Math.floor(g.R()*3)}}
@@ -109,6 +109,18 @@ function plan(g){lihat(g);
   KL=[0,1].map(s=>g.W.find(w=>w.s===s&&w.lord&&w.x!=null&&D(w.x,w.y,...BASE[1-s])<TL.kawal)||null),
   // menang war besar dan jalan ke markas sudah terbuka (atau turret terakhir tinggal satu): langsung menutup match
   TT=[0,1].map(s=>{const hd=g.H.filter(h=>h.s===s&&!h.dead).length,E=g.H.filter(h=>h.s!==s),lw=E.filter(h=>!h.dead||h.dead<8).length;if(g.t<540||lw>2||hd<lw+2)return null;const l=[0,1,2].map(l=>[outer(g,1-s,l),l]).filter(([t])=>t.base||t.k===0).sort((a,b)=>(b[0].base?1:0)-(a[0].base?1:0)||a[0].hp-b[0].hp)[0];return l?l[0]:null});
+  // kesadaran peta: siapa yang harus pulang menjaga markas, lane mana yang ditekan tanpa penjaga, dan kapan tim harus bertahan dulu
+  const JG=[0,1].map(s=>{const B=BASE[s],o=1-s,bs=g.T.find(t=>t.s===s&&t.base),bl=g.T.find(t=>t.s===o&&t.base),A=g.H.filter(h=>h.s===s&&!h.dead),E=g.H.filter(h=>h.s===o&&!h.dead),R=new Map,Q=[],sb=(x,y)=>x+(B[y]-x)*.1,
+    adu=A.filter(h=>D(h.x,h.y,bl.x,bl.y)<15).length>1&&bl.hp/bl.max<bs.hp/bs.max,
+    eb=E.filter(e=>(e.lh||D(e.x,e.y,...B)<16)&&D(e.x,e.y,...B)<25).length,wb=g.W.filter(w=>w.s===o&&w.x!=null&&D(w.x,w.y,...B)<21),lo=!!LJ[s]?.base;
+    if(!adu&&(eb||wb.length||g.t-(bs.kena??-9)<3))Q.push({x:B[0]+(50-B[0])*.1,y:B[1]+(50-B[1])*.1,n:lo||eb>1?5:eb?3:1,ket:"Jaga base",b:1});
+    for(const l of[1,0,2]){const t=outer(g,s,l);if(t.base)continue;const w=g.W.some(w=>w.s===o&&w.l===l&&w.x!=null&&D(w.x,w.y,t.x,t.y)<15),e=E.filter(e=>e.lh&&D(e.x,e.y,t.x,t.y)<15).length;if(!w&&!e)continue;const p={x:sb(t.x,0),y:sb(t.y,1),n:e>1?2:1,ket:"Jaga lane",b:t.k===0,l};p.n-=A.filter(h=>D(h.x,h.y,t.x,t.y)<15&&h.mode2!=="heal").length;if(p.n>0)Q.push(p)}
+    const wkt=(h,p)=>Math.min(D(h.x,h.y,p.x,p.y)/2.7,D(...B,p.x,p.y)/2.7+8),bebas=A.filter(h=>!(h.hp<h.max*.3&&D(h.x,h.y,...B)>12));
+    for(const p of Q){const L=bebas.filter(h=>!R.has(h)&&(p.n>4||p.b||!(h.role==="Jungle"&&(g.obj||g.t<480))&&!(g.obj?.lord&&g.call[s]&&h.role!=="EXP"&&h.role!=="Gold"))).map(h=>[wkt(h,p)-(h.jg===p.ket+(p.l??"")?6:0)-(["EXP","Mid","Gold"][p.l]===h.role?7:0),h]).sort((a,b)=>a[0]-b[0]);for(const[,h]of L.slice(0,p.n))R.set(h,p)}
+    // kalah jumlah atau kalah jauh: jangan maju satu per satu, tunggu teman di turret sendiri
+    const G=z=>g.H.reduce((n,h)=>n+(h.s===z?h.gold:0),0),d=(G(o)-G(s))/(G(o)+G(s)),kl=A.length<=E.length-2||d>.06&&A.length<E.length||d>.09&&g.t>480&&!E.some(e=>e.hp<e.max*.4)&&A.length<=E.length;
+    let th=null;if(kl&&!adu&&g.t>150){const T=[1,0,2].map(l=>outer(g,s,l)).map(t=>[(t.base?-20:0)+Math.min(...E.map(e=>D(e.x,e.y,t.x,t.y)),60)+D(t.x,t.y,...B)*.35,t]).sort((a,b)=>a[0]-b[0])[0][1];th={x:sb(T.x,0),y:sb(T.y,1),ket:"Bertahan dulu",b:T.base||T.k===0}}
+    for(const h of g.H)if(h.s===s)h.jg=R.has(h)?R.get(h).ket+(R.get(h).l??""):"";return{R,th,mt:5-A.length}});
   // fokus tim: lawan terlihat yang paling banyak dijangkau sekutu dan paling lemah
   for(const s of[0,1]){let b=null,bv=0;for(const e of g.H){if(e.s===s||e.dead||!e.lh)continue;const n=g.H.filter(a=>a.s===s&&!a.dead&&D(a.x,a.y,e.x,e.y)<9).length;if(n<2)continue;const v=Math.sqrt(n)*(1.25-e.hp/e.max)*(e.stun>0?1.25:1)*(["Marksman","Mage","Assassin"].includes(e.kls)?1.2:1);if(v>bv)bv=v,b=e}g.fk[s]=b}
   const C=[0,1].map(s=>({kom:KOM(g,s),A:g.H.filter(h=>h.s===s&&!h.dead)}));
@@ -116,14 +128,15 @@ function plan(g){lihat(g);
     let go;const pw=a=>a.reduce((n,o)=>n+o.hp*DM(o)*o.sk*o.dm*(o.stun>0?.3:1)*(o.lv>=4&&o.cd<=0?1.1:1),0),dgr=(h.dgr||0)<=g.t,K=dgr?DK(g,s):"",tac=K?GT[K]:g.tac[s];
     // kerja sama di teamfight: makin kompak, makin rapat serangan yang datang bersamaan
     h.ks=1+(C[s].kom-.47)*.045*Math.min(3,al.length-1);
-    h.fo=g.R()<.18+C[s].kom*.72;h.mode="";
+    h.fo=g.R()<.18+C[s].kom*.72;h.mode="";h.pj=null;
     // mundur di saat yang tepat adalah bagian dari makro
     const tkt=h.max*((tac===0?.33:.3)+(h.tr==="agresif"?-.04:h.tr==="tenang"?.02:0))*(.72+mk*.8);
     if(h.hp<tkt||(h.mode2==="heal"&&h.hp<h.max*.9)){h.mode2="heal";go=B;h.mode="mundur";h.ket="Mundur";h.op=null}
     else{h.mode2="";
       const threat=g.T.find(t=>t.s===s&&t.hp>0&&(t.base||t.k===0)&&E.filter(o=>D(o.lx,o.ly,t.x,t.y)<12).length>1);
-      if(LJ[s])go=[LJ[s].x+(B[0]-LJ[s].x)*.08,LJ[s].y+(B[1]-LJ[s].y)*.08],h.mode="bertahan",h.ket="Tahan Lord",h.op=null;
+      if(LJ[s])go=[LJ[s].x+(B[0]-LJ[s].x)*.08,LJ[s].y+(B[1]-LJ[s].y)*.08],h.mode="bertahan",h.ket="Tahan Lord",h.op=null,h.pj={x:go[0],y:go[1],b:LJ[s].base||LJ[s].k===0};
       else if(threat&&(h.role!=="EXP"||threat.base))go=[threat.x,threat.y],h.mode="bertahan",h.ket="Jaga turret",h.op=null;
+      else if(JG[s].R.has(h)&&(JG[s].R.get(h).b||!TT[s])||JG[s].th&&!TT[s]&&!KL[s]&&!(h.op?.k==="obj"&&h.op.u>1.25)){const p=JG[s].R.get(h)||JG[s].th;go=[p.x,p.y];h.mode="bertahan";h.ket=p.ket;h.op=null;h.pj=p}
       else if(TT[s])go=[TT[s].x-f*2.5,TT[s].y+f*2.5],h.mode="push",h.ket="Ke base",h.op=null;
       else if(KL[s]&&!(DK(g,s)==="pisah"&&h.role==="EXP"))go=[KL[s].x-f*2,KL[s].y+f*2],h.mode="push",h.ket="Ikut Lord",h.op=null;
       else{if(!h.op||g.t>=h.dc||h.op.k==="obj"&&!g.obj&&g.nextObj-g.t>16)h.op=putuskan(g,h,{K,kom:C[s].kom,A:C[s].A,E,dekat:en.length});const q=h.op;
@@ -133,7 +146,9 @@ function plan(g){lihat(g);
       // menilai kekuatan lawan yang diketahui; pemain dengan makro rendah lebih sering salah hitung
       const slh=1+(g.R()-.5)*(1-mk)*.55;
       if(en.length&&pw(al)*(KL[s]&&D(KL[s].x,KL[s].y,h.x,h.y)<14?TL.berani:1)<pw(en)*slh*(tac===1?.88:tac===0?.96:.9)*(h.tr==="agresif"?.92:1)&&h.mode!=="bertahan"){go=[h.x+(B[0]-h.x)*.4,h.y+(B[1]-h.y)*.4];h.mode="mundur";h.ket="Kabur";h.dc=Math.min(h.dc,g.t+1.5)}
-      else if(en.length&&h.mode!=="cek"&&!(LJ[s]?.base&&D(h.x,h.y,...B)>20)){const T=en.sort((a,b)=>D(a.lx,a.ly,h.x,h.y)-D(b.lx,b.ly,h.x,h.y))[0],tw=g.T.some(t=>t.s!==s&&t.hp>0&&D(t.x,t.y,T.lx,T.ly)<9);if((h.mode!=="sergap"||D(T.lx,T.ly,h.x,h.y)<9)&&(!tw||T.hp<T.max*.25))go=[T.lx-f*4,T.ly+f*4],h.mode="duel",h.ket="War"}}
+      else if(en.length&&h.mode!=="cek"&&!(h.pj&&D(h.x,h.y,h.pj.x,h.pj.y)>13)&&!(h.pj&&!h.df&&pw(al)<pw(en)*1.15)){const T=en.sort((a,b)=>D(a.lx,a.ly,h.x,h.y)-D(b.lx,b.ly,h.x,h.y))[0],tw=g.T.some(t=>t.s!==s&&t.hp>0&&D(t.x,t.y,T.lx,T.ly)<9);if((h.mode!=="sergap"||D(T.lx,T.ly,h.x,h.y)<9)&&(!tw||T.hp<T.max*.25))go=[T.lx-f*4,T.ly+f*4],h.mode="duel",h.ket="War"}}
+    // recall: kalau tujuan ada di dekat markas dan jalan kaki lebih lama, pulang lewat recall selama tidak ada lawan di dekatnya
+    const pb=h.pj?.b&&h.mode==="bertahan"&&D(h.x,h.y,...B)>14&&D(h.x,h.y,h.pj.x,h.pj.y)/2.7>D(...B,h.pj.x,h.pj.y)/2.7+TL.recall+1.5;if(pb&&!en.some(e=>D(e.lx,e.ly,h.x,h.y)<13)){h.rcl=1;go=[h.x,h.y];h.ket="Recall"}else if(h.rcl){h.rcl=0;h.rec=0}
     // formasi merah dicerminkan supaya kedua sisi sama adilnya
     const a=h.i*1.256,fr=h.mode==="mundur"||h.mode==="cek"||h.mode==="sergap"?1:2.6,fc=Math.cos(a)*fr,fs=Math.sin(a)*fr;h.gx=go[0]+(s?fs:fc);h.gy=go[1]+(s?fc:fs)}
 }
@@ -167,7 +182,7 @@ function step(g,dt){
   for(const t of g.flip?[...g.T].reverse():g.T){if(t.hp<=0)continue;const w=g.W.find(w=>w.s!==t.s&&D(w.x??0,w.y??0,t.x,t.y)<8);if(w)w.hp-=(w.lord?95:30)*late*dt;
     t.hit=null;for(const h of g.H)if(h.s!==t.s&&!h.dead&&D(h.x,h.y,t.x,t.y)<8){t.hit=h;hurt(g,h,(w?22:130*(1+(late-1)*TL.tur))*dt);break}}
   g.flip=!g.flip;for(const h of g.flip?[...g.H].reverse():g.H){const B=BASE[h.s];h.max=NY(h)*h.sk*h.hm;if(!h.dead)h.xp+=(h.mode==="lane"||h.mode==="farm"||h.mode==="push"?1.55:1.15)*dt;h.gold+=3.2*kj[h.s]*h.far*(P(g,h.s)==="late"&&g.t<600?1.06:P(g,h.s)==="turtle"?.95:1)*dt;h.tg=null;
-    if(h.dead){h.dead-=dt;if(h.dead<=0){h.dead=0;h.max=NY(h)*h.sk*h.hm;h.hp=h.max;h.x=B[0];h.y=B[1]}continue}
+    if(h.dead){h.dead-=dt;if(h.dead<=0){h.dead=0;h.op=null;h.rcl=0;h.rec=0;h.max=NY(h)*h.sk*h.hm;h.hp=h.max;h.x=B[0];h.y=B[1]}continue}
     const atB=D(h.x,h.y,...B)<7;if(atB)h.hp=Math.min(h.max,h.hp+h.max*.22*dt);else h.hp=Math.min(h.max,h.hp+h.max*.003*dt);
     for(const k of["cd","c1","c2","stun","sh","rage","weak"])if(h[k]>0)h[k]-=dt;if(h.stun>0)continue;
     const dps=DM(h)*h.sk*h.dm*ph(h,g.t)*rc(g,h)*fok(g,h.s)*(h.rage>0?1.6:1)*(h.weak>0?.62:1)*(h.ks||1)*(.8+g.R()*.4);let v=null;
@@ -189,8 +204,8 @@ function step(g,dt){
       else if(w){h.tg=w;w.hp-=dps*1.5*dt;h.gold+=(h.role==="Roam"?2:h.role==="Gold"?8:6.5)*h.far*dt}
       else if(T){h.tg=T;const cover=g.W.some(w=>w.s===h.s&&D(w.x??0,w.y??0,T.x,T.y)<9)||T.base&&g.H.filter(o=>o.s===h.s&&!o.dead&&D(o.x,o.y,T.x,T.y)<11).length>2;T.hp-=dps*(cover?1.15:.12)*(P(g,h.s)==="split"&&h.role==="EXP"?1.4:1)*Math.pow(late,TL.sg)*dt}
       else if(h.mode==="farm"&&D(h.x,h.y,h.gx,h.gy)<3)h.gold+=10*h.far*dt}
-    if(h.mode==="mundur"&&!v&&!atB&&h.mode2==="heal"){h.rec+=dt;if(h.rec>7){h.x=B[0];h.y=B[1];h.rec=0}}
-    if((g.t*10|0)%5===h.i%5){naikL(g,h);if(!h.dead)belanja(g,h)}const d=D(h.gx,h.gy,h.x,h.y);if(d>.6&&!(h.rec>2)){const q=Math.min(d,(v&&h.mode==="duel"?1.6:2.7)*dt);h.x+=(h.gx-h.x)/d*q;h.y+=(h.gy-h.y)/d*q}}
+    if((h.rcl||h.mode==="mundur"&&h.mode2==="heal")&&!v&&!atB){h.rec+=dt;if(h.rec>TL.recall){h.rcl=0;h.x=B[0];h.y=B[1];h.rec=0}}
+    if((g.t*10|0)%5===h.i%5){naikL(g,h);if(!h.dead)belanja(g,h)}const d=D(h.gx,h.gy,h.x,h.y);if(d>.6&&!(h.rec>2)&&!h.rcl){const q=Math.min(d,(v&&h.mode==="duel"?1.6:2.7)*dt);h.x+=(h.gx-h.x)/d*q;h.y+=(h.gy-h.y)/d*q}}
   g.W=g.W.filter(w=>w.hp>0);
   MK.forEach((t,i)=>{t.hp=Math.max(t.hp,m0[i]-t.max*TL.cepat*dt);if(m0[i]>t.hp){if(g.t>(t.wr??-1))say(g,1-t.s,"BASE DISERANG",1,{base:1});t.wr=g.t+25;t.kena=g.t}});
   for(const t of g.T)if(t.hp<=0&&!t.down){t.down=1;const o=1-t.s;if(t.base){g.over=o;return}gold(g,o,130);say(g,o,"TURRET HANCUR",1)}

@@ -30,11 +30,11 @@ LANJUT = ["- launchApp: { clearState: false }", tunggu("Lanjutkan.*", 60000), ta
 tulis("01-karier-baru.yaml", "Karier baru sampai Home", [
     "- launchApp: { clearState: true }", tunggu("Karier baru.*", 90000), foto("01-judul"), tap("Karier baru.*"),
     '- assertVisible: "Lanjut pilih pemain"', tap("Garis"), foto("02-klub"), tap("Lanjut pilih pemain"),
-    tap("Pilihkan otomatis"), foto("03-rekrut"), tap("Mulai karier"), tunggu("Pekan depan", 20000), foto("04-home")])
+    tap("Pilih otomatis"), foto("03-rekrut"), tap("Mulai karier"), tunggu("Pekan depan", 20000), foto("04-home")])
 
-MENU = [("Jalan ke pro", "Cara main yang benar"), ("Lemari trofi", "Trofi lokal"), ("Riwayat", "Kabar klub"),
+MENU = [("Jalan ke pro", "Tips main"), ("Lemari trofi", "Trofi lokal"), ("Riwayat", "Kabar klub"),
         ("Identitas klub", "Ke menu utama"), ("Pemilik", "Target musim.*"), ("Hero", "Cocok.*"),
-        ("Taktik", "Kuasai Turtle.*"), ("Ruang Latihan", "Level 2.*"), ("Perlengkapan", "Headset.*"),
+        ("Taktik", "Kuasai Turtle.*"), ("Ruang Latihan", "Level 2.*"), ("Gear", "Headset.*"),
         ("Divisi", ".*Honor of Kings.*"), ("Keuangan", "Biaya rutin per pekan"), ("Sponsor", "Slot sponsor"),
         ("Medsos dan toko", "Produksi jersey")]
 L = list(LANJUT)

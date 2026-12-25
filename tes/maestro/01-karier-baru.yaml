@@ -9,7 +9,7 @@ name: Karier baru sampai Home
 - tapOn: "Garis"
 - takeScreenshot: mae-02-klub
 - tapOn: "Lanjut pilih pemain"
-- tapOn: "Pilihkan otomatis"
+- tapOn: "Pilih otomatis"
 - takeScreenshot: mae-03-rekrut
 - tapOn: "Mulai karier"
 - extendedWaitUntil: { visible: "Pekan depan", timeout: 20000 }

@@ -7,7 +7,7 @@ name: Semua halaman Menu bisa dibuka dan kembali
 - extendedWaitUntil: { visible: "Pekan depan", timeout: 20000 }
 - tapOn: "Menu"
 - tapOn: "Jalan ke pro.*"
-- extendedWaitUntil: { visible: "Cara main yang benar", timeout: 10000 }
+- extendedWaitUntil: { visible: "Tips main", timeout: 10000 }
 - takeScreenshot: mae-100-menu
 - tapOn: "Menu"
 - tapOn: "Lemari trofi.*"
@@ -38,7 +38,7 @@ name: Semua halaman Menu bisa dibuka dan kembali
 - extendedWaitUntil: { visible: "Level 2.*", timeout: 10000 }
 - takeScreenshot: mae-107-menu
 - tapOn: "Menu"
-- tapOn: "Perlengkapan.*"
+- tapOn: "Gear.*"
 - extendedWaitUntil: { visible: "Headset.*", timeout: 10000 }
 - takeScreenshot: mae-108-menu
 - tapOn: "Menu"

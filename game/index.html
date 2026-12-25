@@ -414,6 +414,21 @@ input{background:var(--p2)!important;color:var(--k);border-color:var(--ln)}input
 @keyframes tmf{from{opacity:0}}@keyframes tmb{from{transform:scaleY(.05);opacity:0}}@keyframes tmc{from{transform:scale(.3)}}
 @media(max-width:760px){.tmc{flex-basis:28%;padding-right:14px}.tmx h1{font-size:50px}.tmc svg,.tmc img{height:92px!important}}
 @media(prefers-reduced-motion:reduce){#tmt,.tmb,.tmc *{animation:none!important}}
+/* banner menang dan kalah */
+#tmt{flex-direction:column;background:radial-gradient(75% 95% at 50% 48%,#060b1066,#060b10d9)}.tmi{margin:0;line-height:0}.tmi img{width:min(74vw,680px);height:auto;filter:drop-shadow(0 8px 20px #000a);animation:tmi .5s cubic-bezier(.2,1.3,.35,1)}.tmk{display:flex;align-items:center;gap:14px;margin-top:-14px;padding:7px 26px 7px 18px;color:#fff;background:linear-gradient(90deg,color-mix(in srgb,var(--s2) 30%,#0c0f14),var(--s2) 25% 75%,color-mix(in srgb,var(--s2) 30%,#0c0f14));clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,16px 100%,0 50%);animation:tmf .35s .22s backwards}.tmk svg,.tmk .cr{width:46px!important;height:52px!important;filter:drop-shadow(0 2px 4px #0009)}.tmk .bdr{width:48px!important;height:32px!important}.tmk b{font-size:19px;white-space:nowrap}.tmk strong{font-size:26px;font-variant-numeric:tabular-nums;white-space:nowrap}.tmk span{font-size:13.5px;white-space:nowrap}
+@keyframes tmi{from{transform:scale(.55);opacity:0}}@media(prefers-reduced-motion:reduce){.tmi img,.tmk{animation:none}}
+.cr{overflow:visible}.fm .ch.lg20{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}.fm .ch.lg20 button{width:auto;height:46px;padding:3px}.fm .ch.lg20 svg{width:100%;height:100%}
+/* map lebih besar dari bar kiri dan kanan */
+#live{--pnl:204px}@media(max-width:760px){#live{--pnl:182px}}
+#live .lv{grid-template-columns:var(--pnl) minmax(0,1fr) var(--pnl)!important}#live .mp{width:auto}
+#live .sd{padding:5px 5px 0;gap:4px}#live .plr{grid-template-columns:42px minmax(0,1fr) auto;grid-template-areas:"f n k" "f n g" "f h h";grid-template-rows:minmax(0,1fr) minmax(0,1fr) 5px;column-gap:6px;padding:0 7px 6px 0}#live .R .plr{grid-template-columns:auto minmax(0,1fr) 42px;grid-template-areas:"k n f" "g n f" "h h f";padding:0 0 6px 7px}
+#live .plk{align-self:end;min-width:0;text-align:right}#live .plg{align-self:start}#live .R .plk{text-align:left}#live .plk small,#live .plg small{display:none}#live .plk b,#live .plg b{font-size:12.5px;line-height:1.25;font-variant-numeric:tabular-nums}
+#live .ct{padding:5px}#live .ct button{font-size:11.5px;padding:0 1px;min-width:0}#live #tc small,#live .ct small{font-size:10.5px}#live #tc button:first-child{flex:1.25 1 0}#live .R~.ct button:last-child{flex:1.3 1 0}
+#live .cl2{left:47px;right:4px;top:3px;bottom:11px;padding:0 8px;font-size:12.5px;line-height:1.12}#live .R .cl2{left:4px;right:47px}#live .cl2 span{white-space:normal}#live .cl2 small{font-size:11px;line-height:1.15}
+@media(max-width:760px){#live .cl2{font-size:12px;padding:0 6px}#live .cl2 small{white-space:normal}}
+#live #tc button{font-size:11px;letter-spacing:-.1px}#live #tc button:nth-child(2),#live #tc button:nth-child(3){flex:.92 1 0}#live #tc button:nth-child(4){flex:1.2 1 0}
+#h1 .pmt .pml,#h1.blk .pmt .pml{background:linear-gradient(150deg,color-mix(in srgb,var(--s2) 62%,#10161d),color-mix(in srgb,var(--s2) 34%,#0b1016))!important}
+.st2{grid-template-columns:56px minmax(0,1fr)!important}.st2 small{letter-spacing:-.2px}
 </style></head><body><main id="st">
 <section id="mg"></section>
 <section id="draft" hidden>
@@ -434,5 +449,5 @@ input{background:var(--p2)!important;color:var(--k);border-color:var(--ln)}input
 <script src="kill.js"></script>
 <script src="jurus.js"></script>
 <script src="call.js"></script><script src="match.js"></script>
-<script src="app.js"></script>
+<script src="logo.js"></script><script src="app.js"></script>
 </body></html>

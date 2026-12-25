@@ -8,7 +8,7 @@ with P() as p:
     for s,hp,nama in((0,.5,'menang'),(1,.3,'kalah')):
         g,e=buka(b,W,H);draft(g);g.evaluate(SIAP,[s,hp]);n=lambda k:g.screenshot(path=f'{O}/{nama}_{k}.png')
         t0=g.evaluate('performance.now()');g.wait_for_timeout(1800);n('1genting');g.wait_for_selector('#live.tmt',timeout=90000);t1=g.evaluate('performance.now()');g.wait_for_timeout(650);n('2retak');g.wait_for_timeout(550);n('3ledak')
-        g.wait_for_selector('#tmt:not([hidden])');g.wait_for_timeout(700);n('4layar');print(nama,'| base',int(hp*100),'% ke hancur',round((t1-t0)/1000,1),'dtk |',g.inner_text('#tmt').replace('\n',' / '))
+        g.wait_for_selector('#tmt:not([hidden])');g.wait_for_timeout(700);n('4layar');print(nama,'| base',int(hp*100),'% ke hancur',round((t1-t0)/1000,1),'dtk |',g.get_attribute('#tmt h1 img','alt')+' '+g.inner_text('#tmt').replace('\n',' / '))
         g.wait_for_selector('#end:not([hidden])',timeout=15000);print('  layar akhir',round((g.evaluate('performance.now()')-t1)/1000,1),'dtk |',g.inner_text('#end h1'),'| error',e);n('5hasil');g.close()
     # tombol Lewati tetap menampilkan kemenangan, dan ketukan mempercepat
-    g,e=buka(b,W,H);draft(g);g.click('#sp [data-x]');g.wait_for_selector('#tmt:not([hidden])',timeout=5000);g.wait_for_timeout(700);n=g.inner_text('#tmt h1');g.click('#tmt');g.wait_for_selector('#end:not([hidden])',timeout=2000);print('lewati:',n,'->',g.inner_text('#end h1'),e);g.click('#nx');g.wait_for_timeout(300);print(' lanjut, sisa layar menang tersembunyi:',g.locator('#tmt[hidden]').count()==1)
+    g,e=buka(b,W,H);draft(g);g.click('#sp [data-x]');g.wait_for_selector('#tmt:not([hidden])',timeout=5000);g.wait_for_timeout(700);n=g.get_attribute('#tmt h1 img','alt');g.click('#tmt');g.wait_for_selector('#end:not([hidden])',timeout=2000);print('lewati:',n,'->',g.inner_text('#end h1'),e);g.click('#nx');g.wait_for_timeout(300);print(' lanjut, sisa layar menang tersembunyi:',g.locator('#tmt[hidden]').count()==1)

@@ -36,7 +36,7 @@ const langkah=(g,ck)=>{for(const s of[0,1]){if(st.a[s]&&(ck>=st.a[s].h||g.H[st.a
   const kritis=L.find(h=>h.hp<h.max*.24&&E.some(e=>jr(h,e)<11));if(kritis&&L.some(h=>h!==kritis&&jr(h,kritis)<22)&&call("tolong",kritis,45))continue;
   if(ada(["Kabur","Mundur"],3)&&E.some(e=>L.some(h=>jr(h,e)<16))&&call("mundur",pim(4),32))continue;
   if(ada(["War"],3)&&(L.length>E.length+1?call("maju",pim(4),50):call("masuk",pim(4),36)))continue;
-  const jg=L.find(h=>["Jaga turret","Tahan Lord"].includes(h.ket));if(jg&&call("jaga",jg,50))continue;
+  const jg=L.find(h=>["Jaga turret","Tahan Lord","Jaga base","Jaga lane"].includes(h.ket));if(jg&&call("jaga",jg,50))continue;
   if(ada(["Dorong","Ikut Lord","Ke base"],2)&&call("dorong",pim(2),95))continue;
   const sb=L.find(h=>h.ket==="Sembunyi"&&h.sm>=0);if(sb&&call("sembunyi",sb,60))continue;
   const ck1=L.find(h=>h.ket==="Cek semak");if(ck1)call("cek",ck1,70)}
