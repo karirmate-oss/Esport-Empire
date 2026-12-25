@@ -67,6 +67,8 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setUseWideViewPort(true);
+        try { s.setUserAgentString(s.getUserAgentString() + " EsportsEmpire/" + getPackageManager().getPackageInfo(getPackageName(), 0).versionName); }
+        catch (android.content.pm.PackageManager.NameNotFoundException e) { /* versi tidak tampil */ }
         s.setTextZoom(100); // ukuran huruf besar di HP tidak merusak tata letak
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setAllowFileAccess(false);

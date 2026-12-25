@@ -16,6 +16,15 @@ android {
     sourceSets { main { assets.srcDirs = ['../../game'] } }
     // Kunci khusus versi uji supaya APK baru bisa menimpa APK lama. Rilis Play Store wajib pakai kunci lain.
     signingConfigs {
+        // Kunci rilis Play Store tidak disimpan di repo ini. Diisi lewat variabel lingkungan saat membuat AAB.
+        if (System.getenv('KUNCI_FILE')) {
+            toko {
+                storeFile file(System.getenv('KUNCI_FILE'))
+                storePassword System.getenv('KUNCI_SANDI')
+                keyAlias System.getenv('KUNCI_ALIAS') ?: 'rilis'
+                keyPassword System.getenv('KUNCI_SANDI')
+            }
+        }
         uji {
             storeFile file('../uji.keystore')
             storePassword 'android'
@@ -23,6 +32,6 @@ android {
             keyPassword 'android'
         }
     }
-    buildTypes { release { minifyEnabled false; signingConfig signingConfigs.uji } }
+    buildTypes { release { minifyEnabled false; signingConfig System.getenv('KUNCI_FILE') ? signingConfigs.toko : signingConfigs.uji } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
