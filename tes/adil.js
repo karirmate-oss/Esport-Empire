@@ -1,0 +1,4 @@
+// Pengaruh kemampuan pemain ke kemenangan, dibanding perkiraan sebelum match. pakai: node adil.js jumlah benih
+const S=require('../game/sys.js'),M=require('../game/sim.js');let q=+process.argv[3]||7;const R=()=>{q=(q*16807)%2147483647;return q/2147483647},ri=(a,b)=>a+Math.floor(R()*(b-a+1));
+const ro=S.RL.map((_,r)=>S.HR.filter(h=>S.H[h].role===r)),T=(u,v)=>{const pl=S.RL.map((_,r)=>({n:'p',role:r,mek:v,mak:v,lan:v,tf:v,kon:60,sta:80,mor:70,age:21,tr:'tenang',ms:{}})),hs=pl.map((p,r)=>{let h;do h=ro[r][ri(0,ro[r].length-1)];while(u.has(h));u.add(h);p.ms[h]=70;return h});return{pl,hs,chem:60,coach:{tak:50}}};
+for(const d of[6]){let w=0,p=0,n=+process.argv[2];for(let i=0;i<n;i++){const u=new Set,s=i%2,X=T(u,54+d),Y=T(u,54),e=s?S.evaluate(Y,X):S.evaluate(X,Y),g=M.create([e.a.U,e.b.U],ri(1,1e9));while(g.over<0&&g.t<2700)M.step(g,.1);w+=g.over===s;p+=s?1-e.p:e.p}console.log('selisih +'+d,'menang',Math.round(w/n*100)+'%','perkiraan',Math.round(p/n*100)+'%','dari',n)}

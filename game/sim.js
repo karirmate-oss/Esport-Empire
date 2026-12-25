@@ -40,8 +40,8 @@ const outer=(g,s,l)=>g.T.filter(t=>t.s===s&&t.l===l&&t.hp>0).sort((a,b)=>b.k-a.k
 const front=(g,s,l)=>{const f=s?-1:1,w=g.W.filter(w=>w.s===s&&w.l===l).sort((a,b)=>(b.t-a.t)*f)[0],o=outer(g,s,l);let t=o.t+f*.015;if(w&&(w.t-t)*f>0)t=w.t-f*.02;return pos(l,t)};
 
 // ---- penyeimbang: Lord bisa ditahan dan tim yang tertinggal punya jalan kembali ----
-// lh darah Lord, ld serangan Lord ke turret, naik penguatan Lord berikutnya, jaga pengurang damage di dekat turret atau markas sendiri, kejar tambahan gold tim yang tertinggal, sg pertumbuhan serangan hero ke turret, beda pengaruh selisih kemampuan, hari naik turun performa tim
-const TL={lh:3800,ld:55,naik:1.2,jaga:.12,kejar:1.1,dasar:.68,sg:1.2,tur:.35,base:6500,mati:2.4,beda:.45,hari:.1};
+// lh darah Lord, ld serangan Lord ke turret, naik penguatan Lord berikutnya, jaga pengurang damage di dekat turret atau markas sendiri, kejar tambahan gold tim yang tertinggal, sg pertumbuhan serangan hero ke turret, beda pengaruh selisih kemampuan, hari naik turun performa tim, sendiri serangan Lord dan minion ke markas tanpa hero yang mengawal, sisa darah markas yang hanya bisa dihabisi hero, pukul serangan Lord ke hero lawan di dekatnya, berani keberanian hero yang bertarung di samping Lord, cepat batas bagian darah markas yang bisa hilang tiap detik, pulang jarak Lord saat tim bertahan mulai pulang ke markas yang sudah terbuka, kawal jarak Lord ke markas lawan saat tim mulai mengawal, tunggu kecepatan Lord yang belum dikawal
+const TL={lh:3800,ld:55,naik:1.2,jaga:.12,kejar:1.1,dasar:.68,sg:1.2,tur:.35,base:4200,mati:2.4,beda:.45,hari:.1,sendiri:.15,sisa:.25,pukul:34,berani:1.8,cepat:.03,kawal:85,pulang:52,tunggu:.5};
 const P=(g,s)=>g.pl?.[s],KG=[.12,.007];
 // ---- momen keputusan ----
 // Muncul dari keadaan nyata di peta. Tiap pilihan mengubah tujuan hero selama DUR detik; tepat tidaknya dibanding pilihan terbaik (f, -1 sampai 1) mengubah kekuatan sampai 6%.
@@ -104,7 +104,11 @@ function putuskan(g,h,C){const s=h.s,o=1-s,hp=h.hp/h.max,ul=h.lv>=4&&h.cd<=0,mk=
 function plan(g){lihat(g);
   if(g.t>540&&Math.floor(g.t/50)!==g.pk){g.pk=Math.floor(g.t/50);for(const s of[0,1]){const alive=[0,1,2].map(l=>outer(g,1-s,l).k??-1);const lord=g.W.find(w=>w.s===s&&w.lord);g.push[s]=lord?lord.l:g.R()<.6?alive.indexOf(Math.min(...alive)):Math.floor(g.R()*3)}}
   for(const s of[0,1]){const dn=g.H.filter(h=>h.s!==s&&h.dead>4).length-g.H.filter(h=>h.s===s&&h.dead).length;if(g.t>150&&dn>=1&&g.t>(g.siege?.[s]||0)){(g.siege??=[0,0])[s]=g.t+45;const k=[0,1,2].map(l=>outer(g,1-s,l).k??-1),w=[0,1,2].map(l=>{const q=g.W.filter(w=>w.s===s&&w.l===l).map(w=>s?1-w.t:w.t);return Math.max(0,...q)});g.push[s]=w.indexOf(Math.max(...w))}}
-  const LJ=[0,1].map(s=>{const w=g.W.find(w=>w.s!==s&&w.lord&&w.x!=null);if(!w)return null;const t=outer(g,s,w.l);return D(w.x,w.y,t.x,t.y)<26?t:null});
+  const LJ=[0,1].map(s=>{const w=g.W.find(w=>w.s!==s&&w.lord&&w.x!=null);if(!w)return null;const t=outer(g,s,w.l);return D(w.x,w.y,t.x,t.y)<(t.base?TL.pulang:t.k===0?32:26)?t:null}),
+  // Lord sendiri yang sudah mendekati markas lawan: dikawal, supaya match ditutup oleh pemain
+  KL=[0,1].map(s=>g.W.find(w=>w.s===s&&w.lord&&w.x!=null&&D(w.x,w.y,...BASE[1-s])<TL.kawal)||null),
+  // menang war besar dan jalan ke markas sudah terbuka (atau turret terakhir tinggal satu): langsung menutup match
+  TT=[0,1].map(s=>{const hd=g.H.filter(h=>h.s===s&&!h.dead).length,E=g.H.filter(h=>h.s!==s),lw=E.filter(h=>!h.dead||h.dead<8).length;if(g.t<540||lw>2||hd<lw+2)return null;const l=[0,1,2].map(l=>[outer(g,1-s,l),l]).filter(([t])=>t.base||t.k===0).sort((a,b)=>(b[0].base?1:0)-(a[0].base?1:0)||a[0].hp-b[0].hp)[0];return l?l[0]:null});
   // fokus tim: lawan terlihat yang paling banyak dijangkau sekutu dan paling lemah
   for(const s of[0,1]){let b=null,bv=0;for(const e of g.H){if(e.s===s||e.dead||!e.lh)continue;const n=g.H.filter(a=>a.s===s&&!a.dead&&D(a.x,a.y,e.x,e.y)<9).length;if(n<2)continue;const v=Math.sqrt(n)*(1.25-e.hp/e.max)*(e.stun>0?1.25:1)*(["Marksman","Mage","Assassin"].includes(e.kls)?1.2:1);if(v>bv)bv=v,b=e}g.fk[s]=b}
   const C=[0,1].map(s=>({kom:KOM(g,s),A:g.H.filter(h=>h.s===s&&!h.dead)}));
@@ -120,14 +124,16 @@ function plan(g){lihat(g);
       const threat=g.T.find(t=>t.s===s&&t.hp>0&&(t.base||t.k===0)&&E.filter(o=>D(o.lx,o.ly,t.x,t.y)<12).length>1);
       if(LJ[s])go=[LJ[s].x+(B[0]-LJ[s].x)*.08,LJ[s].y+(B[1]-LJ[s].y)*.08],h.mode="bertahan",h.ket="Tahan Lord",h.op=null;
       else if(threat&&(h.role!=="EXP"||threat.base))go=[threat.x,threat.y],h.mode="bertahan",h.ket="Jaga turret",h.op=null;
+      else if(TT[s])go=[TT[s].x-f*2.5,TT[s].y+f*2.5],h.mode="push",h.ket="Ke base",h.op=null;
+      else if(KL[s]&&!(DK(g,s)==="pisah"&&h.role==="EXP"))go=[KL[s].x-f*2,KL[s].y+f*2],h.mode="push",h.ket="Ikut Lord",h.op=null;
       else{if(!h.op||g.t>=h.dc||h.op.k==="obj"&&!g.obj&&g.nextObj-g.t>16)h.op=putuskan(g,h,{K,kom:C[s].kom,A:C[s].A,E,dekat:en.length});const q=h.op;
         if(q.k==="jalur"||q.k==="dorong"||q.k==="gank")go=front(g,s,q.l);else if(q.k==="hutan"){go=CAMP[s][h.camp];if(D(h.x,h.y,...go)<4&&(h.cw=(h.cw||0)+1)>7)h.cw=0,h.camp=(h.camp+1)%4,h.dc=g.t}else go=[q.x,q.y];
         h.mode={jalur:"lane",hutan:"farm",gank:"gank",dorong:"push",obj:"objektif",tunggu:"objektif",cek:"cek",sergap:"sergap",bantu:"gank"}[q.k];h.ket=q.k==="obj"?(g.obj?.lord||!g.obj&&g.nextObj>=475?"Ke Lord":"Ke Turtle"):KETO[q.k];
         if(q.k==="cek"&&D(h.x,h.y,q.x,q.y)<5.5){g.cek[s][q.l]=g.t+28;h.dc=g.t}}
       // menilai kekuatan lawan yang diketahui; pemain dengan makro rendah lebih sering salah hitung
       const slh=1+(g.R()-.5)*(1-mk)*.55;
-      if(en.length&&pw(al)<pw(en)*slh*(tac===1?.88:tac===0?.96:.9)*(h.tr==="agresif"?.92:1)&&h.mode!=="bertahan"){go=[h.x+(B[0]-h.x)*.4,h.y+(B[1]-h.y)*.4];h.mode="mundur";h.ket="Kabur";h.dc=Math.min(h.dc,g.t+1.5)}
-      else if(en.length&&h.mode!=="cek"){const T=en.sort((a,b)=>D(a.lx,a.ly,h.x,h.y)-D(b.lx,b.ly,h.x,h.y))[0],tw=g.T.some(t=>t.s!==s&&t.hp>0&&D(t.x,t.y,T.lx,T.ly)<9);if((h.mode!=="sergap"||D(T.lx,T.ly,h.x,h.y)<9)&&(!tw||T.hp<T.max*.25))go=[T.lx-f*4,T.ly+f*4],h.mode="duel",h.ket="War"}}
+      if(en.length&&pw(al)*(KL[s]&&D(KL[s].x,KL[s].y,h.x,h.y)<14?TL.berani:1)<pw(en)*slh*(tac===1?.88:tac===0?.96:.9)*(h.tr==="agresif"?.92:1)&&h.mode!=="bertahan"){go=[h.x+(B[0]-h.x)*.4,h.y+(B[1]-h.y)*.4];h.mode="mundur";h.ket="Kabur";h.dc=Math.min(h.dc,g.t+1.5)}
+      else if(en.length&&h.mode!=="cek"&&!(LJ[s]?.base&&D(h.x,h.y,...B)>20)){const T=en.sort((a,b)=>D(a.lx,a.ly,h.x,h.y)-D(b.lx,b.ly,h.x,h.y))[0],tw=g.T.some(t=>t.s!==s&&t.hp>0&&D(t.x,t.y,T.lx,T.ly)<9);if((h.mode!=="sergap"||D(T.lx,T.ly,h.x,h.y)<9)&&(!tw||T.hp<T.max*.25))go=[T.lx-f*4,T.ly+f*4],h.mode="duel",h.ket="War"}}
     // formasi merah dicerminkan supaya kedua sisi sama adilnya
     const a=h.i*1.256,fr=h.mode==="mundur"||h.mode==="cek"||h.mode==="sergap"?1:2.6,fc=Math.cos(a)*fr,fs=Math.sin(a)*fr;h.gx=go[0]+(s?fs:fc);h.gy=go[1]+(s?fc:fs)}
 }
@@ -144,16 +150,20 @@ const CDS=[7.5,11],SKL={
  perisai(g,h){h.sh=Math.max(h.sh,2.6)},sembuh(g,h,v,b){for(const o of g.H)if(o.s===h.s&&!o.dead&&D(o.x,o.y,h.x,h.y)<11)pulih(g,o,o.max*.045)},
  gerak(g,h,v,b){h.x+=(v.x-h.x)*.6;h.y+=(v.y-h.y)*.6;hurt(g,v,b*1.9,h)},buff(g,h){h.rage=Math.max(h.rage,2.8)},hilang(g,h){h.gaib=g.t+2.4;h.sh=Math.max(h.sh,1)}};
 const pulih=(g,o,n)=>{const ah=o.by?Math.max(0,...Object.entries(o.by).filter(e=>g.t-e[1]<4).map(e=>g.H.find(h=>h.s!==o.s&&h.i==e[0]).ah)):0;o.hp=Math.min(o.max,o.hp+n*(1-ah))};
+// hero penyerang yang ada di sekitar markas
+const NB=(g,s,t)=>g.H.filter(h=>h.s===s&&!h.dead&&D(h.x,h.y,t.x,t.y)<13).length;
 const total=(g,s)=>g.H.reduce((n,h)=>n+(h.s===s?h.gold:0),0);
 function step(g,dt){
   if(g.over>=0)return;g.t+=dt;const late=1+g.t/500,G0=total(g,0),G1=total(g,1),kj=[G1-G0,G0-G1].map(d=>1+Math.max(0,Math.min(.25,d*2/(G0+G1)))*TL.kejar);
   if(g.t>=g.wave){g.wave+=30;for(const s of[0,1])for(let l=0;l<3;l++)g.W.push({s,l,t:s,hp:420*late})}
   if(!g.obj&&g.t>=g.nextObj){const lord=g.t>=475,p=g.pit;g.obj={x:p[0],y:p[1],lord,hp:lord?7000:3200,max:lord?7000:3200};for(const s of[0,1])g.call[s]=g.R()<[.63,.71,.7][g.tac[s]]+(P(g,s)==="turtle"?.06:P(g,s)==="split"?-.02:0)?1:0;if(!g.call[0]&&!g.call[1])g.call[g.R()<.5?0:1]=1;panggil(g,0);panggil(g,1);say(g,-1,lord?"LORD MUNCUL":"TURTLE MUNCUL",1)}
+  const MK=g.T.filter(t=>t.base),m0=MK.map(t=>t.hp);
   if((g.think-=dt)<=0){g.think=1;momen(g);plan(g)}
   for(const w of g.W){const f=w.s?-1:1,[x,y]=pos(w.l,w.t);w.x=x;w.y=y;const dps=(w.lord?TL.ld*w.lord:26)*late;
+    if(w.lord)for(const h of g.H)if(h.s!==w.s&&!h.dead&&D(h.x,h.y,x,y)<8)hurt(g,h,TL.pukul*Math.sqrt(w.lord)*late*dt);
     const e=g.W.find(o=>o.s!==w.s&&o.l===w.l&&(o.t-w.t)*f>-.01&&(o.t-w.t)*f*LEN[w.l]<4);
     const T=e?null:g.T.find(t=>t.s!==w.s&&t.hp>0&&(t.l===w.l||t.base)&&D(t.x,t.y,x,y)<4.5);
-    if(e)e.hp-=dps*dt;else if(T){T.hp-=dps*(w.lord?1:1.8)*dt}else w.t+=f*1.7*dt/LEN[w.l]}
+    if(e)e.hp-=dps*dt;else if(T){T.hp-=dps*(w.lord?1:1.8)*(!T.base?1:[T.hp>T.max*TL.sisa?TL.sendiri:0,T.hp>T.max*TL.sisa?1:.25,1][Math.min(2,NB(g,w.s,T))])*dt}else w.t+=f*1.7*(w.lord&&D(x,y,...BASE[1-w.s])<60&&!g.H.some(h=>h.s===w.s&&!h.dead&&D(h.x,h.y,x,y)<15)?TL.tunggu:1)*dt/LEN[w.l]}
   for(const t of g.flip?[...g.T].reverse():g.T){if(t.hp<=0)continue;const w=g.W.find(w=>w.s!==t.s&&D(w.x??0,w.y??0,t.x,t.y)<8);if(w)w.hp-=(w.lord?95:30)*late*dt;
     t.hit=null;for(const h of g.H)if(h.s!==t.s&&!h.dead&&D(h.x,h.y,t.x,t.y)<8){t.hit=h;hurt(g,h,(w?22:130*(1+(late-1)*TL.tur))*dt);break}}
   g.flip=!g.flip;for(const h of g.flip?[...g.H].reverse():g.H){const B=BASE[h.s];h.max=NY(h)*h.sk*h.hm;if(!h.dead)h.xp+=(h.mode==="lane"||h.mode==="farm"||h.mode==="push"?1.55:1.15)*dt;h.gold+=3.2*kj[h.s]*h.far*(P(g,h.s)==="late"&&g.t<600?1.06:P(g,h.s)==="turtle"?.95:1)*dt;h.tg=null;
@@ -177,11 +187,12 @@ function step(g,dt){
       if(O&&D(O.x,O.y,h.x,h.y)<8){h.tg=O;O.hp-=dps*(h.role==="Jungle"?2.2:1)*dt;h.hp-=(O.lord?26:14)*dt;if(h.hp<1)h.hp=1;
         if(O.hp<=0){g.obj=null;g.pit=PIT[Math.floor(g.R()*2)];g.H.forEach(o=>{if(o.s===h.s)o.xp+=O.lord?20:26});g.nextObj=g.t+(O.lord?150:110);if(O.lord){g.lord[h.s]++;gold(g,h.s,220);const l=Math.floor(g.R()*3),kL=1+TL.naik*(g.lord[0]+g.lord[1]-1);/* Lord berikutnya makin kuat supaya match tidak berlarut */g.W.push({s:h.s,l,t:h.s?.72:.28,hp:TL.lh*late*kL,max:TL.lh*late*kL,lord:kL});g.push[h.s]=l}else{(g.siege??=[0,0])[h.s]=g.t+50;g.turtle[h.s]++;gold(g,h.s,170)}say(g,h.s,O.lord?"LORD DIREBUT":"TURTLE DIREBUT",1,{kn:O.lord?"lord":"turtle",k:h.s*5+h.i,obj:O.lord?"lord":"turtle"})}}
       else if(w){h.tg=w;w.hp-=dps*1.5*dt;h.gold+=(h.role==="Roam"?2:h.role==="Gold"?8:6.5)*h.far*dt}
-      else if(T){h.tg=T;const cover=g.W.some(w=>w.s===h.s&&D(w.x??0,w.y??0,T.x,T.y)<9);T.hp-=dps*(cover?1.15:.12)*(P(g,h.s)==="split"&&h.role==="EXP"?1.4:1)*Math.pow(late,TL.sg)*dt}
+      else if(T){h.tg=T;const cover=g.W.some(w=>w.s===h.s&&D(w.x??0,w.y??0,T.x,T.y)<9)||T.base&&g.H.filter(o=>o.s===h.s&&!o.dead&&D(o.x,o.y,T.x,T.y)<11).length>2;T.hp-=dps*(cover?1.15:.12)*(P(g,h.s)==="split"&&h.role==="EXP"?1.4:1)*Math.pow(late,TL.sg)*dt}
       else if(h.mode==="farm"&&D(h.x,h.y,h.gx,h.gy)<3)h.gold+=10*h.far*dt}
     if(h.mode==="mundur"&&!v&&!atB&&h.mode2==="heal"){h.rec+=dt;if(h.rec>7){h.x=B[0];h.y=B[1];h.rec=0}}
     if((g.t*10|0)%5===h.i%5){naikL(g,h);if(!h.dead)belanja(g,h)}const d=D(h.gx,h.gy,h.x,h.y);if(d>.6&&!(h.rec>2)){const q=Math.min(d,(v&&h.mode==="duel"?1.6:2.7)*dt);h.x+=(h.gx-h.x)/d*q;h.y+=(h.gy-h.y)/d*q}}
   g.W=g.W.filter(w=>w.hp>0);
+  MK.forEach((t,i)=>{t.hp=Math.max(t.hp,m0[i]-t.max*TL.cepat*dt);if(m0[i]>t.hp){if(g.t>(t.wr??-1))say(g,1-t.s,"BASE DISERANG",1,{base:1});t.wr=g.t+25;t.kena=g.t}});
   for(const t of g.T)if(t.hp<=0&&!t.down){t.down=1;const o=1-t.s;if(t.base){g.over=o;return}gold(g,o,130);say(g,o,"TURRET HANCUR",1)}
 }
 const mvp=g=>g.H.filter(h=>h.s===g.over).sort((a,b)=>(b.k*3+b.a*1.5-b.d*2+b.dmg/4000)-(a.k*3+a.a*1.5-a.d*2+a.dmg/4000))[0];

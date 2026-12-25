@@ -25,7 +25,7 @@ const DUR=2.3,JEDA=3.4; // detik nyata: lama tampil dan jeda minimal per tim
 let st;
 const reset=()=>{st={a:[null,null],n:[0,0],t:[{},{}],o:null,ob:[0,0]}};reset();
 // ck = jam tampilan, g = simulasi. Mengembalikan call aktif tiap tim: {i: nomor pemain, k: kunci}
-const langkah=(g,ck)=>{for(const s of[0,1]){if(st.a[s]&&ck>=st.a[s].h)st.a[s]=null}
+const langkah=(g,ck)=>{for(const s of[0,1]){if(st.a[s]&&(ck>=st.a[s].h||g.H[st.a[s].i].dead))st.a[s]=null}
  const baru=g.obj&&g.obj!==st.o;st.o=g.obj;
  for(const s of[0,1]){const L=g.H.filter(h=>h.s===s&&!h.dead),E=g.H.filter(h=>h.s!==s&&!h.dead),ada=(x,n)=>L.filter(h=>x.includes(h.ket)).length>=n,jr=(h,o)=>Math.hypot(h.x-o.x,h.y-o.y),
   // pemimpin call: Roamer, lalu Jungler, lalu siapa saja yang hidup
@@ -37,7 +37,7 @@ const langkah=(g,ck)=>{for(const s of[0,1]){if(st.a[s]&&ck>=st.a[s].h)st.a[s]=nu
   if(ada(["Kabur","Mundur"],3)&&E.some(e=>L.some(h=>jr(h,e)<16))&&call("mundur",pim(4),32))continue;
   if(ada(["War"],3)&&(L.length>E.length+1?call("maju",pim(4),50):call("masuk",pim(4),36)))continue;
   const jg=L.find(h=>["Jaga turret","Tahan Lord"].includes(h.ket));if(jg&&call("jaga",jg,50))continue;
-  if(ada(["Dorong"],2)&&call("dorong",pim(2),95))continue;
+  if(ada(["Dorong","Ikut Lord","Ke base"],2)&&call("dorong",pim(2),95))continue;
   const sb=L.find(h=>h.ket==="Sembunyi"&&h.sm>=0);if(sb&&call("sembunyi",sb,60))continue;
   const ck1=L.find(h=>h.ket==="Cek semak");if(ck1)call("cek",ck1,70)}
  return st.a};
