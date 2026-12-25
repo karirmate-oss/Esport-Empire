@@ -20,7 +20,7 @@ def draft(g):
 with P() as p:
     b=p.chromium.launch();g,e=buka(b,806,420);draft(g);g.click('[data-s="4"]')
     H1=g.evaluate('()=>G_.H.map(h=>h.hero)');foto=0
-    for _ in range(1200):
+    for _ in range(3000):
         if g.locator('#live[hidden]').count():break
         if foto<4 and g.evaluate("()=>document.getElementById('kn').className.startsWith('on')"):g.wait_for_timeout(260);g.screenshot(path=f'{O}/asli{foto}.png');foto+=1;g.wait_for_timeout(1500)
         g.wait_for_timeout(100)
