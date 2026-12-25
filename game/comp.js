@@ -11,6 +11,8 @@ mct:{n:"MCT SEA",s:"MCT",lo:62,hi:72,N:8,rep:5,intl:1,st:[{k:"se",n:8,bo:[3,5,5]
 wc:{n:"Wild Card M-Series",s:"Wild Card",lo:66,hi:76,N:8,rep:5,intl:1,st:[{k:"se",n:8,bo:[3,5,5],nm:"Sistem gugur",q:1}],win:[[30,50,90]],champ:0},
 mpl:{n:"MPL Indonesia",s:"MPL",lo:67,hi:82,N:9,rep:3,st:[{k:"rr",n:9,bo:[3],nm:"Reguler",q:6},{k:"m6",n:6,bo:[5,5,5,7,7],nm:"Playoff"}],win:[14,[40,55,65,80,150]],champ:120},
 msc:{n:"MSC",s:"MSC",lo:74,hi:87,N:16,rep:8,intl:1,st:[{k:"gs",n:16,bo:[3,3,3],nm:"Fase grup",q:8},{k:"se",n:8,bo:[5,5,7],nm:"Knockout"}],win:[[45,55,60],[110,170,300]],champ:300},
+pom:{n:"Playoff Promosi MPL",s:"Playoff MPL",lo:38,hi:94,N:2,rep:4,lb:"Penentuan",st:[{k:"se",n:2,bo:[5],nm:"Penentuan"}],win:[[40]],champ:0},
+pod:{n:"Playoff Promosi MDL",s:"Playoff MDL",lo:38,hi:94,N:2,rep:2,lb:"Penentuan",st:[{k:"se",n:2,bo:[5],nm:"Penentuan"}],win:[[15]],champ:0},
 ni:{n:"Nusantara Invitational",s:"Nusantara",lo:50,hi:62,N:8,rep:2,st:[{k:"se",n:8,bo:[3,3,5],nm:"Sistem gugur"}],win:[[6,12,25]],champ:15},
 ai:{n:"Asia Invitational",s:"Asia Inv",lo:64,hi:76,N:8,rep:5,intl:1,st:[{k:"se",n:8,bo:[3,5,5],nm:"Sistem gugur"}],win:[[25,40,80]],champ:80},
 we:{n:"World Elite Cup",s:"World Elite",lo:78,hi:90,N:8,rep:9,intl:1,st:[{k:"se",n:8,bo:[5,5,7],nm:"Sistem gugur"}],win:[[80,140,260]],champ:300},
@@ -22,7 +24,7 @@ const DE=(s,bo)=>[[0,{t:s[0]},{t:s[1]},"Upper ronde 1"],[0,{t:s[2]},{t:s[3]},"Up
 const M6=(s,bo)=>[[0,{t:s[2]},{t:s[5]},"Ronde 1"],[0,{t:s[3]},{t:s[4]},"Ronde 1"],[1,{t:s[0]},w(1),"Upper semifinal"],[1,{t:s[1]},w(0),"Upper semifinal"],[2,w(2),w(3),"Upper final"],[2,l(2),l(3),"Lower semifinal"],[3,l(4),w(5),"Lower final"],[4,w(4),w(6),"Grand final"]].map(m=>({r:m[0],a:m[1],b:m[2],lb:m[3],bo:bo[m[0]]}));
 const shuf=(a,R)=>a.map(x=>[R(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
 const ref=(sg,x)=>x.t!=null?x.t:x.w!=null?(sg.ms[x.w].w??null):(sg.ms[x.l].w==null?null:sg.ms[x.l].w===ref(sg,sg.ms[x.l].a)?ref(sg,sg.ms[x.l].b):ref(sg,sg.ms[x.l].a));
-const stage=(c,S,R)=>{const d=DEF[c.id].st[c.st],k=d.k;if(k==="se"){const s=c.st===0?shuf(S,R):S.length===8?bk.map(i=>S[i]):S;return{k,ms:se(s,d.bo),rd:0}}
+const stage=(c,S,R)=>{const d=DEF[c.id].st[c.st],k=d.k;if(k==="se"){const s=c.st===0?shuf(S,R):S.length===8?bk.map(i=>S[i]):S;const ms=se(s,d.bo);if(DEF[c.id].lb)ms[0].lb=DEF[c.id].lb;return{k,ms,rd:0}}
  if(k==="gs"){const s=shuf(S,R);return{k,ms:[...G8(s.slice(0,8),0,d.bo),...G8(s.slice(8),10,d.bo)],rd:0}}if(k==="de")return{k,ms:DE(bk.map(i=>S[i]),d.bo),rd:0};if(k==="m6")return{k,ms:M6(S,d.bo),rd:0};
  const tb=S.map(t=>({t,w:0,l:0,d:0}));if(k==="sw"){const g={k,tb,rd:0,hs:[]};swp(c,g,R);return g}
  const o=shuf(S,R);if(o.length%2)o.push(-1);const n=o.length,sch=[];for(let r=0;r<n-1;r++){const q=[];for(let i=0;i<n/2;i++)if(o[i]>=0&&o[n-1-i]>=0)q.push([o[i],o[n-1-i]]);sch.push(q);o.splice(1,0,o.pop())}return{k,tb,rd:0,sch:[...sch,...sch.map(q=>q.map(x=>[x[1],x[0]]))],hs:[]}};

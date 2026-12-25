@@ -37,6 +37,7 @@ Logo tim: `alat/potong_logo_tim.py`, `tes/logo_tim.py`. Revisi kata: `alat/ganti
 Call pemain (`game/call.js`, 17 negara, hanya tampilan): `tes/call.py`. Terjemahan perlu dicek penutur asli sebelum rilis Play Store.
 Uji turnamen: `tes/turnamen.py` (logo dan warna 25 turnamen di semua layar).
 Uji: `tes/lord.js` (tempo), `tes/imbang.js` (keseimbangan hero), `tes/peluang.js` (peluang menang), `tes/rencana.js`, `tes/sentuh.py` (area sentuh, saran, peringkat, draft).
-Liga: tidak ada jual beli slot. Dua finalis MDL naik ke MPL, dua terbawah MPL turun ke MDL, dua terbawah MDL turun ke kualifikasi, berlaku musim berikutnya. Uji: `tes/promosi.py`.
+Liga: juara naik langsung, juru kunci turun langsung. Playoff promosi satu BO5: peringkat 8 MPL lawan runner-up MDL, peringkat 15 MDL lawan runner-up MICC (pekan 18 musim ganjil, pekan 14 musim genap). Uji: `tes/promosi.py x`.
 Meta tiap musim, region, latihan, scrim, scouting: `tes/latihan.py <folder> [lebar tinggi]`, `tes/scouting.py <folder> [lebar tinggi]`.
 Tingkat kesulitan: `tes/kesulitan.py <musim> <karier>` memainkan karier otomatis (coach saja, tanpa gear) dan mencetak persentase menang per selisih OVR. Kecocokan pemain, bahasa, gear, dan "Biar coach" ikut menentukan peluang.
+Ikon bergambar: `alat/prompt_ikon.py` (prompt), `alat/potong_ikon.py` (potong jadi `game/g/i_*.webp`).
