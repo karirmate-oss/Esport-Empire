@@ -50,7 +50,7 @@ with P() as p:
                 if v=='pl':
                     for d in g.evaluate('()=>[...document.querySelectorAll("[data-a=dt]")].map(x=>x.dataset.v)'):t(f'[data-a=dt][data-v="{d}"]');f('detail_'+d)
             t('.rl [data-v=liga]');f('liga_kal')
-            for v in'rd':t(f'[data-a=lv][data-v={v}]');f('liga_'+v)
+            for v in'trd':t(f'[data-a=lv][data-v={v}]');f('liga_'+v)
             t('[data-a=klb]');f('klub_popup')
             t('.rl [data-v=match]');f('match_kosong');t('.rl [data-v=menu]');f('menu')
             for v in'latihan meta hero taktik fasilitas gear siaran timnas kas sponsor pemilik divisi panduan trofi riwayat klub'.split():

@@ -17,9 +17,9 @@ name: Roster, pemain, Liga, dan profil klub
 - tapOn: "Akademi"
 - takeScreenshot: mae-32-akademi
 - tapOn: "Liga"
-- tapOn: "Peringkat lokal"
+- tapOn: "Top region"
 - extendedWaitUntil: { visible: "Indonesia", timeout: 15000 }
-- tapOn: "Peringkat internasional"
+- tapOn: "Top dunia"
 - extendedWaitUntil: { visible: "Undangan turnamen", timeout: 15000 }
 - takeScreenshot: mae-33-internasional
 - tapOn: { text: "MPL", index: 0 }

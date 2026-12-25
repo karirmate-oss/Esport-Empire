@@ -12,11 +12,11 @@ with P() as p:
         SV=lambda:json.loads(g.evaluate('k=>localStorage[k]',K))
         def ubah(js):g.evaluate('([k,j])=>{const G=JSON.parse(localStorage[k]);new Function("G",j)(G);localStorage[k]=JSON.stringify(G)}',[K,js]);g.reload();g.click('[data-a=cont]')
         ubah('G.rn="gilir";G.pl.forEach((p,i)=>p.fo=["mek","mak","lan","tf"][i%4]);'+(sys.argv[3] if len(sys.argv)>3 else ''))
-        rek=0;last=0;tr=[]
+        rek=0;last=0;tr=[];spm=0;GR=os.environ.get('GEAR');SP=os.environ.get('SPON')
         def cat(G):L=[x for x in G['pl']if x['id']in G['line']];return f"m{G['mus']} p{int(G['wk'])} t{G['tier']} ovr{sum(map(ov,L))/max(1,len(L)):.1f} chem{G['chem']} cocok{sum(x.get('ck') or 30 for x in L)//max(1,len(L))} taj{sum(x.get('fr',60)for x in L)//5} kas{G['uang']:.0f} rep{G['rep']}"
         print('karier',run,cat(SV()),flush=True);lm=1
         def langkah():
-            global lm,rek,last
+            global lm,rek,last,spm
             if e:return 1
             if g.locator('.ng').count():
                 for _ in range(4):
@@ -28,7 +28,7 @@ with P() as p:
                 (g.locator('#mo button:has-text("Mundur")') if 'kurang pemain' in t and 0 else B.last).click();g.wait_for_timeout(15);return 0
             G=SV()
             if G['mus']!=lm:
-                lm=G['mus'];print(' ',cat(G),flush=True)
+                lm=G['mus'];print(' ',cat(G),'fans',G['fans'],flush=True);f=(G.get('finL')or{}).get('k',{});print('     masuk',round(sum(v for v in f.values()if v>0)),{k:round(v,1)for k,v in f.items()if v>.5},'\n     keluar',round(sum(v for v in f.values()if v<0)),{k:round(v,1)for k,v in f.items()if v<-.5})
                 if G['mus']>MS:return 1
             if G.get('cup')and not G['cup'].get('end')and not G['free']:
                 if not g.locator('[data-a=sim]').count():g.click('.rl [data-v=match]')
@@ -50,7 +50,19 @@ with P() as p:
                 last=w;g.click('.rl [data-v=roster]');g.click(f'[data-a=sel][data-v="{hb[0]["id"]}"]')
                 if g.locator('[data-a=knt]:not([disabled])').count():g.click('[data-a=knt]')
                 return 0
-            if rek<2 and w!=last and G['uang']>15:
+            if SP and w!=spm and int(G['wk'])%3==0:
+                spm=w;g.click('.rl [data-v=menu]');g.locator('.mg4 [data-a=sub][data-v=sponsor]').click()
+                for t in range(1,6):
+                    g.click(f'[data-a=st1][data-v="{t}"]')
+                    if g.locator('[data-a=sponA]:not([disabled])').count():g.click('[data-a=sponA]')
+                g.click('[data-a=st1][data-v="0"]')
+                for j in range(min(6,g.locator('[data-a=twt]').count())):
+                    if g.locator('[data-a=twt]').count()<=j:break
+                    g.locator('[data-a=twt]').nth(j).click();q=g.locator('#mo button:has-text("Terima")')
+                    if q.count():q.first.click()
+                    else:g.locator('#mo button').first.click()
+                return 0
+            if rek<2*G['mus'] and w!=last and G['uang']>[15,40,250][G['tier']]:
                 last=w;g.click('.rl [data-v=roster]');g.click('[data-a=sub][data-v=tr]')
                 X=[x for x in G['mk'] if x['val']<G['uang']-11 and any(y['id']==G['line'][x['role']] and ov(x)>ov(y)+4 for y in G['pl'])]
                 for x in sorted(X,key=lambda x:-ov(x))[:1]:

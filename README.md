@@ -41,3 +41,6 @@ Liga: juara naik langsung, juru kunci turun langsung. Playoff promosi satu BO5: 
 Meta tiap musim, region, latihan, scrim, scouting: `tes/latihan.py <folder> [lebar tinggi]`, `tes/scouting.py <folder> [lebar tinggi]`.
 Tingkat kesulitan: `tes/kesulitan.py <musim> <karier>` memainkan karier otomatis (coach saja, tanpa gear) dan mencetak persentase menang per selisih OVR. Kecocokan pemain, bahasa, gear, dan "Biar coach" ikut menentukan peluang.
 Ikon bergambar: `alat/prompt_ikon.py` (prompt), `alat/potong_ikon.py` (potong jadi `game/g/i_*.webp`).
+Keuangan: semua skala uang per kelas ada di `UK` (game/app.js), ukur dengan `SPON=1 python3 tes/kesulitan.py <musim> <karier>`. Turret: `TL.thp`, `tdm`, `tdk`, `tum` (game/sim.js), uji `node tes/turret.js 100`. Nama hero yang berubah ada di `NMH`; `alat/hero_data.py` masih memakai nama lama.
+Daftar turnamen (Liga, Turnamen): kompetisi yang tidak diikuti pemain dimainkan antar AI (`mainAI`), uji `tes/daftar_turnamen.py <folder>`.
+Format kompetisi: MICC dan MDL liga satu putaran (16 tim), MPL dua putaran, turnamen lain fase grup 4 tim. Sistem gugur hanya di playoff dan turnamen lokal. Uji `node tes/liga.js`.

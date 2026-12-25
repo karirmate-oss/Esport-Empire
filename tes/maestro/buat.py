@@ -46,7 +46,7 @@ tulis("02-semua-menu.yaml", "Semua halaman Menu bisa dibuka dan kembali", L)
 tulis("03-roster-liga.yaml", "Roster, pemain, Liga, dan profil klub", LANJUT + [
     tap("Roster"), tap("Profil"), tunggu("Upload foto"), tap("Scouting"), tunggu("Tanpa klub.*"), foto("31-scouting"),
     tap("Coach"), tap("Staf"), tunggu("Pelamar"), tap("Akademi"), foto("32-akademi"), tap("Liga"),
-    tap("Peringkat lokal"), tunggu("Indonesia"), tap("Peringkat internasional"), tunggu("Undangan turnamen"),
+    tap("Top region"), tunggu("Indonesia"), tap("Top dunia"), tunggu("Undangan turnamen"),
     foto("33-internasional"), '- tapOn: { text: "MPL", index: 0 }', tunggu("Prestasi"), foto("34-profil-klub"),
     "- back", '- assertNotVisible: "Prestasi"'])
 
