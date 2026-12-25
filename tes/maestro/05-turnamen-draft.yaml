@@ -10,23 +10,28 @@ name: Ikut turnamen lokal sampai draft
 - repeat:
     times: 10
     while:
-      notVisible: ".*tim, OVR.*"
+      notVisible: ".*turnamen lokal.*"
     commands:
       - tapOn: { text: "Pekan depan", optional: true }
       - tapOn: { text: "Aman|Biarkan|Biarkan saja|Abaikan|Meme kocak|Pakai dulu|Tetap latihan|Tolak|Kirim video|Nanti|Lanjut", optional: true }
+- tapOn: "Mobile Legends.*"
+- extendedWaitUntil: { visible: "Ke Pusat|Istirahat.*", timeout: 15000 }
 - tapOn: { text: "Rp.*", rightOf: { text: ".*tim, OVR.*", index: 0 } }
 - tapOn: { text: "Ikut", rightOf: "Batal" }
 - runFlow:
     when: { visible: "Ya sudah" }
     commands:
       - tapOn: "Ya sudah"
+      - tapOn: { text: "Pusat", optional: true }
       - repeat:
           times: 10
           while:
-            notVisible: ".*tim, OVR.*"
+            notVisible: ".*turnamen lokal.*"
           commands:
             - tapOn: { text: "Pekan depan", optional: true }
             - tapOn: { text: "Aman|Biarkan|Biarkan saja|Abaikan|Meme kocak|Pakai dulu|Tetap latihan|Tolak|Kirim video|Nanti|Lanjut", optional: true }
+      - tapOn: "Mobile Legends.*"
+      - extendedWaitUntil: { visible: "Ke Pusat|Istirahat.*", timeout: 15000 }
       - tapOn: { text: "Rp.*", rightOf: { text: ".*tim, OVR.*", index: 0 } }
       - tapOn: { text: "Ikut", rightOf: "Batal" }
 - tapOn: "Match"

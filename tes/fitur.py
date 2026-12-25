@@ -1,5 +1,6 @@
 """Buka semua layar klub baru, periksa isi yang keluar kotak, dan simpan gambarnya."""
 from playwright.sync_api import sync_playwright as P
+import os as _o,sys as _s;_s.path.insert(0,_o.path.abspath("tes"));import alur
 import os,sys
 U='file://'+os.path.abspath('game/index.html');K="esports-empire-1";OUT=sys.argv[1] if len(sys.argv)>1 else '/tmp'
 CK='''()=>[...document.querySelectorAll('#st section:not([hidden]) *')].filter(x=>{if(x.closest('svg,.sl,.wm,.stg,.tp i,.sc2,.rnd')||!x.offsetWidth||![...x.childNodes].some(t=>t.nodeType===3&&t.data.trim()))return 0;const r=x.getBoundingClientRect(),q=x.closest('.st,.bxx,button,.m,.ar,.nx,.kw')?.getBoundingClientRect();return r.bottom>421||r.right>807||(q&&(r.right>q.right+1.5||r.bottom>q.bottom+1.5))||(x.scrollWidth>x.clientWidth+1&&getComputedStyle(x).overflow==='hidden')}).map(x=>x.textContent.slice(0,26)).slice(0,6)'''

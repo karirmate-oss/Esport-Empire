@@ -1,4 +1,5 @@
 from playwright.sync_api import sync_playwright as P
+import os as _o,sys as _s;_s.path.insert(0,_o.path.abspath("tes"));import alur
 K='esports-empire-1'
 with P() as p:
     b=p.chromium.launch()

@@ -1,5 +1,6 @@
 """Uji notifikasi kill di layar pertandingan. pakai: kill_layar.py folder. Pertandingan asli + situasi yang disusun lalu dijalankan engine asli."""
 from playwright.sync_api import sync_playwright as P
+import os as _o,sys as _s;_s.path.insert(0,_o.path.abspath("tes"));import alur
 import os,sys
 O=sys.argv[1];os.makedirs(O,exist_ok=True);U='file://'+os.path.abspath('game/index.html');K='esports-empire-1'
 PASANG='''()=>{const a=Sim.create;Sim.create=(...x)=>(window.G_=a(...x));window.LOG=[];new MutationObserver(()=>{const n=document.getElementById('kn');if(n.className.startsWith('on')&&!n.classList.contains('off')&&Kill.kini&&Kill.kini!==window.Z_){window.Z_=Kill.kini;const e=Kill.kini,p=[...n.querySelectorAll('.knp')],g=G_,b=n.querySelector('.knb').getAttribute('src');

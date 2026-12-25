@@ -1,5 +1,6 @@
 # daftar turnamen: semua kompetisi berjalan walau klub pemain tidak ikut. pakai: python3 tes/daftar_turnamen.py <folder>
 from playwright.sync_api import sync_playwright as P
+import os as _o,sys as _s;_s.path.insert(0,_o.path.abspath("tes"));import alur
 import sys,os
 U='file://'+os.path.abspath('game/index.html');K='esports-empire-1';O=sys.argv[1]
 with P() as p:
@@ -23,6 +24,7 @@ with P() as p:
                 else:
                     g.click('.rl [data-v=home]')
                     for a in('daftar','mulai','pekan','season'):
+                        if a=='pekan':alur.ke_pusat(g)
                         if g.locator(f'[data-a={a}]:not([disabled])').count():g.locator(f'[data-a={a}]:not([disabled])').first.click();break
             except Exception as x:
                 if 'Timeout' not in str(x):raise

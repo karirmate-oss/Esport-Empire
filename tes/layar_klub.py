@@ -1,6 +1,7 @@
 """Foto semua halaman manajemen dan cek teks yang terpotong. pakai: layar_klub.py <folder> [lebar]"""
 import sys,os,json
 from playwright.sync_api import sync_playwright as P
+import os as _o,sys as _s;_s.path.insert(0,_o.path.abspath("tes"));import alur
 O=sys.argv[1];W=int(sys.argv[2]) if len(sys.argv)>2 else 895;os.makedirs(O,exist_ok=True);K='esports-empire-1'
 POT='''()=>{const o=[];const M=document.getElementById('st').getBoundingClientRect();for(const x of document.querySelectorAll("#mg button,#mo button")){const r=x.getBoundingClientRect();if(r.width&&!x.closest(".mnx,.sc2,.gd,.cxa")){if(r.right>M.right+1||r.bottom>M.bottom+1)o.push("KELUAR "+x.textContent.slice(0,20));else{const e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);if(e&&!x.contains(e)&&!e.closest("#mo"))o.push("TERTUTUP "+x.textContent.slice(0,20))}}}for(const x of document.querySelectorAll("#mg b,#mg small,#mg button,#mg h2,#mg .bxx,#mo>div")){const r=x.getBoundingClientRect();if(!r.width)continue;if(x.scrollWidth>x.clientWidth+2&&x.clientWidth&&getComputedStyle(x).display!=="inline")o.push(x.tagName+"."+x.className+":"+x.textContent.slice(0,28)+" "+x.scrollWidth+">"+x.clientWidth);if(x.matches(".bxx")&&x.scrollHeight>x.clientHeight+2&&getComputedStyle(x).overflowY==="hidden")o.push("TINGGI "+x.className+" "+x.scrollHeight+">"+x.clientHeight)}return[...new Set(o)].slice(0,8)}'''
 with P() as p:

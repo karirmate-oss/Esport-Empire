@@ -27,37 +27,41 @@ def tulis(berkas, nama, langkah):
 
 LANJUT = ["- launchApp: { clearState: false }", tunggu("Lanjutkan.*", 60000), tap("Lanjutkan.*"), tunggu("Pekan depan", 20000)]
 
+DIV = [tap("Mobile Legends.*"), tunggu("Ke Pusat|Istirahat.*", 15000)]
+
 tulis("01-karier-baru.yaml", "Karier baru sampai Home", [
     "- launchApp: { clearState: true }", tunggu("Karier baru.*", 90000), foto("01-judul"), tap("Karier baru.*"),
     '- assertVisible: "Lanjut pilih pemain"', tap("Garis"), foto("02-klub"), tap("Lanjut pilih pemain"),
     tap("Pilih otomatis"), foto("03-rekrut"), tap("Mulai karier"), tunggu("Pekan depan", 20000), foto("04-home")])
 
-MENU = [("Jalan ke pro", "Tips main"), ("Lemari trofi", "Trofi lokal"), ("Riwayat", "Kabar klub"),
-        ("Identitas klub", "Ke menu utama"), ("Pemilik", "Target musim.*"), ("Hero", "Cocok.*"),
-        ("Taktik", "Kuasai Turtle.*"), ("Ruang Latihan", "Level 2.*"), ("Gear", "Headset.*"),
-        ("Divisi", ".*Honor of Kings.*"), ("Keuangan", "Biaya rutin per pekan"), ("Sponsor", "Slot sponsor"),
+KLUB = [("Lemari trofi", "Trofi lokal"), ("Riwayat", "Kabar klub"), ("Identitas klub", "Ke menu utama"), ("Pemilik", "Target musim.*"),
+        ("Ruang Latihan", "Level 2.*"), ("Keuangan", "Biaya rutin per pekan"), ("Sponsor", "Slot sponsor")]
+MENU = [("Jalan ke pro", "Tips main"), ("Hero", "Cocok.*"), ("Taktik", "Kuasai Turtle.*"), ("Gear", "Headset.*"),
         ("Latihan", "Latihan tim.*"), ("Meta musim ini", ".*Kesiapan.*")]
-L = list(LANJUT)
+L = list(LANJUT) + [tap("PUBG Mobile.*"), tunggu("Mengerti", 8000), tap("Mengerti"), tap("Kalender"), tunggu("Kalender semua divisi", 8000), foto("20-kalender"), tap("Klub")]
+for i, (t, c) in enumerate(KLUB):
+    L += [tap(t), tunggu(c, 10000), foto(f"2{i + 1}-klub")]
+L += ["- back", tunggu("Pekan depan", 8000), *DIV]
 for i, (t, c) in enumerate(MENU):
     L += [tap("Menu"), tap(t + ".*"), tunggu(c, 10000), foto(f"1{i:02}-menu")]
-L += ["- back", tunggu("Lemari trofi.*", 8000), "- back", tunggu("Pekan depan", 8000)]
+L += ["- back", tunggu("Jalan ke pro.*", 8000), "- back", tunggu("Istirahat.*", 8000), "- back", tunggu("Pekan depan", 8000)]
 tulis("02-semua-menu.yaml", "Semua halaman Menu bisa dibuka dan kembali", L)
 
-tulis("03-roster-liga.yaml", "Roster, pemain, Liga, dan profil klub", LANJUT + [
+tulis("03-roster-liga.yaml", "Roster, pemain, Liga, dan profil klub", LANJUT + DIV + [
     tap("Roster"), tap("Profil"), tunggu("Upload foto"), tap("Scouting"), tunggu("Tanpa klub.*"), foto("31-scouting"),
     tap("Coach"), tap("Staf"), tunggu("Pelamar"), tap("Akademi"), foto("32-akademi"), tap("Liga"),
     tap("Top region"), tunggu("Indonesia"), tap("Top dunia"), tunggu("Undangan turnamen"),
     foto("33-internasional"), '- tapOn: { text: "MPL", index: 0 }', tunggu("Prestasi"), foto("34-profil-klub"),
     "- back", '- assertNotVisible: "Prestasi"'])
 
-tulis("04-pekan-latihan.yaml", "Latihan, pekan depan, tutup paksa, simpanan tetap ada", LANJUT + [
-    tap("Istirahat.*"), foto("41-latihan"), tap("Pekan depan"), "- waitForAnimationToEnd", foto("42-pekan"), "- killApp",
+tulis("04-pekan-latihan.yaml", "Latihan, pekan depan, tutup paksa, simpanan tetap ada", LANJUT + DIV + [
+    tap("Istirahat.*"), foto("41-latihan"), tap("Pusat"), tap("Pekan depan"), "- waitForAnimationToEnd", foto("42-pekan"), "- killApp",
     "- launchApp: { clearState: false }", tunggu("Lanjutkan.*", 60000), tap("Lanjutkan.*"), foto("43-lanjut")])
 
-CARI = ["- repeat:", "    times: 10", "    while:", '      notVisible: ".*tim, OVR.*"', "    commands:",
+CARI = ["- repeat:", "    times: 10", "    while:", '      notVisible: ".*turnamen lokal.*"', "    commands:",
         '      - tapOn: { text: "Pekan depan", optional: true }', '      - tapOn: { text: "Aman|Biarkan|Biarkan saja|Abaikan|Meme kocak|Pakai dulu|Tetap latihan|Tolak|Kirim video|Nanti|Lanjut", optional: true }']
-tulis("05-turnamen-draft.yaml", "Ikut turnamen lokal sampai draft", LANJUT[:3] + ['- tapOn: { text: "Aman|Biarkan|Biarkan saja|Abaikan|Meme kocak|Pakai dulu|Tetap latihan|Tolak|Kirim video|Nanti|Lanjut", optional: true }', '- tapOn: { text: "Lanjut", optional: true }', tunggu("Pekan depan", 20000)] + CARI + [
+tulis("05-turnamen-draft.yaml", "Ikut turnamen lokal sampai draft", LANJUT[:3] + ['- tapOn: { text: "Aman|Biarkan|Biarkan saja|Abaikan|Meme kocak|Pakai dulu|Tetap latihan|Tolak|Kirim video|Nanti|Lanjut", optional: true }', '- tapOn: { text: "Lanjut", optional: true }', tunggu("Pekan depan", 20000)] + CARI + DIV + [
     '- tapOn: { text: "Rp.*", rightOf: { text: ".*tim, OVR.*", index: 0 } }', '- tapOn: { text: "Ikut", rightOf: "Batal" }',
-    "- runFlow:", '    when: { visible: "Ya sudah" }', "    commands:", '      - tapOn: "Ya sudah"', *["      " + x for x in CARI],
+    "- runFlow:", '    when: { visible: "Ya sudah" }', "    commands:", '      - tapOn: "Ya sudah"', '      - tapOn: { text: "Pusat", optional: true }', *["      " + x for x in CARI + DIV],
     '      - tapOn: { text: "Rp.*", rightOf: { text: ".*tim, OVR.*", index: 0 } }', '      - tapOn: { text: "Ikut", rightOf: "Batal" }', tap("Match"),
     tunggu("Masuk ke draft"), foto("51-match"), tap("Masuk ke draft"), tunggu("Otomatis"), foto("52-draft")])

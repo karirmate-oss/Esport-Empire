@@ -1,5 +1,6 @@
 # menekan tombol acak dan memeriksa keadaan yang mustahil: python3 tes/acak.py <benih> <detik> [lebar tinggi] [js keadaan awal]
 from playwright.sync_api import sync_playwright as P
+import os as _o,sys as _s;_s.path.insert(0,_o.path.abspath("tes"));import alur
 import sys,os,random,json,time,re,collections
 U='file://'+os.path.abspath('game/index.html');K='esports-empire-1';b0=int(sys.argv[1]);D=float(sys.argv[2]);W,H=(int(sys.argv[3]),int(sys.argv[4]))if len(sys.argv)>4 else(915,411);JS=sys.argv[5]if len(sys.argv)>5 else''
 R=random.Random(b0);T=collections.Counter();BUG={}

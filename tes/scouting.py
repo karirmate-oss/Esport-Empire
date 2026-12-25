@@ -15,4 +15,4 @@ with P() as p:
         g.click('[data-a=flu][data-v=""]')
     g.click('[data-a=flr][data-v="0"]');g.wait_for_timeout(200);g.screenshot(path=f'{O}/exp.png')
     # posisi kosong: tombol Cari langsung menyaring role itu
-    g.evaluate('k=>{const G=JSON.parse(localStorage[k]);const id=G.line[3];G.pl=G.pl.filter(p=>p.id!==id);G.line[3]=null;localStorage[k]=JSON.stringify(G)}',K);g.reload();g.click('[data-a=cont]');g.locator('[data-a=cari]').first.click();A=baris();print('Cari dari posisi Gold kosong:',set(x[0] for x in A));assert set(x[0] for x in A)=={'Gold'};print('error',e)
+    g.evaluate('k=>{const G=JSON.parse(localStorage[k]);const id=G.line[3];G.pl=G.pl.filter(p=>p.id!==id);G.line[3]=null;localStorage[k]=JSON.stringify(G)}',K);g.reload();(g.click('[data-a=cont]'),alur.ke_divisi(g));g.locator('[data-a=cari]').first.click();A=baris();print('Cari dari posisi Gold kosong:',set(x[0] for x in A));assert set(x[0] for x in A)=={'Gold'};print('error',e)

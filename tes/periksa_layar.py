@@ -1,5 +1,6 @@
 # memeriksa semua halaman di beberapa ukuran HP: python3 tes/periksa_layar.py <folder keluaran>
 from playwright.sync_api import sync_playwright as P
+import os as _o,sys as _s;_s.path.insert(0,_o.path.abspath("tes"));import alur
 import sys,os,collections
 O=sys.argv[1];U='file://'+os.path.abspath('game/index.html');K='esports-empire-1'
 CEK='''()=>{const o=[],vis=e=>{const r=e.getBoundingClientRect();if(r.width<2||r.height<2||r.right<0||r.bottom<0||r.left>innerWidth||r.top>innerHeight)return null;for(let p=e.parentElement;p;p=p.parentElement){const s=getComputedStyle(p);if(s.overflow!=="visible"){const q=p.getBoundingClientRect();if(r.top+r.height/2<q.top||r.top+r.height/2>q.bottom||r.left+r.width/2<q.left||r.left+r.width/2>q.right)return null}if(s.visibility==="hidden"||+s.opacity<.1)return null}return r},T=e=>(e.innerText||e.textContent||"").trim().replace(/\\s+/g," ").slice(0,34);
@@ -30,7 +31,7 @@ with P() as p:
                     for k in range(8):
                         try:
                             if not x.startswith('#mo')and g.locator('#mo').count():g.locator('#mo button').last.click();g.wait_for_timeout(60);continue
-                            g.locator(x).first.click(timeout=700);break
+                            g.click(x,timeout=700);break
                         except Exception:
                             if k==7:raise
                     g.wait_for_timeout(25)
@@ -42,7 +43,7 @@ with P() as p:
             if nm=='amatir':f('rekrut')
             g.click('[data-a=begin]')
             if js:g.evaluate('([k,j])=>{const G=JSON.parse(localStorage[k]);delete G.kj;new Function("G",j)(G);localStorage[k]=JSON.stringify(G)}',[K,js]);g.reload();g.click('[data-a=cont]')
-            t('.rl [data-v=home]');f('home')
+            f('pusat');t('.rl [data-v=jadwal]');f('jadwal');t('.rl [data-v=pusat]');t('.rl [data-v=home]');f('home')
             for v in('pl','tr','co','sf','ak'):
                 t('.rl [data-v=roster]')
                 if v!='pl':t(f'[data-a=sub][data-v={v}]')
@@ -53,7 +54,7 @@ with P() as p:
             for v in'trd':t(f'[data-a=lv][data-v={v}]');f('liga_'+v)
             t('[data-a=klb]');f('klub_popup')
             t('.rl [data-v=match]');f('match_kosong');t('.rl [data-v=menu]');f('menu')
-            for v in'latihan meta hero taktik fasilitas gear siaran timnas kas sponsor pemilik divisi panduan trofi riwayat klub'.split():
+            for v in'latihan meta hero taktik fasilitas gear siaran timnas kas sponsor pemilik panduan trofi riwayat klub'.split():
                 t('.rl [data-v=menu]',f'.mg4 [data-a=sub][data-v={v}]');f('m_'+v)
             for v in('ind','scr'):t('.rl [data-v=menu]','.mg4 [data-a=sub][data-v=latihan]',f'[data-a=ltb][data-v={v}]');f('latihan_'+v)
             for v in'tg':t('.rl [data-v=menu]','.mg4 [data-a=sub][data-v=gear]',f'[data-a=gv][data-v={v}]');f('gear_'+v)

@@ -5,6 +5,8 @@ name: Roster, pemain, Liga, dan profil klub
 - extendedWaitUntil: { visible: "Lanjutkan.*", timeout: 60000 }
 - tapOn: "Lanjutkan.*"
 - extendedWaitUntil: { visible: "Pekan depan", timeout: 20000 }
+- tapOn: "Mobile Legends.*"
+- extendedWaitUntil: { visible: "Ke Pusat|Istirahat.*", timeout: 15000 }
 - tapOn: "Roster"
 - tapOn: "Profil"
 - extendedWaitUntil: { visible: "Upload foto", timeout: 15000 }

@@ -1,5 +1,6 @@
 # 0.1.39-0.1.41: membuka Scrim merusak daftar pelamar staf, Home dan Lanjutkan macet. pakai: python3 tes/simpanan_scrim.py [folder game versi lama]
 from playwright.sync_api import sync_playwright as P
+import os as _o,sys as _s;_s.path.insert(0,_o.path.abspath("tes"));import alur
 import sys,os
 K='esports-empire-1'
 def main(b,d,simpan=None):

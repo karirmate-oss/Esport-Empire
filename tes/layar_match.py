@@ -1,6 +1,7 @@
 """Foto layar match pada beberapa ukuran, dan cek teks terpotong. pakai: layar_match.py <folder>"""
 import sys,os
 from playwright.sync_api import sync_playwright as P
+import os as _o,sys as _s;_s.path.insert(0,_o.path.abspath("tes"));import alur
 O=sys.argv[1];os.makedirs(O,exist_ok=True);src=open('tes/kill_layar.py').read().split('with P() as p:')[0].replace('O=sys.argv[1]','O="'+O+'"');exec(src)
 with P() as p:
     b=p.chromium.launch();g,e=buka(b,895,420);draft(g)

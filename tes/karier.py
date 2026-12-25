@@ -1,4 +1,5 @@
 from playwright.sync_api import sync_playwright as P
+import os as _o,sys as _s;_s.path.insert(0,_o.path.abspath("tes"));import alur
 import sys
 U='file://'+__import__("os").path.abspath("game/index.html")+'';SV='()=>JSON.parse(localStorage["esports-empire-1"])';ov=lambda x:x['mek']*.3+x['mak']*.25+x['lan']*.2+x['tf']*.25
 class Log(list):

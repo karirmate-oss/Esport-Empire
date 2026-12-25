@@ -1,5 +1,6 @@
 """Simulasi 40 musim dunia klub: jumlah klub, tier, bubar, berdiri, juara, dan ukuran simpanan harus wajar."""
 from playwright.sync_api import sync_playwright as P
+import os as _o,sys as _s;_s.path.insert(0,_o.path.abspath("tes"));import alur
 import os
 D=os.path.abspath('game')
 J='''()=>{const {G0,duniaPekan,duniaMusim,idT,lawan}=window.__uji,G=G0();const out=[];const jr={};let bub=0,ber=0,slot=0,naik=0;const awal=new Set(G.rk.map(t=>t.n));

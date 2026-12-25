@@ -1,5 +1,6 @@
 """Uji pemilik, target, rival, psywar, perayaan juara, dan pemecatan. pakai: perayaan.py folder"""
 from playwright.sync_api import sync_playwright as P
+import os as _o,sys as _s;_s.path.insert(0,_o.path.abspath("tes"));import alur
 import os,sys
 O=sys.argv[1];os.makedirs(O,exist_ok=True);U='file://'+os.path.abspath('game/index.html');K='esports-empire-1'
 with P() as p:

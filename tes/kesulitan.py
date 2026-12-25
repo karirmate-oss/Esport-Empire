@@ -1,5 +1,6 @@
 # mengukur tingkat kesulitan: python3 tes/kesulitan.py <musim> <karier> [awal]. Gaya main: coach saja, tanpa gear dan staf, rekrut 2 pemain, semua match dijalankan coach
 from playwright.sync_api import sync_playwright as P
+import os as _o,sys as _s;_s.path.insert(0,_o.path.abspath("tes"));import alur
 import sys,os,json,collections
 U='file://'+os.path.abspath('game/index.html');K='esports-empire-1';MS,NR=int(sys.argv[1]),int(sys.argv[2]);ov=lambda x:x['mek']*.3+x['mak']*.25+x['lan']*.2+x['tf']*.25
 EV='''([k])=>{const G=JSON.parse(localStorage[k]),q=Cup.cur(G.cup);if(!q)return null;const t=G.cup.teams[q.op],L=G.line.map(i=>G.pl.find(p=>p.id===i));if(!t.pl||L.some(x=>!x))return null;const top=p=>Object.entries(p.ms).filter(x=>Sys.H[x[0]]?.role===p.role).sort((a,b)=>b[1]-a[1])[0]?.[0]||Sys.HR.find(h=>Sys.H[h].role===p.role),e=Sys.evaluate({pl:L,hs:L.map(top),chem:Math.round(G.chem*(.3+.7*L.reduce((n,p)=>n+(p.ck??30),0)/500)),alat:28,coach:G.co},{pl:t.pl,hs:t.pl.map(top),chem:[0,80,68,56][G.rk.find(x=>x.n===t.n)?.t||0]||(G.cup.ev?46:58),alat:[28,82,56,34][G.rk.find(x=>x.n===t.n)?.t||0],coach:t.co}),o=A=>A.reduce((n,p)=>n+Sys.ovr(p),0)/5;return{id:G.cup.ev?"lok":G.cup.id,bo:q.bo,me:o(L),op:o(t.pl),p:e.p,F:Object.fromEntries(Object.keys(e.a.F).map(k=>[k,+((e.a.F[k]-e.b.F[k])*7).toFixed(2)])),n:G.hm.length}}'''
@@ -51,7 +52,7 @@ with P() as p:
                 if g.locator('[data-a=knt]:not([disabled])').count():g.click('[data-a=knt]')
                 return 0
             if SP and w!=spm and int(G['wk'])%3==0:
-                spm=w;g.click('.rl [data-v=menu]');g.locator('.mg4 [data-a=sub][data-v=sponsor]').click()
+                spm=w;g.click('[data-a=sub][data-v=sponsor]')
                 for t in range(1,6):
                     g.click(f'[data-a=st1][data-v="{t}"]')
                     if g.locator('[data-a=sponA]:not([disabled])').count():g.click('[data-a=sponA]')
@@ -83,6 +84,7 @@ with P() as p:
                 q.last.click();g.wait_for_timeout(20)
                 if g.locator('#mo').count():g.locator('#mo button').last.click()
                 if not SV()['free']:return 0
+            alur.ke_pusat(g)
             if g.locator('[data-a=pekan]').count():g.click('[data-a=pekan]')
             elif g.locator('[data-a=season]').count():g.click('[data-a=season]')
         for i in range(4000):

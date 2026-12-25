@@ -1,5 +1,6 @@
 """Uji besar: apakah pembinaan menentukan hasil pemain muda? 15 ke 20 tahun, ratusan pemain per kelompok."""
 from playwright.sync_api import sync_playwright as P
+import os as _o,sys as _s;_s.path.insert(0,_o.path.abspath("tes"));import alur
 import os
 D=os.path.abspath('game')
 J='''()=>{const {G0,mkT,mingguMuda,nilaiMuda,ovr,pot,tua,COK}=window.__uji;const G=G0();const out={};

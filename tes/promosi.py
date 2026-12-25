@@ -29,6 +29,7 @@ def jalan(g,lb,urut,tier,kuat,ki):
                 g.click('.rl [data-v=home]')
                 if g.locator('[data-a=mulai]').count():lihat(g,lb+'_mulai')
                 for a in('mulai','pekan','season'):
+                    if a=='pekan':alur.ke_pusat(g)
                     if g.locator(f'[data-a={a}]').count():g.locator(f'[data-a={a}]').first.click();break
         except Exception as x:
             if 'Timeout' not in str(x):raise

@@ -1,5 +1,6 @@
 """Uji batas peringkat turnamen dan kekurangan pemain. python3 tes/kurang.py <folder gambar>"""
 from playwright.sync_api import sync_playwright as P
+import os as _o,sys as _s;_s.path.insert(0,_o.path.abspath("tes"));import alur
 import sys,os
 O=sys.argv[1];U='file://'+os.path.abspath('game/index.html');K='esports-empire-1'
 with P() as p:
@@ -17,12 +18,12 @@ with P() as p:
             g.wait_for_timeout(20)
     def muat(js,seed=awal):
         g.evaluate('([k,s,js])=>{const G=JSON.parse(s);new Function("G",js)(G);const t=JSON.stringify(G);localStorage[k]=t;window.name=t}',[K,seed,js]);g.reload();g.wait_for_timeout(150)
-        g.click('[data-a=cont]');g.wait_for_timeout(80)
+        (g.click('[data-a=cont]'),alur.ke_divisi(g));g.wait_for_timeout(80)
     KJ='G.ow.tg={k:"lok",t:"x",h:1,u:1,d:1,m:G.mus,ok:0};delete G.kj;'
     def pekan(n):
         for _ in range(n):
             ok();g.wait_for_timeout(120);ok();g.click('.rl [data-v=home]')
-            q=g.locator('[data-a=pekan]')
+            alur.ke_pusat(g);q=g.locator('[data-a=pekan]')
             if not q.count():break
             q.first.click()
         ok()
@@ -56,7 +57,7 @@ with P() as p:
             q=g.locator(f'.tr [data-a=train][data-v={t}]:not([disabled])' if t!='retri' else '[data-a=retri]')
             if q.count():
                 q.click();
-                if t=='retri' and g.locator('#mo').count():g.reload();g.click('[data-a=cont]')
+                if t=='retri' and g.locator('#mo').count():g.reload();(g.click('[data-a=cont]'),alur.ke_divisi(g))
         print(nm,'semua layar terbuka, error',e[:1])
     # 3. pemain darurat datang pekan depan
     muat(KJ,s0);g.click('[data-a=drt]');ok();assert G()['line'][3] is None;pekan(1);x=G();n=next(y for y in x['pl'] if y['id']==x['line'][3]);print('darurat:',n['n'],'role',n['role'],'mek',n['mek']);assert n['role']==3

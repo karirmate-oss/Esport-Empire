@@ -1,6 +1,7 @@
 """Foto layar masuk, rekrut, dan kartu match untuk tiap jenis turnamen. pakai: layar_latar.py <folder>"""
 import sys,os
 from playwright.sync_api import sync_playwright as P
+import os as _o,sys as _s;_s.path.insert(0,_o.path.abspath("tes"));import alur
 O=sys.argv[1];os.makedirs(O,exist_ok=True);K='esports-empire-1'
 with P() as p:
     b=p.chromium.launch();g=b.new_page(viewport={'width':895,'height':420});e=[];x=[];g.on('pageerror',lambda y:e.append(y.stack[:300]));g.on('requestfailed',lambda r:x.append(r.url));g.goto('file://'+os.path.abspath('game/index.html'));g.wait_for_timeout(400);g.screenshot(path=f'{O}/judul.png')

@@ -1,4 +1,5 @@
 from playwright.sync_api import sync_playwright as P
+import os as _o,sys as _s;_s.path.insert(0,_o.path.abspath("tes"));import alur
 with P() as p:
     b=p.chromium.launch();e=[];g=b.new_page(viewport={'width':806,'height':420});g.on('pageerror',lambda x:e.append(x.stack[:400]));g.goto('file://'+__import__("os").path.abspath("game/index.html")+'',wait_until='domcontentloaded')
     for q in('[data-a=new]','[data-a=rec]','[data-a=fill]','[data-a=begin]'):g.click(q)

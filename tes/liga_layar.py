@@ -1,5 +1,6 @@
 # layar liga dan jadwal satu musim. pakai: python3 tes/liga_layar.py <folder>
 from playwright.sync_api import sync_playwright as P
+import os as _o,sys as _s;_s.path.insert(0,_o.path.abspath("tes"));import alur
 import sys,os
 U='file://'+os.path.abspath('game/index.html');K='esports-empire-1';O=sys.argv[1]
 with P() as p:
@@ -22,6 +23,7 @@ with P() as p:
                     if not c[4]:L[2]+=1;g.click('.rl [data-v=match]');g.click('[data-a=sim]');continue
                 g.click('.rl [data-v=home]')
                 for a in('daftar','mulai','pekan','season'):
+                    if a=='pekan':alur.ke_pusat(g)
                     if g.locator(f'[data-a={a}]:not([disabled])').count():g.locator(f'[data-a={a}]:not([disabled])').first.click();break
             except Exception as x:
                 if 'Timeout' not in str(x):raise

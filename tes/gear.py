@@ -1,5 +1,6 @@
 """Uji gear, ruangan, sponsor, dan simpanan lama. pakai: gear.py folder [html lama]"""
 from playwright.sync_api import sync_playwright as P
+import os as _o,sys as _s;_s.path.insert(0,_o.path.abspath("tes"));import alur
 import os,sys
 O=sys.argv[1];os.makedirs(O,exist_ok=True);U='file://'+os.path.abspath('game/index.html');K='esports-empire-1'
 CK='''()=>[...document.querySelectorAll('#mg *')].filter(x=>{if(x.closest('svg,.sc2')||!x.offsetWidth||![...x.childNodes].some(t=>t.nodeType===3&&t.data.trim()))return 0;const r=x.getBoundingClientRect(),q=x.closest('button,.bxx,.sps1')?.getBoundingClientRect();return r.bottom>421||r.right>807||q&&(r.right>q.right+1||r.bottom>q.bottom+1||r.top<q.top-1)}).map(x=>x.textContent.slice(0,26)).slice(0,6)'''
