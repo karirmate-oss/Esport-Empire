@@ -57,5 +57,7 @@ tulis("04-pekan-latihan.yaml", "Latihan, pekan depan, tutup paksa, simpanan teta
 CARI = ["- repeat:", "    times: 10", "    while:", '      notVisible: ".*tim, OVR.*"', "    commands:",
         '      - tapOn: { text: "Pekan depan", optional: true }', '      - tapOn: { text: "Aman", optional: true }']
 tulis("05-turnamen-draft.yaml", "Ikut turnamen lokal sampai draft", LANJUT[:3] + ['- tapOn: { text: "Aman", optional: true }', tunggu("Pekan depan", 20000)] + CARI + [
-    '- tapOn: { text: "Rp.*", rightOf: { text: ".*tim, OVR.*", index: 0 } }', '- tapOn: { text: "Ikut", rightOf: "Batal" }', tap("Match"),
+    '- tapOn: { text: "Rp.*", rightOf: { text: ".*tim, OVR.*", index: 0 } }', '- tapOn: { text: "Ikut", rightOf: "Batal" }',
+    "- runFlow:", '    when: { visible: "Ya sudah" }', "    commands:", '      - tapOn: "Ya sudah"', *["      " + x for x in CARI],
+    '      - tapOn: { text: "Rp.*", rightOf: { text: ".*tim, OVR.*", index: 0 } }', '      - tapOn: { text: "Ikut", rightOf: "Batal" }', tap("Match"),
     tunggu("Masuk ke draft"), foto("51-match"), tap("Masuk ke draft"), tunggu("Otomatis"), foto("52-draft")])

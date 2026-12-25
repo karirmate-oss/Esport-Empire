@@ -15,6 +15,19 @@ name: Ikut turnamen lokal sampai draft
       - tapOn: { text: "Aman", optional: true }
 - tapOn: { text: "Rp.*", rightOf: { text: ".*tim, OVR.*", index: 0 } }
 - tapOn: { text: "Ikut", rightOf: "Batal" }
+- runFlow:
+    when: { visible: "Ya sudah" }
+    commands:
+      - tapOn: "Ya sudah"
+      - repeat:
+          times: 10
+          while:
+            notVisible: ".*tim, OVR.*"
+          commands:
+            - tapOn: { text: "Pekan depan", optional: true }
+            - tapOn: { text: "Aman", optional: true }
+      - tapOn: { text: "Rp.*", rightOf: { text: ".*tim, OVR.*", index: 0 } }
+      - tapOn: { text: "Ikut", rightOf: "Batal" }
 - tapOn: "Match"
 - extendedWaitUntil: { visible: "Masuk ke draft", timeout: 15000 }
 - takeScreenshot: mae-51-match
