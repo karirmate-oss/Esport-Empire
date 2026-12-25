@@ -90,8 +90,11 @@ jalan(f,q){const L=f.j+50,z=Q(q*2.4),nx=-Math.sin(f.a),ny=Math.cos(f.a),m=c.glob
 waktu(f,q){const R=52*S*keluar(Q(q*3)),m=c.globalAlpha;c.globalAlpha=m*.2;tit(f.x,f.y,R,A);c.globalAlpha=m;bul(f.x,f.y,R,2.6);bul(f.x,f.y,R*.9,.9,B);for(let i=0;i<12;i++){const a=i*.5236;c.lineWidth=i%3?1.2:2.6;c.strokeStyle=B;ln(f.x+Math.cos(a)*R*.8,f.y+Math.sin(a)*R*.8,f.x+Math.cos(a)*R*.9,f.y+Math.sin(a)*R*.9)}const h=q<.5?q*9:4.5;c.lineWidth=2.6;c.strokeStyle=A;ln(f.x,f.y,f.x+Math.cos(h-1.57)*R*.72,f.y+Math.sin(h-1.57)*R*.72);c.lineWidth=3.4;ln(f.x,f.y,f.x+Math.cos(h/6-1.57)*R*.46,f.y+Math.sin(h/6-1.57)*R*.46);for(const[x,y]of f.L){c.setLineDash([3,3]);bul(x,y,18,2,B);c.setLineDash([])}}};
 const urai={};for(const h in T)urai[h]=T[h].map(s=>{if(!s)return null;const[k,w,n]=s.split(" ");return{k,w,n:+(n||1)}});
 const ada=h=>urai[h]||null;
+// dampak skill 1 dan 2 di pertandingan, ditentukan dari bentuk jurusnya
+const JNS={kait:"tarik",sedot:"tarik",ikat:"ikat",jaring:"ikat",akar:"ikat",waktu:"ikat",tembok:"ikat",kubah:"perisai",pulih:"sembuh",dash:"gerak",lompat:"gerak",seruduk:"gerak",terbang:"gerak",gerbang:"gerak",aura:"buff",asap:"hilang",zona:"sebar",hujan:"sebar",hantam:"sebar",putar:"sebar",gelombang:"sebar",kerucut:"sebar",pusar:"sebar",tornado:"sebar",jalur:"sebar",segel:"sebar",bunga:"sebar",ledak:"sebar",pantul:"sebar"};
+const jenis=h=>urai[h].slice(0,2).map(j=>j&&(JNS[j.k]||"luka"));
 // lama tampil tiap jurus dalam detik: ultimate lebih lama daripada skill biasa
 const lama=(h,i)=>i===2?1.25:.8;
 const gambar=(cx,f,q)=>{const j=urai[f.h]?.[f.i];if(!j)return;c=cx;[A,B]=W[j.w];S=f.i===2?1.25:.82;c.lineCap="round";c.lineJoin="round";G[j.k](f,q,j.n)};
-return{T,W,G,ada,lama,gambar}})();
+return{T,W,G,ada,jenis,lama,gambar}})();
 if(typeof module!=="undefined")module.exports=Jurus;
