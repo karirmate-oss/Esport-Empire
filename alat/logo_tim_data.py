@@ -47,7 +47,7 @@ Gikei|kunci besar dengan gagang berbentuk roda gigi, merah dan perak
 Palkon Mian|kepala elang menoleh dengan bulu berbentuk api, jingga dan hijau
 Yango Gala|bola yang meninggalkan jejak bintang, kuning dan ungu
 Bakon Tam|babi hutan bertaring dengan ikat kepala, merah muda tua dan hitam
-King Gemer|pengendali game dengan mahkota di atasnya, kuning dan biru tua
+King Gemer|tongkat joystick arkade klasik berkepala bulat dengan mahkota kecil di atasnya, kuning dan biru tua
 Auro Turki|cahaya fajar di belakang lampu minyak kuno, merah dan emas
 Tim Sipirit|roh bertopeng dengan ekor asap, putih dan biru abu
 Pirtus|sayap logam tunggal seperti bilah pisau, jingga dan abu tua
@@ -77,7 +77,7 @@ Benteng Lama|benteng tua dengan meriam, cokelat bata dan krem
 Topan Borneo|angin topan membawa daun dan paruh burung enggang, hijau dan jingga
 Manila Storm|awan badai dengan tiga petir, biru dan kuning
 Cebu Hawks|dua elang bersayap silang, merah dan putih
-Davao Titans|raksasa mengangkat gunung, cokelat dan jingga
+Davao Titans|palu batu raksasa menghantam tanah sampai retak, cokelat dan jingga
 Baguio Peaks|tiga puncak gunung bersalju dengan pinus, hijau tua dan putih
 Palawan Tide|penyu di atas gulungan ombak, toska dan biru tua
 Zamboanga Six|segi enam dari enam layar perahu warna-warni, merah dan kuning
@@ -129,7 +129,7 @@ Minas Gold|helm penambang dengan bongkahan emas, emas dan hitam
 Chengdu Ember|panda dengan mata membara, hitam dan jingga
 Harbin Frost|harimau salju bersegi es, putih dan biru
 Lijiang Mist|burung bangau terbang di atas kabut, toska dan putih
-Xian Terracotta|prajurit tanah liat bertopeng, cokelat bata dan hijau''')
+Xian Terracotta|kepala patung prajurit tanah liat Tiongkok kuno dengan rambut disanggul ke atas, wajah tenang, cokelat bata dan hijau''')
 C0=D('''Phoenix|burung api terbang ke atas, merah dan kuning
 Kesatria|helm kesatria dari samping, perak dan biru
 Gagak|gagak dengan sayap terbuka, hitam dan ungu
@@ -166,20 +166,20 @@ Awal 3|komodo melingkar
 Awal 4|kepala banteng bertanduk lebar
 Awal 5|naga melingkar
 Awal 6|serigala dari samping
-Awal 7|kobra mengembang
-Awal 8|hiu melompat
+Awal 7|kepala monyet menyeringai dari depan
+Awal 8|kepiting dengan dua capit terangkat
 Awal 9|burung hantu dari depan
 Awal 10|kepala gajah dengan gading
 Awal 11|mahkota bersudut tajam
 Awal 12|dua pedang bersilang di depan perisai
-Awal 13|petir di dalam segi enam
+Awal 13|headset gaming dengan mikrofon, tampak depan
 Awal 14|nyala api berbentuk tetes
 Awal 15|gunung dengan bintang di puncak
 Awal 16|helm prajurit bersayap
-Awal 17|bintang bersudut delapan
+Awal 17|roda kemudi kapal dengan delapan pegangan
 Awal 18|roket meluncur
 Awal 19|topeng ninja
-Awal 20|robot dengan mata menyala''')
+Awal 20|kepala T-Rex mengaum dari samping''')
 C1=D('''Garuda|garuda bersayap tegak seperti api, emas dan merah
 Banteng|banteng menunduk siap menyeruduk, merah dan hitam
 Komodo|kepala komodo menjulurkan lidah, hijau dan kuning
@@ -209,7 +209,7 @@ Gorila|kepala gorila bertopi baja, abu dan jingga
 Belalang|belalang sembah dengan lengan sabit, hijau dan kuning
 Kura-kura|kura-kura dengan tempurung perisai, toska dan emas
 Unicorn|kepala unicorn, putih dan merah muda
-Minotaur|minotaur bercincin hidung, merah tua dan emas
+Cerberus|anjing penjaga berkepala tiga, merah tua dan emas
 Penyihir|topi penyihir dengan mata menyala, biru tua dan ungu
 Bajak Laut|tengkorak dengan ikat kepala, putih dan merah
 Astronot|helm astronot memantulkan planet, putih dan biru
@@ -224,3 +224,5 @@ T=T2
 GB=[('Tim Indonesia dan Filipina kelas atas',T1[:20]),('Tim Malaysia, Kamboja, Myanmar, Thailand',None),('Tim kelas atas negara lain',None),('Tim Indonesia dan Filipina kelas dua',T2[:20]),('Tim kelas dua Asia Tenggara dan Arab',T2[20:40]),('Tim kelas dua Mesir sampai Rusia',T2[40:60]),('Tim kelas dua Amerika, Brasil, Tiongkok, dan 10 cadangan',T2[60:]+C0),('Tim kampung lawan turnamen lokal',KP),('Pilihan logo saat mulai permainan baru',AW),('Cadangan AI bagian 1',C1),('Cadangan AI bagian 2',C2)]
 _mm=['Palkon Mian','Yango Gala','Bakon Tam','King Gemer']
 _r=T1[20:];GB[1]=(GB[1][0],_r[:16]+[x for x in _r if x[0] in _mm]);GB[2]=(GB[2][0],[x for x in _r[16:] if x[0] not in _mm])
+# logo yang gambarnya diganti lewat lembar pengganti 3x3, urutannya sama
+GANTI=['Awal 7', 'Awal 8', 'Awal 13', 'Awal 17', 'Awal 20', 'Cerberus', 'Davao Titans', 'King Gemer', 'Xian Terracotta']
