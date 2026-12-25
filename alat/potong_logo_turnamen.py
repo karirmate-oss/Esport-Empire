@@ -12,4 +12,5 @@ def potong(f,N,kol,baris):
     for i,nm in enumerate(N):
         x,y=i%kol,i//kol;s=o[H*y//baris:H*(y+1)//baris,W*x//kol:W*(x+1)//kol];M=(s[...,3]>90).astype(np.uint8);n2,l2,s2,_=cv2.connectedComponentsWithStats(M);kp=np.isin(l2,[j for j in range(1,n2) if s2[j,4]>250]);ys,xs=np.where(kp);s=s[max(0,ys.min()-3):ys.max()+4,max(0,xs.min()-3):xs.max()+4]
         c=Image.fromarray(s);z=max(c.size);k2=Image.new('RGBA',(z,z));k2.paste(c,((z-c.width)//2,(z-c.height)//2));k2.resize((160,160),Image.LANCZOS).save(f'game/g/t_{nm}.webp',quality=90,method=6)
-potong(sys.argv[1],R,5,2);potong(sys.argv[2],L,5,3)
+if sys.argv[1]=='negara':potong(sys.argv[2],['sea','asg','enc','iesf'],2,2)
+else:potong(sys.argv[1],R,5,2);potong(sys.argv[2],L,5,3)

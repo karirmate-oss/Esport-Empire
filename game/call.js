@@ -1,0 +1,45 @@
+// Call antar pemain: teks yang muncul di samping foto pemain, memakai bahasa negara timnya.
+// Hanya tampilan. Kapan sebuah call muncul dibaca dari keadaan simulasi, tidak mengubah hasil match.
+const Call=(()=>{
+const K=["turtle","lord","lepas","dapat","mundur","masuk","sembunyi","cek","dorong","jaga","tolong","maju"];
+const B={
+ID:["Kumpul Turtle!","Kumpul Lord!","Lepas, farming dulu","Bagus, dapat!","Mundur!","Masuk sekarang!","Sembunyi di rumput","Cek rumput","Dorong turret!","Jaga turret!","Tolong gua!","Mereka kurang orang!"],
+PH:["Turtle tayo!","Lord tayo!","Hayaan na, farm muna","Ayos, nakuha!","Atras!","Pasok na!","Tago sa damo","Check damo","Push tower!","Depensa tower!","Tulong!","Kulang sila!"],
+MY:["Jom Turtle!","Jom Lord!","Lepaskan, farm dulu","Cantik, dapat!","Undur!","Masuk sekarang!","Sembunyi di semak","Periksa semak","Tolak turret!","Jaga turret!","Tolong aku!","Mereka kurang orang!"],
+SG:["Go Turtle!","Go Lord!","Let go, farm first","Nice, got it!","Back off!","Go in now!","Hide in the bush","Check the bush","Push the tower!","Defend the tower!","Help me!","They're short!"],
+US:["Turtle, now!","Lord, now!","Give it up, farm","Nice, got it!","Back off!","Go in!","Hide in the bush","Check the bush","Push the tower!","Defend the tower!","Help me!","We outnumber them!"],
+TH:["ไปเต่า!","ไปลอร์ด!","ปล่อยไป ฟาร์มก่อน","เยี่ยม ได้แล้ว!","ถอย!","บุกเลย!","ซ่อนในพุ่มไม้","เช็คพุ่มไม้","ดันป้อม!","ป้องกันป้อม!","ช่วยด้วย!","พวกมันคนน้อยกว่า!"],
+KH:["ទៅអណ្តើក!","ទៅ Lord!","លែងសិន ហ្វាមសិន","ល្អណាស់ បានហើយ!","ថយ!","ចូលឥឡូវ!","លាក់ក្នុងគុម្ពោត","ពិនិត្យគុម្ពោត","រុញប៉ម!","ការពារប៉ម!","ជួយផង!","ពួកគេខ្វះមនុស្ស!"],
+MM:["လိပ်ဆီသွား!","Lord ဆီသွား!","လွှတ်လိုက်၊ ဖာမ်းမယ်","ကောင်းတယ်၊ ရပြီ!","ဆုတ်!","ဝင်တော့!","ချုံထဲပုန်း","ချုံကိုစစ်","တာဝါတွန်း!","တာဝါကာကွယ်!","ကူညီပါ!","သူတို့လူနည်းတယ်!"],
+VN:["Đánh Rùa!","Đánh Lord!","Bỏ đi, farm trước","Tốt, lấy được rồi!","Rút lui!","Vào ngay!","Nấp trong bụi","Kiểm tra bụi","Đẩy trụ!","Thủ trụ!","Cứu với!","Họ thiếu người!"],
+CN:["集合打龟!","集合打领主!","放掉，先发育","漂亮，拿到了!","撤退!","冲进去!","蹲草丛","探草丛","推塔!","守塔!","救我!","他们人少!"],
+SA:["هيا إلى السلحفاة!","هيا إلى اللورد!","اتركوها، اجمعوا الذهب","ممتاز، أخذناها!","انسحبوا!","ادخلوا الآن!","اختبئوا في العشب","افحصوا العشب","ادفعوا البرج!","احموا البرج!","ساعدوني!","عددهم أقل!"],
+EG:["يلا على السلحفاة!","يلا على اللورد!","سيبوها، اجمعوا الذهب","حلو، أخدناها!","ارجعوا!","ادخلوا دلوقتي!","استخبوا في العشب","شوفوا العشب","زقوا البرج!","احموا البرج!","الحقوني!","عددهم أقل!"],
+TR:["Kaplumbağaya!","Lord'a gidin!","Bırakın, farm yapın","Güzel, aldık!","Geri çekilin!","Şimdi girin!","Çalıda saklan","Çalıyı kontrol et","Kuleyi itin!","Kuleyi koruyun!","Yardım edin!","Sayıları az!"],
+RU:["Все на черепаху!","Все на Лорда!","Отдаём, фармим","Отлично, забрали!","Отходим!","Заходим!","Прячемся в кустах","Проверь кусты","Пушим башню!","Защищаем башню!","Помогите!","Их меньше!"],
+BR:["Bora Tartaruga!","Bora Lord!","Deixa, vamos farmar","Boa, pegamos!","Recua!","Entra agora!","Esconde no mato","Olha o mato","Empurra a torre!","Defende a torre!","Me ajuda!","Eles têm menos!"],
+MN:["Яст мэлхий рүү!","Lord руу!","Орхи, фарм хий","Сайн байна, авлаа!","Ухар!","Одоо ор!","Бутанд нуугд","Бутыг шалга","Цамхаг түлх!","Цамхаг хамгаал!","Туслаарай!","Тэд цөөхөн!"]};
+B.AE=B.SA;
+const teks=(k,ng)=>{const i=K.indexOf(k),b=B[ng]||B.ID;return[b[i],b===B.ID?"":B.ID[i]]};
+const DUR=2.3,JEDA=3.4; // detik nyata: lama tampil dan jeda minimal per tim
+let st;
+const reset=()=>{st={a:[null,null],n:[0,0],t:[{},{}],o:null,ob:[0,0]}};reset();
+// ck = jam tampilan, g = simulasi. Mengembalikan call aktif tiap tim: {i: nomor pemain, k: kunci}
+const langkah=(g,ck)=>{for(const s of[0,1]){if(st.a[s]&&ck>=st.a[s].h)st.a[s]=null}
+ const baru=g.obj&&g.obj!==st.o;st.o=g.obj;
+ for(const s of[0,1]){const L=g.H.filter(h=>h.s===s&&!h.dead),E=g.H.filter(h=>h.s!==s&&!h.dead),ada=(x,n)=>L.filter(h=>x.includes(h.ket)).length>=n,jr=(h,o)=>Math.hypot(h.x-o.x,h.y-o.y),
+  // pemimpin call: Roamer, lalu Jungler, lalu siapa saja yang hidup
+  pim=(...r)=>[...r,4,1,2,0,3].map(i=>L.find(h=>h.i===i)).find(Boolean),
+  call=(k,h,cd,paksa)=>{if(!h||st.a[s]&&!paksa||ck<st.n[s]&&!paksa||g.t<(st.t[s][k]??-1))return false;st.t[s][k]=g.t+cd;st.a[s]={i:s*5+h.i,k,h:ck+DUR};st.n[s]=ck+DUR+JEDA;return true};
+  if(!L.length)continue;const skor=g.turtle[s]+g.lord[s];if(skor>st.ob[s]){st.ob[s]=skor;if(call("dapat",pim(1),20,1))continue}
+  if(baru){const l=g.obj.lord;if(g.call[s]?call(l?"lord":"turtle",pim(4),30,1):call("lepas",pim(4),30,1))continue}
+  const kritis=L.find(h=>h.hp<h.max*.24&&E.some(e=>jr(h,e)<11));if(kritis&&L.some(h=>h!==kritis&&jr(h,kritis)<22)&&call("tolong",kritis,45))continue;
+  if(ada(["Kabur","Mundur"],3)&&E.some(e=>L.some(h=>jr(h,e)<16))&&call("mundur",pim(4),32))continue;
+  if(ada(["War"],3)&&(L.length>E.length+1?call("maju",pim(4),50):call("masuk",pim(4),36)))continue;
+  const jg=L.find(h=>["Jaga turret","Tahan Lord"].includes(h.ket));if(jg&&call("jaga",jg,50))continue;
+  if(ada(["Dorong"],2)&&call("dorong",pim(2),95))continue;
+  const sb=L.find(h=>h.ket==="Sembunyi"&&h.sm>=0);if(sb&&call("sembunyi",sb,60))continue;
+  const ck1=L.find(h=>h.ket==="Cek semak");if(ck1)call("cek",ck1,70)}
+ return st.a};
+return{langkah,reset,teks,K,B}})();
+if(typeof module!=="undefined")module.exports=Call;
