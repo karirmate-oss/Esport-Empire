@@ -26,3 +26,8 @@ APK dibuat otomatis oleh GitHub Actions setiap ada perubahan, hasilnya di halama
 `android/uji.keystore` hanya untuk versi uji. Rilis Play Store harus memakai kunci lain yang tidak disimpan di repo.
 
 Belum ada: gambar 6 hero EXP dari Lembar 2 (Badak, Pakito, Lupa-Lupa, Mistar, Jahit, Jamus), sementara memakai lambang.
+
+## AI pertandingan
+Tiap pemain memutuskan sendiri (`putuskan` di `game/sim.js`): farming, hutan, objektif, cek semak, menyergap, gank, bantu, atau dorong. Nilai tiap pilihan bergantung pada role, makro, HP, level, ult, jarak, dan apa yang terlihat (vision dan semak). Kekompakan menentukan seberapa cepat panggilan tim diikuti. Level, gold, dan barang memengaruhi damage dan HP; skill 1-2 dan ultimate punya cooldown dan bisa meleset sesuai mekanik.
+Ketuk pemain di panel atau hero di peta supaya kamera mengikutinya.
+Uji: `tes/lord.js` (tempo), `tes/imbang.js` (keseimbangan hero), `tes/peluang.js` (peluang menang), `tes/rencana.js`, `tes/sentuh.py` (area sentuh, saran, peringkat, draft).

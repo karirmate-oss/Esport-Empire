@@ -149,6 +149,6 @@ const NM={pemain:"Kemampuan pemain",usia:"Usia pemain",counter:"Counter hero",ku
 // nilai hero untuk draft; coach yang bagus menilai lebih akurat
 const value=(h,T,E,dr,R=Math.random)=>{const r=H[h].role,p=T.pl[r];return ms(p,h)/100*1.5+net(h,E.hs)*.34+(syn([...T.hs,h]).length-syn(T.hs).length)*.35+(R()-.5)*(1-dr/100)*2.4};
 // peluang saat match berjalan, dicocokkan dengan ribuan cuplikan simulasi (tes/peluang.js): selisih gold, turret, Lord yang sedang jalan, dan hero yang gugur
-const live=(g,x0)=>{if(g.over>=0)return g.over?0:1;const L=g.t>900,G=[0,0],tw=s=>g.T.filter(t=>t.s!==s&&t.down&&!t.base).length,ld=s=>g.W.filter(w=>w.s===s&&w.lord).length,md=s=>g.H.filter(h=>h.s===s&&h.dead>3).length;g.H.forEach(h=>G[h.s]+=h.gold);return sig(x0*(1-.5*Math.min(1,g.t/900))+(G[0]-G[1])/(G[0]+G[1])*2*Math.min(2,g.t/330)+.14*(tw(0)-tw(1))+(L?1.3:.4)*(ld(0)-ld(1))+(L?.25:.05)*(md(1)-md(0)))};
+const live=(g,x0)=>{if(g.over>=0)return g.over?0:1;const L=g.t>900,G=[0,0],tw=s=>g.T.filter(t=>t.s!==s&&t.down&&!t.base).length,ld=s=>g.W.filter(w=>w.s===s&&w.lord).length,md=s=>g.H.filter(h=>h.s===s&&h.dead>3).length;g.H.forEach(h=>G[h.s]+=h.gold);return sig(x0*(.9-.48*Math.min(1,g.t/780))+(G[0]-G[1])/(G[0]+G[1])*2*(L?3.4:Math.min(5,2.6+g.t/300))+.05*(tw(0)-tw(1))+(L?1.3:.1)*(ld(0)-ld(1))+(L?.24:.05)*(md(1)-md(0)))};
 return{belajar,umur,RL,H,HR,CL,UL,TR,SYN,NM,ovr,ms,net,syn,comp,side,evaluate,value,live,sig}})();
 if(typeof module!=="undefined")module.exports=Sys;
