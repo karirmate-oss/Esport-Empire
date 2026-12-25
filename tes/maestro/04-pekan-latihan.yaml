@@ -5,7 +5,7 @@ name: Latihan, pekan depan, tutup paksa, simpanan tetap ada
 - extendedWaitUntil: { visible: "Lanjutkan.*", timeout: 60000 }
 - tapOn: "Lanjutkan.*"
 - extendedWaitUntil: { visible: "Pekan depan", timeout: 20000 }
-- tapOn: "Mobile Legends.*"
+- tapOn: "Mobile Legends, divisi aktif.*"
 - extendedWaitUntil: { visible: "Ke Pusat|Istirahat.*", timeout: 15000 }
 - tapOn: "Istirahat.*"
 - takeScreenshot: mae-41-latihan

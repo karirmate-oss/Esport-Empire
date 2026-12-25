@@ -5,7 +5,7 @@ name: Semua halaman Menu bisa dibuka dan kembali
 - extendedWaitUntil: { visible: "Lanjutkan.*", timeout: 60000 }
 - tapOn: "Lanjutkan.*"
 - extendedWaitUntil: { visible: "Pekan depan", timeout: 20000 }
-- tapOn: "PUBG Mobile.*"
+- tapOn: "PUBG Mobile, terkunci"
 - extendedWaitUntil: { visible: "Mengerti", timeout: 8000 }
 - tapOn: "Mengerti"
 - tapOn: "Kalender"
@@ -35,7 +35,7 @@ name: Semua halaman Menu bisa dibuka dan kembali
 - takeScreenshot: mae-27-klub
 - back
 - extendedWaitUntil: { visible: "Pekan depan", timeout: 8000 }
-- tapOn: "Mobile Legends.*"
+- tapOn: "Mobile Legends, divisi aktif.*"
 - extendedWaitUntil: { visible: "Ke Pusat|Istirahat.*", timeout: 15000 }
 - tapOn: "Menu"
 - tapOn: "Jalan ke pro.*"

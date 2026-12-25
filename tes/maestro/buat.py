@@ -27,7 +27,7 @@ def tulis(berkas, nama, langkah):
 
 LANJUT = ["- launchApp: { clearState: false }", tunggu("Lanjutkan.*", 60000), tap("Lanjutkan.*"), tunggu("Pekan depan", 20000)]
 
-DIV = [tap("Mobile Legends.*"), tunggu("Ke Pusat|Istirahat.*", 15000)]
+DIV = [tap("Mobile Legends, divisi aktif.*"), tunggu("Ke Pusat|Istirahat.*", 15000)]
 
 tulis("01-karier-baru.yaml", "Karier baru sampai Home", [
     "- launchApp: { clearState: true }", tunggu("Karier baru.*", 90000), foto("01-judul"), tap("Karier baru.*"),
@@ -38,7 +38,7 @@ KLUB = [("Lemari trofi", "Trofi lokal"), ("Riwayat", "Kabar klub"), ("Identitas 
         ("Ruang Latihan", "Level 2.*"), ("Keuangan", "Biaya rutin per pekan"), ("Sponsor", "Slot sponsor")]
 MENU = [("Jalan ke pro", "Tips main"), ("Hero", "Cocok.*"), ("Taktik", "Kuasai Turtle.*"), ("Gear", "Headset.*"),
         ("Latihan", "Latihan tim.*"), ("Meta musim ini", ".*Kesiapan.*")]
-L = list(LANJUT) + [tap("PUBG Mobile.*"), tunggu("Mengerti", 8000), tap("Mengerti"), tap("Kalender"), tunggu("Kalender semua divisi", 8000), foto("20-kalender"), tap("Klub")]
+L = list(LANJUT) + [tap("PUBG Mobile, terkunci"), tunggu("Mengerti", 8000), tap("Mengerti"), tap("Kalender"), tunggu("Kalender semua divisi", 8000), foto("20-kalender"), tap("Klub")]
 for i, (t, c) in enumerate(KLUB):
     L += [tap(t), tunggu(c, 10000), foto(f"2{i + 1}-klub")]
 L += ["- back", tunggu("Pekan depan", 8000), *DIV]
