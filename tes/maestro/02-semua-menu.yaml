@@ -54,9 +54,13 @@ name: Semua halaman Menu bisa dibuka dan kembali
 - extendedWaitUntil: { visible: "Slot sponsor", timeout: 10000 }
 - takeScreenshot: mae-111-menu
 - tapOn: "Menu"
-- tapOn: "Medsos dan toko.*"
-- extendedWaitUntil: { visible: "Produksi jersey", timeout: 10000 }
+- tapOn: "Latihan.*"
+- extendedWaitUntil: { visible: "Latihan tim.*", timeout: 10000 }
 - takeScreenshot: mae-112-menu
+- tapOn: "Menu"
+- tapOn: "Meta musim ini.*"
+- extendedWaitUntil: { visible: ".*Kesiapan.*", timeout: 10000 }
+- takeScreenshot: mae-113-menu
 - back
 - extendedWaitUntil: { visible: "Lemari trofi.*", timeout: 8000 }
 - back

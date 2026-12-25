@@ -37,3 +37,5 @@ Logo tim: `alat/potong_logo_tim.py`, `tes/logo_tim.py`. Revisi kata: `alat/ganti
 Call pemain (`game/call.js`, 17 negara, hanya tampilan): `tes/call.py`. Terjemahan perlu dicek penutur asli sebelum rilis Play Store.
 Uji turnamen: `tes/turnamen.py` (logo dan warna 25 turnamen di semua layar).
 Uji: `tes/lord.js` (tempo), `tes/imbang.js` (keseimbangan hero), `tes/peluang.js` (peluang menang), `tes/rencana.js`, `tes/sentuh.py` (area sentuh, saran, peringkat, draft).
+Liga: tidak ada jual beli slot. Dua finalis MDL naik ke MPL, dua terbawah MPL turun ke MDL, dua terbawah MDL turun ke kualifikasi, berlaku musim berikutnya. Uji: `tes/promosi.py`.
+Meta tiap musim, region, latihan, scrim, scouting: `tes/latihan.py <folder> [lebar tinggi]`, `tes/scouting.py <folder> [lebar tinggi]`.

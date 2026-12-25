@@ -36,7 +36,7 @@ MENU = [("Jalan ke pro", "Tips main"), ("Lemari trofi", "Trofi lokal"), ("Riwaya
         ("Identitas klub", "Ke menu utama"), ("Pemilik", "Target musim.*"), ("Hero", "Cocok.*"),
         ("Taktik", "Kuasai Turtle.*"), ("Ruang Latihan", "Level 2.*"), ("Gear", "Headset.*"),
         ("Divisi", ".*Honor of Kings.*"), ("Keuangan", "Biaya rutin per pekan"), ("Sponsor", "Slot sponsor"),
-        ("Medsos dan toko", "Produksi jersey")]
+        ("Latihan", "Latihan tim.*"), ("Meta musim ini", ".*Kesiapan.*")]
 L = list(LANJUT)
 for i, (t, c) in enumerate(MENU):
     L += [tap("Menu"), tap(t + ".*"), tunggu(c, 10000), foto(f"1{i:02}-menu")]
