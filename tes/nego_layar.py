@@ -17,7 +17,7 @@ with P() as p:
         for q in('new','rec','fill','begin'):g.click(f'[data-a={q}]')
         E('G.tier=1;G.rep=41;G.uang=160;for(const p of G.pl)for(const a of["mek","mak","lan","tf"])p[a]=65;fresh();S.tab="roster";S.sub="tr";S.div=1;draw()');s('scouting')
         for f in'mdynb':E(f'S.fl="{f}";S.sel=null;draw()');print(W,f,g.inner_text('.qf .sm'));s('saring_'+f)
-        E('S.fl="m";S.sel=asal().filter(x=>klub(x.kb)?.t===1&&!tolk(x)&&x.age>17)[0]?.id;draw()');s('mpl')
+        E('S.fl="m";let q=asal().find(x=>klub(x.kb)?.t===1&&!tolk(x)&&x.age>17);if(!q){S.fl="d";q=asal().find(x=>klub(x.kb)?.t===2&&!tolk(x)&&x.age>17)}S.sel=q.id;draw()');s('mpl')
         g.click('[data-a=buy]');s('tawar');g.click('[data-ok]');s('menunggu')
         E('S.sub="tr";S.fl="b";S.sel=asal().find(x=>!x.kb&&!tolk(x)&&x.age>17).id;draw()');g.click('[data-a=buy]');s('kontrak');g.click('[data-y^="f,0"]');g.click('[data-ok]')
         E('S.sub="co";S.sk="fis";S.skl="k";draw()');s('staf_klub');g.locator('[data-a=tws]:not([disabled])').first.click();s('tawar_staf');g.click('[data-ok]')
