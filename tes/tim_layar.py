@@ -17,5 +17,5 @@ with P() as p:
         g.click('.rl [data-v=roster]');s('pemain');g.click('[data-a=dt][data-v=f]');s('fokus');g.click('[data-a=dt][data-v=s]');s('profil')
         g.click('[data-a=sub][data-v=lt]');s('latihan');g.click('[data-a=ltb][data-v=scr]');s('scrim');g.click('[data-a=ltb][data-v=tim]');g.click('[data-a=fokA]');s('fokA');g.locator('#mo button').last.click()
         g.click('[data-a=sub][data-v=tr]');g.click('[data-a=urt][data-v=ovr]');s('scout');g.click('.qd >> nth=0');s('scout_umur');g.click('.qd button >> nth=1');g.click('[data-a=pnt]') if g.locator('[data-a=pnt]:not([disabled])').count() else 0;s('scout2')
-        g.click('[data-a=sub][data-v=co]');s('coach');g.click('[data-a=skp][data-v=psi]');s('staf');g.click('.qsl .go');g.wait_for_timeout(60);s('staf2');g.click('.rl [data-v=menu]');s('menu')
+        g.click('[data-a=sub][data-v=co]');s('coach');g.click('[data-a=skp][data-v=psi]');s('staf');g.click('.qsl .go');g.wait_for_timeout(60);s('staf2');g.click('#mo .go');g.wait_for_timeout(120);g.click('#mo .go');g.click('.rl [data-v=menu]');s('menu')
         print(W,'error',e);g.close()
