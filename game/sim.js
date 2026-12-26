@@ -172,7 +172,7 @@ function plan(g){lihat(g);
     for(const p of Q){const L=bebas.filter(h=>!R.has(h)&&(p.n>4||p.b||!(h.role==="Jungle"&&(g.obj||g.t<480))&&!(g.obj?.lord&&g.call[s]&&h.role!=="EXP"&&h.role!=="Gold"))).map(h=>[wkt(h,p)-(h.jg===p.ket+(p.l??"")?6:0)-(["EXP","Mid","Gold"][p.l]===h.role?7:0),h]).sort((a,b)=>a[0]-b[0]);for(const[,h]of L.slice(0,p.n))R.set(h,p)}
     // kalah jumlah atau kalah jauh: jangan maju satu per satu, tunggu teman di turret sendiri
     const G=z=>g.H.reduce((n,h)=>n+(h.s===z?h.gold:0),0),d=(G(o)-G(s))/(G(o)+G(s)),kl=A.length<=E.length-2||d>.06&&A.length<E.length||d>.09&&g.t>480&&!E.some(e=>e.hp<e.max*.4)&&A.length<=E.length;
-    let th=null;if(kl&&!adu&&g.t>150){const T=[1,0,2].map(l=>outer(g,s,l)).map(t=>[(t.base?-20:0)+Math.min(...E.map(e=>D(e.x,e.y,t.x,t.y)),60)+D(t.x,t.y,...B)*.35,t]).sort((a,b)=>a[0]-b[0])[0][1];th={x:sb(T.x,0),y:sb(T.y,1),ket:"Bertahan dulu",b:T.base||T.k===0}}
+    let th=null;if(kl&&!adu&&g.t>150){const T=[1,0,2].map(l=>outer(g,s,l)).map(t=>[(t.base?-20:0)+Math.min(...E.map(e=>D(e.x,e.y,t.x,t.y)),60)+D(t.x,t.y,...B)*.35,t]).sort((a,b)=>a[0]-b[0])[0][1];th={x:sb(T.x,0),y:sb(T.y,1),ket:"Bertahan",b:T.base||T.k===0}}
     for(const h of g.H)if(h.s===s)h.jg=R.has(h)?R.get(h).ket+(R.get(h).l??""):"";return{R,th,mt:5-A.length}});
   // fokus tim: lawan terlihat yang paling banyak dijangkau sekutu dan paling lemah
   for(const s of[0,1]){let b=null,bv=0;for(const e of g.H){if(e.s===s||e.dead||!e.lh)continue;const n=g.H.filter(a=>a.s===s&&!a.dead&&D(a.x,a.y,e.x,e.y)<9).length;if(n<2)continue;const v=Math.sqrt(n)*(1.25-e.hp/e.max)*(e.stun>0?1.25:1)*(["Marksman","Mage","Assassin"].includes(e.kls)?1.2:1);if(v>bv)bv=v,b=e}g.fk[s]=b}
