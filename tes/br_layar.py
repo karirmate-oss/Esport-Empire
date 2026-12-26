@@ -12,7 +12,7 @@ with P() as p:
         g.click('[data-b=sp8]');g.wait_for_timeout(2500);s('pesawat');g.wait_for_timeout(9000);s('jarah')
         for i in range(40):
             g.wait_for_timeout(500)
-            if 'Lawan' in g.inner_text('#b_st'):s('duel');break
+            if "Lawan" in g.inner_text("#b_st"):g.wait_for_timeout(500);s("duel");break
         g.click('[data-b=ikut]');g.wait_for_timeout(1500);s('peta');g.click('[data-b=ikut]')
         if not g.locator('.bcl button').first.is_disabled():g.click('[data-b=rotasi]')
         g.wait_for_timeout(12000);s('tengah');g.click('#b_ak');s('hasil');g.click('[data-b=tutup]');s('kembali');print(W,'error',e[:3]);g.close()

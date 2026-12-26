@@ -1,9 +1,9 @@
 // Mesin match battle royale: 16 regu isi 4, terjun, menjarah, zona mengecil, tembak-menembak, poin. Tanpa tampilan, bisa dijalankan di node.
 const BR=(()=>{
-const MD=typeof MEDAN!=="undefined"?MEDAN:require("./medan.js"),N=128,L=1000,S=L/N,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),hyp=Math.hypot;
+// tiga pulau: medan, tempat turun, dan biaya jalan berganti lewat pakai(). Setiap match membawa g.mp
+const PLU=typeof MEDAN!=="undefined"?MEDAN:require("./medan.js"),URUT=["macet","sawit","tambang"];let MD="",TPT=[],biaya=null,mpk="";
+const N=128,L=1000,S=L/N,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),hyp=Math.hypot;
 const sel=(x,y)=>MD[cl(Math.floor(y/S),0,N-1)*N+cl(Math.floor(x/S),0,N-1)],air=(x,y)=>sel(x,y)==="~",LIND={b:.55,h:.34,r:.3,".":.06,"~":0},lind=(x,y)=>LIND[sel(x,y)];
-// tempat turun: nama, x, y, jari-jari, nilai jarahan
-const TPT=[["Kota Baru",505,500,120,1.25],["Pelabuhan Timur",790,245,85,1.15],["Lereng Batu",320,292,48,.95],["Bandara Lama",762,765,70,1.05],["Pabrik Tua",238,782,62,1.05],["Kampung Nelayan",560,825,58,1],["Hutan Kemah",165,500,50,.85],["Ladang Raya",800,505,60,.85],["Rumah Ladang",772,403,30,.7],["Bukit Sepi",582,238,26,.65],["Pos Kebun",783,615,26,.65],["Pos Pantai",128,862,24,.6],["Pos Bukit",618,738,20,.6],["Warung Tikungan",370,811,18,.55]];
 // senjata: nama karangan, jenis, damage per tembakan, tembakan per detik, jarak ideal, jarak jauh, gambar
 const SJT=[["Garuda-4","ar",17,2.6,26,62,0],["Kelana-47","ar",20,2.2,22,56,1],["Pasir-X","ar",18,2.6,30,66,2],["Rimba-S","ar",17,2.7,24,58,3],["Elang-99","sr",68,.45,60,105,4],["Kayu-8","sr",60,.5,54,95,5],["Gurun-14","dm",37,1.1,46,82,6],["Koboi-94","dm",42,.8,38,68,7],["Lebah-5","sm",13,3.9,11,30,8],["Hening-9","sm",13,3.6,13,33,9],["Banteng-2","lm",17,3,28,60,10],["Badak-D","lm",17,3.1,25,56,11],["Dobel-12","sg",46,.9,5,13,12],["Pompa-7","sg",42,1,6,14,13],["Saku-9","ps",12,2.4,9,24,14],["Wajan","mw",0,0,1,1,15]];
 // zona: jari-jari, detik menunggu, detik mengecil, damage per detik di luar
@@ -11,14 +11,14 @@ const ZN=[[640,0,0,0],[330,150,130,.5],[205,110,95,1],[125,90,75,1.7],[72,75,60,
 const POIN=[10,6,5,4,3,2,1,1],GAYA=["cepat","pinggir","agresif"],SENI=["aim","gs","clo","utl","kon"];
 const nilai=p=>Math.round(p.aim*.32+p.gs*.26+p.clo*.2+p.utl*.12+p.kon*.1);
 // jalur lewat darat: A* di kisi 64
-const M=64,Q=L/M,biaya=new Float32Array(M*M);for(let j=0;j<M;j++)for(let i=0;i<M;i++){let a=0,c=0;for(const[u,v]of[[.25,.25],[.75,.25],[.25,.75],[.75,.75]]){const k=sel((i+u)*Q,(j+v)*Q);a+=k==="~";c+=k==="h"?1.25:k==="r"?1.5:1}biaya[j*M+i]=a>=3?0:c/4+a*1.2}
+const M=64,Q=L/M,hitungB=()=>{const biaya=new Float32Array(M*M);for(let j=0;j<M;j++)for(let i=0;i<M;i++){let a=0,c=0;for(const[u,v]of[[.25,.25],[.75,.25],[.25,.75],[.75,.75]]){const k=sel((i+u)*Q,(j+v)*Q);a+=k==="~";c+=k==="h"?1.25:k==="r"?1.5:1}biaya[j*M+i]=a>=3?0:c/4+a*1.2}return biaya},pakai=k=>{if(!PLU[k])k="sawit";if(k===mpk)return;mpk=k;const p=PLU[k];MD=p.md;TPT=p.t;biaya=p.b??=hitungB()};
 const dekat=(x,y)=>{let i=cl(Math.floor(x/Q),0,M-1),j=cl(Math.floor(y/Q),0,M-1);if(biaya[j*M+i])return j*M+i;for(let r=1;r<14;r++){let b=-1,d=1e9;for(let v=-r;v<=r;v++)for(let u=-r;u<=r;u++){const a=i+u,c=j+v;if(a<0||c<0||a>=M||c>=M||!biaya[c*M+a])continue;const e=u*u+v*v;if(e<d){d=e;b=c*M+a}}if(b>=0)return b}return j*M+i};
 const jalur=(x0,y0,x1,y1)=>{const s=dekat(x0,y0),t=dekat(x1,y1);if(s===t)return[[x1,y1]];const g=new Float32Array(M*M).fill(1e9),dr=new Int32Array(M*M).fill(-1),tx=t%M,ty=(t/M)|0,H=[],h=k=>hyp(k%M-tx,((k/M)|0)-ty),psh=(k,f)=>{H.push([f,k]);let i=H.length-1;while(i){const q=(i-1)>>1;if(H[q][0]<=H[i][0])break;[H[q],H[i]]=[H[i],H[q]];i=q}},pp=()=>{const r=H[0],e=H.pop();if(H.length){H[0]=e;let i=0;for(;;){let m=i,a=2*i+1;if(a<H.length&&H[a][0]<H[m][0])m=a;if(a+1<H.length&&H[a+1][0]<H[m][0])m=a+1;if(m===i)break;[H[m],H[i]]=[H[i],H[m]];i=m}}return r};
  g[s]=0;psh(s,h(s));while(H.length){const[f,k]=pp();if(k===t)break;if(f>g[k]+h(k)+1e-3)continue;const i=k%M,j=(k/M)|0;for(let v=-1;v<2;v++)for(let u=-1;u<2;u++){if(!u&&!v)continue;const a=i+u,c=j+v;if(a<0||c<0||a>=M||c>=M)continue;const n=c*M+a,b=biaya[n];if(!b||u&&v&&(!biaya[j*M+a]||!biaya[c*M+i]))continue;const e=g[k]+b*(u&&v?1.414:1);if(e<g[n]){g[n]=e;dr[n]=k;psh(n,e+h(n))}}}
  if(dr[t]<0)return[[x1,y1]];const P=[];for(let k=t;k!==s&&k>=0;k=dr[k])P.push([(k%M+.5)*Q,(((k/M)|0)+.5)*Q]);P.reverse();if(!air(x1,y1))P[P.length-1]=[x1,y1];return P};
 const acak=seed=>{let a=seed>>>0||1;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 // T: 16 regu {n, me, pl:[{n,aim,gs,clo,utl,kon,rl}], gaya, turun, kom}
-const create=(T,seed=1)=>{const R=acak(seed),ang=R()*Math.PI*2,ox=500+(R()-.5)*360,oy=500+(R()-.5)*360,g={R,t:0,over:0,fd:[],tm:[],dr:[],W:null,z:0,fz:0,tz:0,cz:{x:500,y:500,r:ZN[0][0]},nz:null,urut:[],psw:{x0:ox-Math.cos(ang)*760,y0:oy-Math.sin(ang)*760,x1:ox+Math.cos(ang)*760,y1:oy+Math.sin(ang)*760,d:52},hot:TPT.map(()=>0)};
+const create=(T,seed=1,mp="sawit")=>{pakai(mp);const R=acak(seed),ang=R()*Math.PI*2,ox=500+(R()-.5)*360,oy=500+(R()-.5)*360,g={mp,R,t:0,over:0,fd:[],tm:[],dr:[],W:null,z:0,fz:0,tz:0,cz:{x:500,y:500,r:ZN[0][0]},nz:null,urut:[],psw:{x0:ox-Math.cos(ang)*760,y0:oy-Math.sin(ang)*760,x1:ox+Math.cos(ang)*760,y1:oy+Math.sin(ang)*760,d:52},hot:TPT.map(()=>0)};
  g.W=T.map((t,i)=>({i,n:t.n,me:!!t.me,gaya:t.gaya||GAYA[Math.floor(R()*3)],kom:t.kom??60,tm:t.turun??-1,cal:"",calT:0,x:0,y:0,st:"pesawat",jl:null,tj:null,mb:0,nx:R()*2,kill:0,pos:0,lok:0,lw:-1,tb:-99,aman:0,tahu:{},P:t.pl.map((p,j)=>({...p,i:j,hp:100,ar:0,lt:0,w:14,md:2,st:"h",x:0,y:0,ox:[-4,4,-3,4][j],oy:[-4,-3,4,4][j],cd:R(),k:0,dm:0,as:0,bl:0,rv:0,sj:0,bt:1+(R()+R()-1)*.3*(1.25-p.kon/100)}))}));
  const pil=g.W.map(()=>0),jrP=p=>{const{x0,y0,x1,y1}=g.psw,dx=x1-x0,dy=y1-y0,k=cl(((p[1]-x0)*dx+(p[2]-y0)*dy)/(dx*dx+dy*dy),0,1);return[hyp(p[1]-x0-dx*k,p[2]-y0-dy*k),k]};
  for(const w of g.W){if(w.tm<0){let b=0,s=-9;const ig=Math.max(...w.P.map(p=>p.gs));TPT.forEach((p,i)=>{const v=p[4]*1.5-jrP(p)[0]/520-g.hot[i]*(.34+ig/260)*(i?1:.6)+(w.gaya==="agresif"&&p[4]>1?.35:0)+R()*.9;if(v>s){s=v;b=i}});w.tm=b}g.hot[w.tm]++;const p=TPT[w.tm],[d,k]=jrP(p);w.lk=k*g.psw.d+2;w.trs=9+d/42;let x,y,c=0;do{const a=R()*6.283,q=Math.sqrt(R())*p[3];x=p[1]+Math.cos(a)*q;y=p[2]+Math.sin(a)*q}while(air(x,y)&&c++<30);w.dx=x;w.dy=y;w.x0=g.psw.x0+(g.psw.x1-g.psw.x0)*k;w.y0=g.psw.y0+(g.psw.y1-g.psw.y0)*k}
@@ -32,7 +32,7 @@ const kuat=w=>hidup(w).reduce((n,p)=>n+(40+nilai(p))*(.6+p.lt*.4)*(p.hp/100*.6+.
 // memilih posisi berikutnya
 const pilih=(g,w,z,R)=>{const h=hidup(w),ig=Math.max(...h.map(p=>p.gs))/100*(.75+w.kom/400);let b=null,s=-1e9;const n=Math.round(8+ig*16);for(let i=0;i<n;i++){const a=R()*6.283,q=Math.sqrt(R())*Math.max(z.r*.93,2),x=z.x+Math.cos(a)*q,y=z.y+Math.sin(a)*q;if(air(x,y)&&z.r>30)continue;const d=hyp(x-w.x,y-w.y);let v=lind(x,y)*(1.7+ig)*(z.r<60?1.3:1)-d/Math.max(z.r*2.4,60)*(w.mb?.5:1);const e=q/Math.max(z.r,1);v+=w.gaya==="cepat"?(1-e)*.75:w.gaya==="pinggir"?e*.55:.1;for(const o of g.W){if(o===w||o.pos||o.st!=="darat")continue;const j=hyp(o.x-x,o.y-y);if(j<95)v-=(1-j/95)*(w.gaya==="agresif"?.1:.95)*ig*(.6+R()*.6)}v+=(R()-.5)*(1.25-ig);if(v>s){s=v;b=[x,y]}}return b||[z.x,z.y]};
 const pergi=(g,w,x,y)=>{w.tj=[x,y];w.jl=jalur(w.x,w.y,x,y);w.jauh=w.jl.reduce((n,p,i)=>n+(i?hyp(p[0]-w.jl[i-1][0],p[1]-w.jl[i-1][1]):hyp(p[0]-w.x,p[1]-w.y)),0);if(w.jauh>130&&!w.mb&&g.R()<.75)w.mb=1+Math.floor(g.R()*3)};
-const step=(g,dt)=>{if(g.over)return;const R=g.R;g.t+=dt;g.tm=g.tm.filter(x=>g.t-x.t<.6);
+const step=(g,dt)=>{if(g.over)return;pakai(g.mp);const R=g.R;g.t+=dt;g.tm=g.tm.filter(x=>g.t-x.t<.6);
  // zona
  if(g.t>75){g.tz+=dt;const n=ZN[g.z+1];if(n){if(!g.fz){if(g.tz>=n[1]){g.fz=1;g.tz=0;g.az={...g.cz};kabar(g,{j:"zona",z:g.z+1})}}else{const k=Math.min(1,g.tz/n[2]);g.cz.x=g.az.x+(g.nz.x-g.az.x)*k;g.cz.y=g.az.y+(g.nz.y-g.az.y)*k;g.cz.r=g.az.r+(g.nz.r-g.az.r)*k;if(k>=1){g.z++;g.fz=0;g.tz=0;g.nz=zonaBaru(g)}}}}
  // peti bantuan
@@ -80,6 +80,6 @@ const step=(g,dt)=>{if(g.over)return;const R=g.R;g.t+=dt;g.tm=g.tm.filter(x=>g.t
 const dzz=(g,w)=>hyp(w.x-g.cz.x,w.y-g.cz.y)>g.cz.r*.97;
 const calls=["rotasi","tahan","serang","mundur"],call=(g,k)=>{const w=g.W.find(w=>w.me);if(!w||w.pos)return;w.cal=k;w.calT=g.t+(k==="tahan"?45:k==="serang"?28:16);w.nx=0;if(k!=="serang")w.kj=null};
 const skor=w=>(POIN[w.pos-1]||0)+w.kill,hasil=g=>g.W.map(w=>({i:w.i,n:w.n,me:w.me,pos:w.pos,kill:w.kill,poin:skor(w),P:w.P})).sort((a,b)=>a.pos-b.pos);
-const main=(T,seed)=>{const g=create(T,seed);for(let i=0;i<9000&&!g.over;i++)step(g,.5);return g};
-return{TPT,SJT,ZN,POIN,GAYA,SENI,nilai,create,step,call,calls,hasil,skor,main,air,lind,jalur,L}})();
+const main=(T,seed,mp)=>{const g=create(T,seed,mp);for(let i=0;i<9000&&!g.over;i++)step(g,.5);return g};
+return{tpt:k=>(PLU[k]||PLU.sawit).t,URUT,PLU,nama:k=>PLU[k]?.n||"",SJT,ZN,POIN,GAYA,SENI,nilai,create,step,call,calls,hasil,skor,main,air,lind,jalur,L}})();
 if(typeof module!=="undefined")module.exports=BR;
