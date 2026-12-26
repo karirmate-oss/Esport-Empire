@@ -63,9 +63,14 @@ def check_browser(output: Path):
             page.locator(".psw").wait_for()
             assert page.evaluate("""() => [...document.styleSheets]
               .some(s=>s.href?.endsWith('/club-management.css'))""")
-            # The CSS must actually be parsed, not only referenced.
-            assert page.evaluate("""() => [...document.styleSheets]
-              .some(s=>s.href?.endsWith('/club-management.css') && s.cssRules.length>15)""")
+            # file:// stylesheets can be opaque to CSSOM inspection in Chromium.
+            # Verify the custom token AND actual rendered background, not cssRules.
+            assert page.evaluate("""() => {
+              const shell=document.querySelector('#mg .sh.shp');
+              const panel=document.querySelector('#mg .shp .psw .pwj');
+              return getComputedStyle(shell).getPropertyValue('--club-panel').trim()==='#263946'
+                && getComputedStyle(panel).backgroundColor==='rgb(38, 57, 70)';
+            }""")
 
             def screenshot(name):
                 page.evaluate("document.fonts.ready")
