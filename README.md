@@ -47,3 +47,4 @@ Format kompetisi: MICC dan MDL liga satu putaran (16 tim), MPL dua putaran, turn
 Pusat klub (`T.pusat`) adalah halaman utama: kartu 4 divisi, jadwal gabungan, urusan klub, dan tombol Pekan depan. `diPusat()` menentukan rel kiri, `KSB` daftar menu milik klub. Uji `tes/pusat_layar.py <folder>`; `tes/alur.py` menyesuaikan klik tes lama dengan alur ini.
 Halaman Tim (`T.roster`): tab Pemain, Latihan (`latihV`), Scouting, Coach dan staf (`coachV`), Akademi. Fokus individu ada di panel pemain (`fokV`), perubahan atribut dicatat `catatP`. Uji `tes/tim_layar.py <folder>`.
 Keseimbangan kasta: `BNT` (sebaran kekuatan klub), `sebar`, `tolk`, klausul degradasi di `promDeg`. Ukur dengan `tes/karier_cepat.py <karier> <musim> <kasta awal> pasif|aktif|main`.
+Battle royale: mesin `game/br.js`, tampilan `game/brui.js`, medan `game/medan.js` (dari `alat/aset_br.py`). Uji `node tes/br.js`, `tes/br_layar.py <folder>`.

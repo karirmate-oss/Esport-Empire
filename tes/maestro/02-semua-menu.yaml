@@ -5,7 +5,7 @@ name: Semua halaman Menu bisa dibuka dan kembali
 - extendedWaitUntil: { visible: "Lanjutkan.*", timeout: 60000 }
 - tapOn: "Lanjutkan.*"
 - extendedWaitUntil: { visible: "Pekan depan", timeout: 20000 }
-- tapOn: "PUBG Mobile, terkunci"
+- tapOn: "Free Fire, terkunci"
 - extendedWaitUntil: { visible: "Mengerti", timeout: 8000 }
 - tapOn: "Mengerti"
 - tapOn: "Kalender"

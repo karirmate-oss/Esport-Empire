@@ -38,7 +38,7 @@ KLUB = [("Lemari trofi", "Trofi lokal"), ("Riwayat", "Kabar klub"), ("Identitas 
         ("Ruang Latihan", "Level 2.*"), ("Keuangan", "Rutin tiap pekan"), ("Sponsor", "Slot sponsor")]
 MENU = [("Jalan ke pro", "Tips main"), ("Hero", "Cocok.*"), ("Taktik", "Kuasai Turtle.*"), ("Gear", "Headset.*"),
         ("Meta musim ini", ".*Kesiapan.*")]
-L = list(LANJUT) + [tap("PUBG Mobile, terkunci"), tunggu("Mengerti", 8000), tap("Mengerti"), tap("Kalender"), tunggu("Kalender semua divisi", 8000), foto("20-kalender"), tap("Klub")]
+L = list(LANJUT) + [tap("Free Fire, terkunci"), tunggu("Mengerti", 8000), tap("Mengerti"), tap("Kalender"), tunggu("Kalender semua divisi", 8000), foto("20-kalender"), tap("Klub")]
 for i, (t, c) in enumerate(KLUB):
     L += [tap(t), tunggu(c, 10000), foto(f"2{i + 1}-klub")]
 L += ["- back", tunggu("Pekan depan", 8000), *DIV]
@@ -66,3 +66,8 @@ tulis("05-turnamen-draft.yaml", "Ikut turnamen lokal sampai draft", LANJUT[:3] +
     "- runFlow:", '    when: { visible: "Ya sudah" }', "    commands:", '      - tapOn: "Ya sudah"', '      - tapOn: { text: "Pusat", optional: true }', *["      " + x for x in CARI + DIV],
     '      - tapOn: { text: "Rp.*", rightOf: { text: ".*tim, OVR.*", index: 0 } }', '      - tapOn: { text: "Ikut", rightOf: "Batal" }', tap("Match"),
     tunggu("Masuk ke draft"), foto("51-match"), tap("Masuk ke draft"), tunggu("Otomatis"), foto("52-draft")])
+
+tulis("06-pubg.yaml", "Match percobaan PUBG Mobile", LANJUT + [
+    tap("PUBG Mobile, match percobaan"), tunggu("Terjun"), foto("70-pubg-siap"), tap("Pabrik Tua"), tap("Terjun"),
+    tunggu("Lewati"), "- waitForAnimationToEnd: { timeout: 6000 }", foto("71-pubg-terjun"), tap("8x"), "- waitForAnimationToEnd: { timeout: 15000 }", foto("72-pubg-main"),
+    tap("Lewati"), tunggu("Selesai", 30000), foto("73-pubg-hasil"), tap("Selesai"), tunggu("Terjun"), "- back", tunggu("Pekan depan", 8000)])
