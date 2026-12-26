@@ -1,0 +1,15 @@
+Running on test
+ > Flow Karier baru sampai Home
+Launch app "id.esportsempire.game" with clear state... COMPLETED
+Assert that "Karier baru.*" is visible... COMPLETED
+Take screenshot mae-01-judul... COMPLETED
+Tap on "Karier baru.*"... COMPLETED
+Assert that "Lanjut pilih pemain" is visible... COMPLETED
+Tap on "Garis"... COMPLETED
+Take screenshot mae-02-klub... COMPLETED
+Tap on "Lanjut pilih pemain"... COMPLETED
+Tap on "Pilih otomatis"... COMPLETED
+Take screenshot mae-03-rekrut... COMPLETED
+Tap on "Mulai karier"... COMPLETED
+Assert that "Pekan depan" is visible... COMPLETED
+Take screenshot mae-04-home... COMPLETED

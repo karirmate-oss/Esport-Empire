@@ -1,0 +1,51 @@
+Running on test
+ > Flow Roster, pemain, Liga, dan profil klub
+Launch app "id.esportsempire.game"... COMPLETED
+Assert that "Lanjutkan.*" is visible... COMPLETED
+Tap on "Lanjutkan.*"... COMPLETED
+Assert that "Pekan depan" is visible... COMPLETED
+Tap on "Mobile Legends, divisi aktif.*"... COMPLETED
+Assert that "Ke Pusat|Istirahat.*" is visible... COMPLETED
+Tap on "Tim"... COMPLETED
+Tap on "Profil"... COMPLETED
+Assert that "Upload foto" is visible... COMPLETED
+Tap on "Latihan"... COMPLETED
+Assert that "Fokus semua pemain" is visible... COMPLETED
+Take screenshot mae-30-latihan... COMPLETED
+Tap on "Scouting"... COMPLETED
+Assert that ".*pantauan tersisa" is visible... COMPLETED
+Take screenshot mae-31-scouting... COMPLETED
+Tap on "Coach dan staf"... COMPLETED
+Assert that "Pelamar.*" is visible... COMPLETED
+Take screenshot mae-33-staf... COMPLETED
+Tap on "Klub lain.*"... COMPLETED
+Take screenshot mae-35-staf-klub... COMPLETED
+Tap on "Scouting"... COMPLETED
+Tap on "Status"... COMPLETED
+Tap on "Tanpa klub"... COMPLETED
+Take screenshot mae-36-bebas... COMPLETED
+Tap on (Optional) "Nego", Index: 1... WARNED
+
+
+ Warning: Element not found: Text matching regex: Nego, Index: 1
+Wait for animation to end within 3000 ms... COMPLETED
+Take screenshot mae-37-kontrak... COMPLETED
+Tap on (Optional) "Kirim tawaran"... WARNED
+
+
+ Warning: Element not found: Text matching regex: Kirim tawaran
+Wait for animation to end within 3000 ms... COMPLETED
+Take screenshot mae-38-nego... COMPLETED
+Tap on "Akademi"... COMPLETED
+Take screenshot mae-32-akademi... COMPLETED
+Tap on "Liga"... COMPLETED
+Tap on "Top region"... COMPLETED
+Assert that "Indonesia" is visible... COMPLETED
+Tap on "Top dunia"... COMPLETED
+Assert that "Undangan turnamen" is visible... COMPLETED
+Take screenshot mae-33-internasional... COMPLETED
+Tap on "MPL", Index: 0... COMPLETED
+Assert that "Prestasi" is visible... COMPLETED
+Take screenshot mae-34-profil-klub... COMPLETED
+Press back... COMPLETED
+Assert that "Prestasi" is not visible... COMPLETED

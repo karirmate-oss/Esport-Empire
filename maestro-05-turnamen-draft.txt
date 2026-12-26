@@ -1,0 +1,25 @@
+Running on test
+ > Flow Ikut turnamen lokal sampai draft
+Launch app "id.esportsempire.game"... COMPLETED
+Assert that "Lanjutkan.*" is visible... COMPLETED
+Tap on "Lanjutkan.*"... COMPLETED
+Tap on (Optional) "Aman|Biarkan|Biarkan saja|Abaikan|Meme kocak|Pakai dulu|Tetap latihan|Tolak|Kirim video|Nanti|Lanjut"... COMPLETED
+Tap on (Optional) "Lanjut"... WARNED
+
+
+ Warning: Element not found: Text matching regex: Lanjut
+Assert that "Pekan depan" is visible... COMPLETED
+Repeat while ".*turnamen lokal.*" is not visible (up to 10 times)...
+Repeat while ".*turnamen lokal.*" is not visible (up to 10 times)... SKIPPED
+Tap on "Mobile Legends, divisi aktif.*"... COMPLETED
+Assert that "Ke Pusat|Istirahat.*" is visible... COMPLETED
+Tap on "Rp.*", Right of ".*tim, OVR.*", Index: 0... COMPLETED
+Tap on "Ikut", Right of "Batal"... COMPLETED
+Run flow when "Ya sudah" is visible...
+Run flow when "Ya sudah" is visible... SKIPPED
+Tap on "Match"... COMPLETED
+Assert that "Masuk ke draft" is visible... COMPLETED
+Take screenshot mae-51-match... COMPLETED
+Tap on "Masuk ke draft"... COMPLETED
+Assert that "Otomatis" is visible... COMPLETED
+Take screenshot mae-52-draft... COMPLETED

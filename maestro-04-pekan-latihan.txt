@@ -1,0 +1,19 @@
+Running on test
+ > Flow Latihan, pekan depan, tutup paksa, simpanan tetap ada
+Launch app "id.esportsempire.game"... COMPLETED
+Assert that "Lanjutkan.*" is visible... COMPLETED
+Tap on "Lanjutkan.*"... COMPLETED
+Assert that "Pekan depan" is visible... COMPLETED
+Tap on "Mobile Legends, divisi aktif.*"... COMPLETED
+Assert that "Ke Pusat|Istirahat.*" is visible... COMPLETED
+Tap on "Istirahat.*"... COMPLETED
+Take screenshot mae-41-latihan... COMPLETED
+Tap on "Pusat"... COMPLETED
+Tap on "Pekan depan"... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot mae-42-pekan... COMPLETED
+Kill id.esportsempire.game... COMPLETED
+Launch app "id.esportsempire.game"... COMPLETED
+Assert that "Lanjutkan.*" is visible... COMPLETED
+Tap on "Lanjutkan.*"... COMPLETED
+Take screenshot mae-43-lanjut... COMPLETED

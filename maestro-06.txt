@@ -1,0 +1,14 @@
+Running on test
+ > Flow Match percobaan PUBG Mobile sampai terjun
+Launch app "id.esportsempire.game"... COMPLETED
+Assert that "Lanjutkan.*" is visible... COMPLETED
+Tap on "Lanjutkan.*"... COMPLETED
+Tap on (Optional) "Pusat"... COMPLETED
+Tap on "PUBG Mobile, buka divisi"... COMPLETED
+Assert that "Coba satu match dulu" is visible... COMPLETED
+Take screenshot mae-69-pubg-buka... COMPLETED
+Tap on "Coba satu match dulu"... COMPLETED
+Assert that "Terjun" is visible... COMPLETED
+Take screenshot mae-70-pubg-siap... COMPLETED
+Tap on "Pusat Kota|Kota Tandan|Terminal Induk"... COMPLETED
+Tap on "Terjun"... COMPLETED

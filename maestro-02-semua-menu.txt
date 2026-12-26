@@ -1,0 +1,64 @@
+Running on test
+ > Flow Semua halaman Menu bisa dibuka dan kembali
+Launch app "id.esportsempire.game"... COMPLETED
+Assert that "Lanjutkan.*" is visible... COMPLETED
+Tap on "Lanjutkan.*"... COMPLETED
+Assert that "Pekan depan" is visible... COMPLETED
+Tap on "Free Fire, terkunci"... COMPLETED
+Assert that "Mengerti" is visible... COMPLETED
+Tap on "Mengerti"... COMPLETED
+Tap on "Kalender"... COMPLETED
+Assert that "Kalender semua divisi" is visible... COMPLETED
+Take screenshot mae-20-kalender... COMPLETED
+Tap on "Klub"... COMPLETED
+Tap on "Lemari trofi"... COMPLETED
+Assert that "Trofi lokal" is visible... COMPLETED
+Take screenshot mae-21-klub... COMPLETED
+Tap on "Riwayat"... COMPLETED
+Assert that "Kabar klub" is visible... COMPLETED
+Take screenshot mae-22-klub... COMPLETED
+Tap on "Identitas klub"... COMPLETED
+Assert that "Ke menu utama" is visible... COMPLETED
+Take screenshot mae-23-klub... COMPLETED
+Tap on "Pemilik"... COMPLETED
+Assert that "Target musim.*" is visible... COMPLETED
+Take screenshot mae-24-klub... COMPLETED
+Tap on "Ruang Latihan"... COMPLETED
+Assert that "Level 2.*" is visible... COMPLETED
+Take screenshot mae-25-klub... COMPLETED
+Tap on "Keuangan"... COMPLETED
+Assert that "Rutin tiap pekan" is visible... COMPLETED
+Take screenshot mae-26-klub... COMPLETED
+Tap on "Sponsor"... COMPLETED
+Assert that "Slot sponsor" is visible... COMPLETED
+Take screenshot mae-27-klub... COMPLETED
+Press back... COMPLETED
+Assert that "Pekan depan" is visible... COMPLETED
+Tap on "Mobile Legends, divisi aktif.*"... COMPLETED
+Assert that "Ke Pusat|Istirahat.*" is visible... COMPLETED
+Tap on "Menu"... COMPLETED
+Tap on "Jalan ke pro.*"... COMPLETED
+Assert that "Tips main" is visible... COMPLETED
+Take screenshot mae-100-menu... COMPLETED
+Tap on "Menu"... COMPLETED
+Tap on "Hero.*"... COMPLETED
+Assert that "Cocok.*" is visible... COMPLETED
+Take screenshot mae-101-menu... COMPLETED
+Tap on "Menu"... COMPLETED
+Tap on "Taktik.*"... COMPLETED
+Assert that "Kuasai Turtle.*" is visible... COMPLETED
+Take screenshot mae-102-menu... COMPLETED
+Tap on "Menu"... COMPLETED
+Tap on "Gear.*"... COMPLETED
+Assert that "Headset.*" is visible... COMPLETED
+Take screenshot mae-103-menu... COMPLETED
+Tap on "Menu"... COMPLETED
+Tap on "Meta musim ini.*"... COMPLETED
+Assert that ".*Kesiapan.*" is visible... COMPLETED
+Take screenshot mae-104-menu... COMPLETED
+Press back... COMPLETED
+Assert that "Jalan ke pro.*" is visible... COMPLETED
+Press back... COMPLETED
+Assert that "Istirahat.*" is visible... COMPLETED
+Press back... COMPLETED
+Assert that "Pekan depan" is visible... COMPLETED
