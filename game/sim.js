@@ -4,6 +4,8 @@ const LANES=[[[9,91],[9,24],[24,9],[91,9]],[[9,91],[91,9]],[[9,91],[76,91],[91,7
 const LEN=LANES.map(p=>p.slice(1).reduce((a,q,i)=>a+Math.hypot(q[0]-p[i][0],q[1]-p[i][1]),0));
 const ROLE=["EXP","Jungle","Mid","Gold","Roam"],BASE=[[9,91],[91,9]],PIT=[[34,34],[66,66]];
 const CAMP=[[[24,62],[27,46],[40,74],[56,78]],[[76,38],[73,54],[60,26],[44,22]]];
+// monster hutan: 0 buff biru (skill lebih cepat), 2 buff merah (serangan lebih sakit), 1 dan 3 monster kecil. darah, detik muncul lagi, gold, xp
+const MONS=[[860,66,70,22],[540,42,46,11],[860,66,70,22],[540,42,46,11]],LBUF=75;
 // semak dicerminkan terhadap diagonal supaya kedua sisi sama adilnya
 const SMK=[[28,41],[41,28],[59,72],[72,59],[40,48],[48,40],[52,61],[61,52],[15,17],[17,15],[83,85],[85,83]],RS=4.6;
 // Barang: nama, harga, damage, darah, tahan fisik, tahan sihir, potong cooldown, curi darah, anti pemulihan, tembus
@@ -11,7 +13,7 @@ const BRG={sepatu:["Sepatu Kilat",350,1.6,30,0,0,.02,0,0,0],golok:["Golok Rajawa
 tongkat:["Tongkat Bintang",850,7.6,20,0,0,0,0,0,0],bola:["Bola Petaka",850,7,45,0,0,0,0,0,0],kitab:["Kitab Arus",850,5.2,45,0,0,.08,0,0,0],kutuk:["Jarum Kutukan",850,5.4,30,0,0,0,0,.45,0],
 zirah:["Zirah Beton",850,1.2,125,.07,0,0,0,0,0],jubah:["Jubah Kabut",850,1.2,125,0,.07,0,0,0,0],karang:["Perisai Karang",850,1.2,175,0,0,0,0,0,0],sabuk:["Sabuk Purba",850,1.6,135,0,0,.06,0,0,0],duri:["Jimat Duri",850,2,115,.02,.02,0,0,.35,0],lonceng:["Lonceng Penjaga",850,1.6,115,.02,.02,.06,0,0,0]};
 const RAKIT={Tank:["sepatu","sabuk","karang","zirah","jubah","lonceng"],Fighter:["sepatu","palu","taring","sabuk","golok","karang"],Assassin:["sepatu","golok","bor","palu","taring","busur"],Marksman:["sepatu","busur","taring","golok","bor","palu"],Mage:["sepatu","kitab","tongkat","bola","kutuk","karang"],Support:["sepatu","lonceng","sabuk","kitab","karang","jubah"]};
-const NAIK=600,XPL=Array.from({length:15},(_,i)=>29*Math.pow(i,1.5));
+const NAIK=600,XPL=Array.from({length:15},(_,i)=>i?48+29*Math.pow(i,1.5):0);
 const hit=h=>{h.bd=42+h.lv*1.9;h.bh=920+h.lv*38;h.tf_=h.ts_=h.cr=h.ls=h.ah=h.pn=0;for(const[k,u]of h.brg){const b=BRG[k],m=u?1.4:1;h.bd+=b[2]*m;h.bh+=b[3]*m;h.tf_+=b[4]*m;h.ts_+=b[5]*m;h.cr+=b[6]*m;h.ls+=b[7]*m;h.ah=Math.max(h.ah,b[8]);h.pn+=b[9]*m}};
 const naikL=(g,h)=>{while(h.lv<15&&h.xp>=XPL[h.lv]){h.lv++;hit(h)}};
 // pemain dengan makro tinggi menyesuaikan barang dengan lawan, yang lain mengikuti rakitan biasa
@@ -24,8 +26,8 @@ const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t
 
 function create(teams,seed){
   const g={t:0,over:-1,R:rng(seed),H:[],W:[],T:[],ev:[],kills:[0,0],turtle:[0,0],lord:[0,0],tac:[1,1],obj:null,nextObj:120,wave:10,push:[1,1],call:[1,1],think:0,mo:[null,null],dk:[null,null],mn:[0,0],hs:[[],[]],ak:[0,0]};
-  teams.forEach((tm,s)=>{const hari=1+(g.R()-.5)*TL.hari;/* performa tim hari itu */tm.forEach((p,i)=>g.H.push({hm:1,dm:1,cv:0,lan:1,tf:1,far:1,vs:[],ult:null,kls:"Fighter",jd:"F",kd:["luka","luka"],mk:52,mek:52,ko:.5,cd:0,stun:0,sh:0,rage:0,weak:0,cast:-99,...p,sk:Math.pow(p.sk||1,TL.beda)*hari*(1+(g.R()-.5)*(p.tr==="tenang"?.05:.05+(100-(p.kon??60))/100*.14)),s,i,role:ROLE[i],x:BASE[s][0]+(i-2)*2,y:BASE[s][1]+(i%2?2:-2),gold:300,hp:1036,max:1036,dead:0,k:0,d:0,a:0,by:{},rec:0,camp:0,gx:0,gy:0,tg:null,dmg:0,gank:-1,lv:1,xp:0,brg:[],pakai:0,c1:0,c2:0,b1:-99,b2:-99,buka:-9,gaib:-9,lh:true,lx:null,lt:-99,op:null,dc:0,ket:"",th:{},sm:-1,sg:0}))});
-  g.H.forEach(hit);g.pit=PIT[Math.floor(g.R()*2)];g.cek=[{},{}];g.fk=[null,null];g.kum=[0,0];
+  teams.forEach((tm,s)=>{const hari=1+(g.R()-.5)*TL.hari;/* performa tim hari itu */tm.forEach((p,i)=>g.H.push({hm:1,dm:1,cv:0,lan:1,tf:1,far:1,vs:[],ult:null,kls:"Fighter",jd:"F",kd:["luka","luka"],mk:52,mek:52,ko:.5,cd:0,stun:0,sh:0,rage:0,weak:0,cast:-99,...p,sk:Math.pow(p.sk||1,TL.beda)*hari*(1+(g.R()-.5)*(p.tr==="tenang"?.05:.05+(100-(p.kon??60))/100*.14)),s,i,role:ROLE[i],x:BASE[s][0]+(i-2)*2,y:BASE[s][1]+(i%2?2:-2),gold:300,hp:1036,max:1036,dead:0,k:0,d:0,a:0,by:{},rec:0,camp:0,gx:0,gy:0,tg:null,dmg:0,gank:-1,lv:1,xp:0,brg:[],pakai:0,c1:0,c2:0,bm:-9,bb:-9,ic:0,or:null,b1:-99,b2:-99,buka:-9,gaib:-9,lh:true,lx:null,lt:-99,op:null,dc:0,ket:"",th:{},sm:-1,sg:0}))});
+  g.J=[0,1].map(s=>CAMP[s].map((c,i)=>({s,i,x:c[0],y:c[1],hp:MONS[i][0],max:MONS[i][0],up:20})));g.mk=[];g.nc=g.nb=g.ni=g.nk=0;g.fm=[0,1].map(()=>({k:"pencar",u:0}));g.cl=[null,null];g.cu=[95,95];g.od=[null,null];g.oc=[60+g.R()*30,60+g.R()*30];g.H.forEach(hit);g.pit=PIT[Math.floor(g.R()*2)];g.cek=[{},{}];g.fk=[null,null];g.kum=[0,0];
   for(const s of[0,1]){for(let l=0;l<3;l++)[.13,.27,.4].forEach((f,k)=>{const t=s?1-f:f,[x,y]=pos(l,t);g.T.push({s,l,t,x,y,k,max:TL.thp[k],hp:TL.thp[k]})});g.T.push({s,l:-1,t:s,x:BASE[s][0],y:BASE[s][1],base:1,max:TL.base,hp:TL.base})}
   return g}
 
@@ -62,15 +64,37 @@ function momen(g){for(const s of[0,1]){const d=g.dk[s];if(d&&g.t>=d.u){const q=f
   if(g.dk[s]||g.t<110||g.t<g.mn[s])continue;const mt=z=>g.H.filter(h=>h.s===z&&h.dead>5).length,a=mt(1-s),b=mt(s);let id="";
   if(g.obj&&!g.obj.m?.[s]){(g.obj.m??=[0,0])[s]=1;if(g.obj.lord||g.t>200)id="obj"}else if(a>=2&&a>b)id="unggul";else if(b>=3&&b>a)id="kritis";else if(g.W.some(w=>w.s===s&&w.lord&&!w.m)){g.W.forEach(w=>{if(w.s===s&&w.lord)w.m=1});id="lordk"}else if(g.t>840&&!g.ak[s]){g.ak[s]=1;id="akhir"}
   if(!id)continue;const o=nilai(g,s,id);if(o.length<2)continue;g.mo[s]={id,o,t:g.t};g.mn[s]=g.t+75;if(!(g.tanya&&!s))putus(g,s,coachP(g,s))}}
-const GT={rebut:2,objektif:2,curi:2,push:1,tukar:1,ikut:1,war:1,tahan:1,aman:0,farm:0,lepas:0,sabar:0,pisah:0},DK=(g,s)=>g.dk[s]?g.dk[s].k:"",fok=(g,s)=>g.dk[s]?1+g.dk[s].f*.06:1;
+const GT={rebut:2,objektif:2,curi:2,push:1,tukar:1,ikut:1,war:1,tahan:1,aman:0,farm:0,lepas:0,sabar:0,pisah:0},DK=(g,s)=>g.dk[s]?g.dk[s].k:"",fok=(g,s)=>(g.dk[s]?1+g.dk[s].f*.06:1)*(g.od[s]?1+g.od[s].f*(g.od[s].oleh==="kamu"?.115:.08):1);
+// ---- instruksi tim dan pemain ----
+// Setiap instruksi mengubah tujuan para pemain selama lama detik. Hasilnya dinilai dari yang benar terjadi: kill, turret, objektif, gold.
+const PRT={kumpul:36,pencar:45,culik:32,hutan:38,visi:32,tahan2:36,split:48,serbu:32},SRH={farm:60,aman:55,ikut:55,gank:45,split:60,visi:45,temani:60,hutan:45};
+const hargaT=(g,s)=>foto(g,s)+(total(g,s)-total(g,1-s))/750,rekam=(g,s)=>({v:hargaT(g,s),k:g.kills[s],d:g.kills[1-s],t:g.T.filter(t=>t.s!==s&&t.hp<=0).length,l:g.T.filter(t=>t.s===s&&t.hp<=0).length,o:g.turtle[s]+g.lord[s],m:g.H.reduce((n,h)=>n+(h.s===s?h.mc||0:0),0),g:total(g,s)-total(g,1-s)});
+const beda=(g,s,q)=>{const z=rekam(g,s);return{v:z.v-q.v,k:z.k-q.k,d:z.d-q.d,t:z.t-q.t,l:z.l-q.l,o:z.o-q.o,m:z.m-q.m,g:Math.round(z.g-q.g)}};
+const tutupO=(g,s)=>{const d=g.od[s];if(!d)return;g.od[s]=null;const b=beda(g,s,d.q);if(g.t-d.t>9)g.hs[s].push({...d,h:b.v,b,ok:d.k==="tahan2"?b.l<1&&b.d<2?1:b.v<-1.5?-1:0:b.v>.35?1:b.v<-.35?-1:0,prt:1})};
+const jauhL=(g,e,o)=>!g.H.some(a=>a.s===e.s&&a!==e&&!a.dead&&D(a.x,a.y,e.x,e.y)<17)&&(!g.T.some(t=>t.s===e.s&&t.hp>0&&D(t.x,t.y,e.x,e.y)<11)||e.hp<e.max*(o?.45:.3));
+const mangsa=(g,s,o)=>g.H.filter(e=>e.s!==s&&!e.dead&&(e.lh||e.lx!=null&&g.t-e.lt<6)&&D(e.x,e.y,...BASE[1-s])>18&&jauhL(g,e,o));
+// nilai tiap instruksi pada keadaan sekarang, -1 sampai 1. Dipakai coach, saran di layar, dan ketepatan instruksi
+const ciri=(g,s)=>{const o=1-s,md=z=>g.H.filter(h=>h.s===z&&h.dead>4).length,H=g.H.filter(h=>h.s===s&&!h.dead),E=g.H.filter(h=>h.s===o&&!h.dead),hp=L=>L.reduce((n,h)=>n+h.hp/h.max,0),ob=g.obj?1:Math.max(0,1-(g.nextObj-g.t)/30),lo=g.obj?.lord||!g.obj&&g.nextObj>=475?1:0;
+ return{r:Math.max(-1.2,Math.min(1.2,Math.log((kuat(g,s)+20)/(kuat(g,o)+20)))),dn:md(o)-md(s),ob,lo:ob*lo,t:Math.min(1.5,g.t/720),iso:mangsa(g,s,1).some(e=>H.filter(h=>h.hp>h.max*.5&&D(h.x,h.y,e.x,e.y)<34).length>1)?1:0,eg:E.filter(e=>e.lh&&g.T.some(q=>q.s===s&&q.hp>0&&D(q.x,q.y,e.x,e.y)<17)).length/3,js:g.J[o].filter(c=>c.hp>0&&c.up<=g.t).length/4,ej:g.H[o*5+1].dead>6?1:0,hp:(hp(H)-hp(E))/3,lw:g.W.some(w=>w.s===s&&w.lord)?1:0,ll:g.W.some(w=>w.s===o&&w.lord)?1:0,x:g.H[s*5].dead?1:0}};
+const nilaiO=(g,s)=>{const x=ciri(g,s),c=v=>Math.max(-1,Math.min(1,v)),aw=x.t<.55;
+ return{kumpul:c(-.05+x.dn*.22+x.r*.4+x.ob*.45+(aw?-.35:.1)+x.lw*.35),pencar:c(.35-x.ob*.8-Math.abs(x.dn)*.12+(aw?.2:-.05)-x.eg*.7-(x.ll+x.lw)*.4),culik:c((x.iso?.7:-.45)+x.r*.12-x.ob*.15),hutan:x.js?c(-.05+x.js*.15+x.r*.45+x.ej*.5-x.ob*.35-x.eg*.5):-1,visi:c(-.1+x.ob*.65-x.eg*.4-x.ll*.2),tahan2:c(-.2-x.r*.55-x.dn*.3+x.eg*.6+x.ll*.55-x.lw*.4),split:x.x?-1:c(-.05+(aw?-.25:.15)-x.ob*.15-x.eg*.4-x.ll*.3-Math.abs(x.r)*.15),serbu:c(-.35+x.r*.75+x.dn*.4+x.lw*.35+(aw?-.25:0)-x.ll*.3)}};
+const saranO=(g,s,ct)=>{const N=nilaiO(g,s),z=(100-(ct??g.ct?.[s]??50))/100;return Object.entries(N).map(([k,f])=>[f+(g.R()-.5)*z*.9,k]).sort((a,b)=>b[0]-a[0])[0][1]};
+const perintah=(g,s,k,oleh)=>{if(g.over>=0||!PRT[k])return 0;tutupO(g,s);const f=nilaiO(g,s)[k];g.od[s]={k,f,t:g.t,u:g.t+PRT[k],q:rekam(g,s),oleh:oleh||"kamu"};g.oc[s]=g.t+PRT[k]+18+g.R()*22;panggil(g,s);if(k==="kumpul"||k==="serbu"||k==="split"){const w=[0,1,2].map(l=>{const q=outer(g,1-s,l);return(q.base?3:q.k)+(1-q.hp/q.max)*1.4+Math.max(0,...g.W.filter(w=>w.s===s&&w.l===l).map(w=>s?1-w.t:w.t))});g.push[s]=w.indexOf(Math.max(...w));if(k==="split"&&g.push[s]===0)g.push[s]=w[1]>w[2]?1:2}if(k==="culik")g.cu[s]=0;if(g.t>330&&(k==="kumpul"||k==="serbu"||k==="pencar"))g.fm[s]={k:k==="pencar"?"pencar":"grup",u:g.t+PRT[k]};for(const h of g.H)if(h.s===s)h.dc=Math.min(h.dc,h.dgr||0);return 1};
+const suruh=(g,i,k)=>{const h=g.H[i];if(!h||g.over>=0||!SRH[k])return 0;h.or={k,t:g.t,u:g.t+SRH[k]};h.op=null;h.dc=0;h.dgr=g.t;return h.dead?3:h.hp<h.max*.34&&k!=="aman"?2:1};
+const OD=(g,s)=>g.od[s]?g.od[s].k:"",OR=(g,h)=>h.or&&h.or.u>g.t?h.or.k:"";
+// Untung dan risiko tiap instruksi. sr serangan, tr serangan yang diterima, em gold, xp. Coach yang memilih sendiri hanya mendapat sebagian (.65)
+const kk=(g,s,v)=>1+(v-1)*(g.od[s].oleh==="kamu"?1:.65),tmn=(g,h,r)=>g.H.filter(o=>o.s===h.s&&o!==h&&!o.dead&&D(o.x,o.y,h.x,h.y)<r).length;
+const srO=(g,h,v)=>{const k=OD(g,h.s);if(!k)return 1;const c=g.cl[h.s],hd=z=>g.H.filter(q=>q.s===z&&!q.dead).length,x=k==="kumpul"?tmn(g,h,14)>2?g.obj?1.3:1.18:1:k==="pencar"?tmn(g,h,14)>1?.88:1:k==="culik"?v&&(c&&c.v===v||tmn(g,v,15)===0)?1.38:.97:k==="visi"?D(h.x,h.y,(g.obj||{x:g.pit[0]}).x,(g.obj||{y:g.pit[1]}).y)<19?1.13:1:k==="serbu"?hd(h.s)>hd(1-h.s)?1.5:1.16:k==="tahan2"?h.df?1.1:.92:1;return kk(g,h.s,x)};
+const trO=(g,h)=>{const k=OD(g,h.s);if(!k)return 1;return kk(g,h.s,k==="serbu"?1.13:k==="tahan2"?h.df?.76:1:k==="split"?h.role==="EXP"?1.08:.88:1)};
+const emO=(g,h)=>{const k=OD(g,h.s);return k?kk(g,h.s,{kumpul:.9,pencar:1.55,culik:.9,hutan:1.05,visi:.9,tahan2:1,split:1,serbu:.85}[k]):1};
 const NY=h=>h.bh,DM=h=>h.bd;
 // komunikasi tim 0-1: kekompakan dan kapten. Menentukan cepatnya perintah sampai, fokus ke satu target, dan apakah tim saling menunggu
 const KOM=(g,s)=>g.H[s*5].ko;
-function hurt(g,v,d,a){if(v.sh>0)d*=.5;if(a)d*=1-Math.max(0,(a.jd==="M"?v.ts_:v.tf_)-a.pn*.5)+a.pn*.5;if(v.df)d*=1-TL.jaga;if(v.tr==="agresif")d*=1.05;v.hp-=d;if(a)v.by[a.i]=g.t,a.dmg+=d;
+function hurt(g,v,d,a){if(v.sh>0)d*=.5;if(a)d*=1-Math.max(0,(a.jd==="M"?v.ts_:v.tf_)-a.pn*.5)+a.pn*.5;if(v.df)d*=1-TL.jaga;if(a)d*=trO(g,v);if(v.tr==="agresif")d*=1.05;v.hp-=d;if(a)v.by[a.i]=g.t,a.dmg+=d;
   if(v.hp>0||v.dead)return;v.hp=0;v.d++;v.dead=8+g.t/60*TL.mati;v.rec=0;const o=1-v.s;
   let k=a;if(!k){const l=Object.entries(v.by).filter(e=>g.t-e[1]<12).sort((p,q)=>q[1]-p[1])[0];if(l)k=g.H.find(h=>h.s===o&&h.i==l[0])}
-  if(k){k.k++;/* menjatuhkan lawan yang lebih kaya atau sedang streak dibayar lebih */k.xp+=26;k.gold+=260*Math.max(.55,Math.min(2,1+(v.gold-k.gold)/(k.gold+500)*1.6))+((v.st||0)>=3?160:0);g.kills[o]++;let n=0;for(const h of g.H)if(h.s===o&&h!==k&&g.t-(h.by2?.[v.i]??-99)<10){h.a++;h.xp+=14;h.gold+=110;n++}
-    say(g,o,`${k.hero} mengalahkan ${v.hero}`,0,nama(g,k,v));
+  if(k){k.k++;/* menjatuhkan lawan yang lebih kaya atau sedang streak dibayar lebih */k.xp+=26;k.gold+=260*Math.max(.55,Math.min(2,1+(v.gold-k.gold)/(k.gold+500)*1.6))+((v.st||0)>=3?160:0);g.kills[o]++;for(const b of["bm","bb"])if(v[b]>g.t+6){k[b]=Math.max(k[b],g.t+45);v[b]=-9}const q=g.cl[o];if(q&&q.v===v){q.ok=1;q.u=g.t;g.nk++}let n=0;for(const h of g.H)if(h.s===o&&h!==k&&g.t-(h.by2?.[v.i]??-99)<10){h.a++;h.xp+=14;h.gold+=110;n++}
+    say(g,o,`${k.hero} mengalahkan ${v.hero}`,0,{...nama(g,k,v),...(g.cl[o]?.ok?{culik:1}:{})});
     if(g.H.filter(h=>h.s===v.s).every(h=>h.dead))say(g,o,"WIPE OUT",1)}else say(g,o,`${v.hero} gugur oleh turret`);
   v.st=0;v.tk=0;v.by={};v.op=null;v.lx=null}
 
@@ -81,28 +105,49 @@ function lihat(g){for(const o of g.H){if(o.dead)continue;o.sm=SMK.findIndex(b=>D
   o.lh=v;if(v){o.lx=o.x;o.ly=o.y;o.lt=g.t}
   // ingatan posisi dibuang kalau tempatnya sudah terlihat kosong
   else if(o.lx!=null&&g.H.some(e=>e.s===s&&!e.dead&&D(e.x,e.y,o.lx,o.ly)<10))o.lx=null}}
-const KETO={obj:"Ke ",jalur:"Farming",hutan:"Hutan",gank:"Gank",bantu:"Bantu teman",dorong:"Dorong",cek:"Cek semak",sergap:"Sembunyi",tunggu:"Tunggu tim"};
+const KETO={culik:"Culik",curi:"Curi hutan",temani:"Temani Gold",obj:"Ke ",jalur:"Farming",hutan:"Hutan",gank:"Gank",bantu:"Bantu teman",dorong:"Dorong",cek:"Cek semak",sergap:"Sembunyi",tunggu:"Tunggu tim"};
 const catat=(g,h,k,txt)=>{if(g.t-(h.ct?.[k]??-99)<40)return;(h.ct??={})[k]=g.t;g.ev.push({t:g.t,s:h.s,txt,ai:1})};
 // Tiap pemain menilai semua pilihan dari keadaan yang ia ketahui. Makro tinggi: penilaian lebih tepat, lebih cepat, dan ingat posisi lawan lebih lama.
 function putuskan(g,h,C){const s=h.s,o=1-s,hp=h.hp/h.max,ul=h.lv>=4&&h.cd<=0,mk=h.mk/100,O=g.obj,P0=O||{x:g.pit[0],y:g.pit[1],lord:g.nextObj>=475},sisa=O?0:g.nextObj-g.t,L=[],K=C.K,ro=h.role,add=(k,u,x,y,l)=>L.push({k,u,x,y,l});
   const ln=ro==="EXP"?0:ro==="Mid"?1:ro==="Gold"?2:P(g,s)==="gold"?2:P(g,s)==="invade"&&g.t<300?1:Math.floor(g.t/35)%2?1:2,F=front(g,s,ln),tw=outer(g,s,ln);
   // lane yang sedang ditekan minion lawan membuat laner berat meninggalkannya
-  const tekan=g.W.some(w=>w.s===o&&w.l===ln&&w.x!=null&&D(w.x,w.y,tw.x,tw.y)<13)?.2:0,awal=g.t<420;
-  if(ro==="Jungle"){const c=CAMP[s][h.camp];add("hutan",.52-(g.t>540?.12:0),c[0],c[1])}else add("jalur",({EXP:.55,Mid:.5,Gold:.66,Roam:.34})[ro]+tekan-(g.t>540?.16:0)+(ro==="Gold"&&P(g,s)==="gold"?.08:0)+(["aman","farm","sabar","lepas"].includes(K)?.16:0),F[0],F[1],ln);
+  const tekan=g.W.some(w=>w.s===o&&w.l===ln&&w.x!=null&&D(w.x,w.y,tw.x,tw.y)<13)?.2:0,awal=g.t<420,pc=g.fm[s].k==="pencar",od=OD(g,s),or=OR(g,h);
+  const cs=(z,n)=>g.J[z].filter(c=>c.hp>0?c.up<=g.t+n:c.nx&&c.nx<=g.t+n).map(c=>[D(c.x,c.y,h.x,h.y)-(c.i%2?0:14),c]).sort((a,b)=>a[0]-b[0])[0]?.[1],cr=ro==="Jungle"?cs(s,13):null;
+  if(ro==="Jungle"){if(cr)add("hutan",(awal?1.1:1.02)-(g.t>540&&!pc?.12:0)-(h.lv>3&&cr.i%2?.08:0),cr.x,cr.y,[s,cr.i]);else add("jalur",.36,F[0],F[1],ln)}else add("jalur",({EXP:.55,Mid:.5,Gold:.66,Roam:.3})[ro]+tekan-(g.t>540?.16:0)+(pc?g.t>540?.34:.14:0)+(ro==="Gold"&&P(g,s)==="gold"?.08:0)+(["aman","farm","sabar","lepas"].includes(K)?.16:0),F[0],F[1],ln);
+  // mengambil monster di hutan lawan: saat diperintah, rencana invade, atau jungler lawan sedang gugur
+  if(ro==="Jungle"||ro==="Roam"||ro==="Mid"&&od==="hutan"){const c=cs(o,3),ps=od==="hutan"||or==="hutan",ej=g.H[o*5+1];if(c&&(ps||ro==="Jungle"&&h.lv>3&&(ej.dead>9||P(g,s)==="invade")))add("curi",(ps?1.12:.6)+(hp-.6)*.4-D(c.x,c.y,h.x,h.y)*.003,c.x,c.y,[o,c.i])}
+  if(ro==="Roam"){const G=g.H[s*5+3];if(!G.dead)add("temani",(or==="temani"?1.3:awal&&g.t>25?.4:.22)+(tekan&&ln===2?.05:0),G.x,G.y)}
   if(O||sisa<16&&ro!=="Gold"&&ro!=="EXP"){const jr=D(P0.x,P0.y,h.x,h.y),A=C.A.filter(a=>D(a.x,a.y,P0.x,P0.y)<20).length,E=C.E.filter(e=>D(e.lx,e.ly,P0.x,P0.y)<20).length;
     let u=({EXP:.58,Jungle:.95,Mid:.8,Gold:.4,Roam:.86})[ro]+(P0.lord?.32:0)+(hp-.65)*.6+(ul?.1:-.07)-jr*.0032-(ro==="EXP"||ro==="Gold"?tekan:0)+Math.max(-.3,Math.min(.24,(A-E)*.07));
     if(ro==="Gold"&&!awal)u+=.18;u+=K==="rebut"||K==="objektif"?.32:K==="curi"?(ro==="Jungle"||ro==="Roam"?.32:-.4):K?-.55:g.call[s]?.06:-.3;if(g.tac[s]===2)u+=.07;if(P(g,s)==="turtle"&&!P0.lord)u+=.12;if(!O)u-=.12;
     if(h.tr==="agresif")u+=.06;const f=s?-1:1,tg=A<2&&E>=3&&jr>9?9:2;add(tg>2?"tunggu":"obj",u,P0.x-f*tg,P0.y+f*tg)}
   // roamer (dan mid yang paham makro) membuka penglihatan sebelum dan selama objektif
-  if((ro==="Roam"||ro==="Mid"&&mk>.68)&&(O||sisa<26)){let bs=-1,bd=99;SMK.forEach((b,i)=>{if((g.cek[s][i]||0)<g.t+4&&D(b[0],b[1],P0.x,P0.y)<17){const d=D(b[0],b[1],h.x,h.y);if(d<bd)bd=d,bs=i}});if(bs>=0)add("cek",(ro==="Roam"?.98:.62)+(hp-.6)*.4-bd*.004,SMK[bs][0],SMK[bs][1],bs)}
-  if(["push","tukar","war","ikut"].includes(K)||K==="pisah"&&ro==="EXP"&&g.t>300||!["aman","farm","sabar","lepas"].includes(K)&&(g.t>540||g.siege?.[s]>g.t)){const l=K==="pisah"&&ro==="EXP"?g.push[s]===0?2:0:ro==="EXP"&&P(g,s)==="split"&&g.push[s]!==0?0:g.push[s],q=front(g,s,l);add("dorong",(K&&K!=="pisah"?.98:g.t>540?.74:.7)+(hp-.65)*.4+(g.tac[s]===1?.05:0)-(ro==="Gold"&&awal?.1:0),q[0],q[1],l)}
-  if(ro==="Jungle"||ro==="Roam"||ro==="Mid"&&g.t>150){let bl=-1,bu=0;for(let l=0;l<3;l++){const q=front(g,s,l),E=C.E.filter(e=>D(e.lx,e.ly,q[0],q[1])<16),A=C.A.filter(a=>D(a.x,a.y,q[0],q[1])<16).length;if(!E.length)continue;const v=(A+1-E.length)*.1+E.reduce((n,e)=>n+(1-e.hp/e.max),0)*.22-D(q[0],q[1],h.x,h.y)*.003;if(bl<0||v>bu)bu=v,bl=l}if(bl>=0){const q=front(g,s,bl);add("gank",({Jungle:.47,Roam:.42,Mid:.36})[ro]+bu+(ul?.09:0)+(P(g,s)==="invade"&&g.t<360?.12:0)+(h.tr==="agresif"?.05:0),q[0],q[1],bl)}}
-  let bt=null,bv=0;for(const a of C.A){if(!a.tg?.role||a===h)continue;const d=D(a.x,a.y,h.x,h.y);if(d>42)continue;const n=C.E.filter(e=>D(e.lx,e.ly,a.x,a.y)<13).length-C.A.filter(x=>D(x.x,x.y,a.x,a.y)<13).length,v=.5+n*.07+C.kom*.16-d*.007;if(v>bv)bv=v,bt=a}if(bt)add("bantu",bv+(hp-.6)*.3+(ul?.06:0)-(ro==="Gold"?.1:0),bt.x,bt.y);
+  if((ro==="Roam"||ro==="Mid"&&(mk>.68||od==="visi")||or==="visi")&&(O||sisa<26||od==="visi"||or==="visi")){const vs=od==="visi"||or==="visi",px=O||sisa<34?P0:{x:front(g,s,1)[0],y:front(g,s,1)[1]};let bs=-1,bd=99;SMK.forEach((b,i)=>{if((g.cek[s][i]||0)<g.t+4&&D(b[0],b[1],px.x,px.y)<(vs?30:17)){const d=D(b[0],b[1],h.x,h.y);if(d<bd)bd=d,bs=i}});if(bs>=0)add("cek",(vs?1.2:ro==="Roam"?.98:.62)+(hp-.6)*.4-bd*.004,SMK[bs][0],SMK[bs][1],bs)}
+  if(["push","tukar","war","ikut"].includes(K)||K==="pisah"&&ro==="EXP"&&g.t>300||!["aman","farm","sabar","lepas"].includes(K)&&(g.t>540||g.siege?.[s]>g.t)){const l=K==="pisah"&&ro==="EXP"?g.push[s]===0?2:0:ro==="EXP"&&P(g,s)==="split"&&g.push[s]!==0?0:g.push[s],q=front(g,s,l);add("dorong",(K&&K!=="pisah"?.98:g.t>540?.74:.7)+(pc&&!K?-.3:g.t>330?.12:0)-(ro==="Jungle"&&cr?.16:0)+(hp-.65)*.4+(g.tac[s]===1?.05:0)-(ro==="Gold"&&awal?.1:0),q[0],q[1],l)}
+  if(ro==="Jungle"||ro==="Roam"||ro==="Mid"&&g.t>150){let bl=-1,bu=0;for(let l=0;l<3;l++){const q=front(g,s,l),E=C.E.filter(e=>D(e.lx,e.ly,q[0],q[1])<16),A=C.A.filter(a=>D(a.x,a.y,q[0],q[1])<16).length;if(!E.length)continue;const v=(ro==="Jungle"?h.lv<4?-.4:cr?-.22:.16:0)+(A+1-E.length)*.1+E.reduce((n,e)=>n+(1-e.hp/e.max),0)*.22-D(q[0],q[1],h.x,h.y)*.003;if(bl<0||v>bu)bu=v,bl=l}if(bl>=0){const q=front(g,s,bl);add("gank",({Jungle:.47,Roam:.42,Mid:.36})[ro]+bu+(ul?.09:0)+(P(g,s)==="invade"&&g.t<360?.12:0)+(h.tr==="agresif"?.05:0),q[0],q[1],bl)}}
+  let bt=null,bv=0;for(const a of C.A){if(!a.tg?.role||a===h)continue;const d=D(a.x,a.y,h.x,h.y);if(d>(pc?ro==="Jungle"&&cr?18:27:42))continue;const n=C.E.filter(e=>D(e.lx,e.ly,a.x,a.y)<13).length-C.A.filter(x=>D(x.x,x.y,a.x,a.y)<13).length,v=.5+n*.07+C.kom*.16-d*.007-(pc?.06:0);if(v>bv)bv=v,bt=a}if(bt)add("bantu",bv+(hp-.6)*.3+(ul?.06:0)-(ro==="Gold"?.1:0),bt.x,bt.y);
   if((ro==="Roam"||h.kls==="Assassin")&&g.t>70&&!C.dekat){const b=SMK.map((b,i)=>[D(b[0],b[1],h.x,h.y)+D(b[0],b[1],50,50)*.4,i]).sort((x,y)=>x[0]-y[0])[0][1];if(h.sg<g.t)add("sergap",.44+(h.kls==="Assassin"?.07:0)+(P(g,s)==="invade"?.07:0),SMK[b][0],SMK[b][1],b)}
+  // instruksi tim lalu instruksi khusus pemain ini menggeser pilihannya
+  const W={kumpul:{dorong:.42,obj:.22,jalur:-.3,hutan:-.3,temani:-.2},pencar:{jalur:.34,hutan:.28,bantu:-.25,dorong:-.4,obj:-.2},hutan:{},visi:{sergap:-.1},tahan2:{dorong:-.7,gank:-.3,curi:-.5,jalur:.15,obj:-.25},split:ro==="EXP"?{dorong:.6,obj:-.4,bantu:-.4}:{dorong:.12,jalur:.1,bantu:-.1},serbu:{dorong:.46,bantu:.28,jalur:-.35,hutan:-.35},culik:{gank:.12,sergap:.1}}[od]||{},V={farm:{jalur:.7,hutan:.7,dorong:-.3,obj:-.35,bantu:-.5,gank:-.5},aman:{jalur:.4,hutan:.3,gank:-.6,bantu:-.3,curi:-.6,dorong:-.3},ikut:{bantu:.4,dorong:.4,obj:.35,jalur:-.35,hutan:-.35},gank:{gank:.55,sergap:.15,hutan:-.3,jalur:-.3},split:{dorong:.75,obj:-.5,bantu:-.5},visi:{},temani:{},hutan:{}}[or]||{};
+  if(or==="split"||od==="split"&&ro==="EXP"){const l=ro==="Gold"?2:ro==="EXP"?0:ln,q=front(g,s,l),i=L.findIndex(x=>x.k==="dorong");if(i>=0)L.splice(i,1);add("dorong",.7,q[0],q[1],l)}
+  else if((od==="kumpul"||od==="serbu"||or==="ikut")&&!L.some(x=>x.k==="dorong")){const q=front(g,s,g.push[s]);add("dorong",.7,q[0],q[1],g.push[s])}
+  for(const x of L)x.u+=(W[x.k]||0)+(V[x.k]||0);
   const nz=(.05+(1-mk)*.42)*(h.tr==="tenang"?.75:1);for(const x of L){x.u+=(g.R()-.5)*2*nz+(h.op&&h.op.k===x.k&&h.op.l===x.l?.1:0)}
   L.sort((a,b)=>b.u-a.u);const q=L[0];if(q.k!==h.op?.k){if(q.k==="cek")catat(g,h,"cek",`${h.hero} cek semak`);else if(q.k==="obj"&&O&&(ro==="EXP"||ro==="Gold"))catat(g,h,"obj",`${h.hero} ikut rebutan ${O.lord?"Lord":"Turtle"}`);else if(q.k==="jalur"&&O&&ro!=="Gold")catat(g,h,"jalur",`${h.hero} memilih jaga lane`);else if(q.k==="sergap")h.sg=g.t+70}
-  h.dc=g.t+(q.k==="sergap"?9:2.5+(1-mk)*3);return q}
+  h.dc=g.t+(q.k==="sergap"?9:q.k==="hutan"||q.k==="curi"?4:2.5+(1-mk)*3);return q}
+// berpencar atau berkumpul: tim farming terpisah lebih dulu, lalu berkumpul untuk objektif, dorongan, atau saat unggul jumlah
+const irama=(g,s)=>{const F=g.fm[s],o=1-s,md=z=>g.H.filter(h=>h.s===z&&h.dead>5).length,dn=md(o)-md(s),k=DK(g,s),ganti=(k,u)=>{if(F.k!==k)F.t=g.t;F.k=k;F.u=g.t+u};if(OD(g,s)&&g.od[s].k!=="visi"&&g.t<F.u)return;
+  if(g.t<330)return ganti("pencar",5);if(["push","objektif","ikut","war","rebut"].includes(k)||g.obj&&g.call[s]||dn>1||g.W.some(w=>w.s===s&&w.lord))return ganti("grup",12);if(dn<-1||["farm","aman","sabar","lepas"].includes(k))return ganti("pencar",12);
+  if(g.t>=F.u)F.k==="grup"?ganti("pencar",46+g.R()*24+[8,-8,0][g.tac[s]]):ganti("grup",24+g.R()*14+[-4,6,0][g.tac[s]])};
+// menculik: cari lawan yang sendirian, lalu Roamer dan satu atau dua teman terdekat datang bersama
+const culik=g=>{for(const s of[0,1]){const c=g.cl[s];if(c&&(c.ok||c.v.dead||g.t>c.u||c.H.filter(i=>!g.H[i].dead).length<2||!jauhL(g,c.v,1)&&g.H.filter(a=>a.s!==s&&!a.dead&&D(a.x,a.y,c.v.x,c.v.y)<14).length>c.H.length)){if(!c.ok&&c.v.dead)c.ok=1;g.cl[s]=null;g.cu[s]=g.t+34+g.R()*22;for(const i of c.H)g.H[i].dc=g.t}
+  if(g.cl[s]||g.t<g.cu[s]||g.t<95||DK(g,s)==="aman")continue;const ps=OD(g,s)==="culik"||g.H.some(h=>h.s===s&&["Roam","Jungle","Mid"].includes(h.role)&&OR(g,h)==="gank"),mk=g.H.reduce((n,h)=>n+(h.s===s?h.mk:0),0)/500;if(!ps&&g.R()>.14+mk*.22)continue;
+  const A=g.H.filter(h=>h.s===s&&!h.dead&&h.hp>h.max*.52&&h.mode!=="bertahan"&&h.mode2!=="heal"&&!["farm","aman","split","temani"].includes(OR(g,h))),J=ps?48:36;let b=null,bv=.15;
+  for(const e of mangsa(g,s,ps)){const L=A.filter(h=>h.role!=="Gold"&&(h.role!=="Jungle"||h.lv>2)).map(h=>[D(h.x,h.y,e.lx??e.x,e.ly??e.y)-(h.role==="Roam"?9:h.role==="Jungle"?5:0),h]).filter(x=>x[0]<J).sort((x,y)=>x[0]-y[0]).slice(0,ps?3:2);if(L.length<2)continue;const v=1.1-L[1][0]*.016+(1-e.hp/e.max)*.5+(["Marksman","Mage","Assassin"].includes(e.kls)?.15:0)-(g.obj&&!ps?.35:0);if(v>bv)bv=v,b={v:e,H:L.map(x=>x[1].s*5+x[1].i),u:g.t+19,t:g.t}}
+  if(b){g.cl[s]=b;catat(g,g.H[b.H[0]],"culik",`${g.H[b.H[0]].hero} mengajak culik ${b.v.hero}`)}else g.cu[s]=g.t+(ps?2:5)}};
 function plan(g){lihat(g);
+  for(const s of[0,1]){if(g.od[s]&&g.t>=g.od[s].u)tutupO(g,s);if(!g.od[s]&&g.t>100&&g.t>g.oc[s]+(g.tanya&&!s?26:0))perintah(g,s,saranO(g,s),"coach");irama(g,s)}
+  for(const h of g.H)if(h.or&&g.t>=h.or.u)h.or=null;culik(g);
   if(g.t>540&&Math.floor(g.t/50)!==g.pk){g.pk=Math.floor(g.t/50);for(const s of[0,1]){const alive=[0,1,2].map(l=>outer(g,1-s,l).k??-1);const lord=g.W.find(w=>w.s===s&&w.lord);g.push[s]=lord?lord.l:g.R()<.6?alive.indexOf(Math.min(...alive)):Math.floor(g.R()*3)}}
   for(const s of[0,1]){const dn=g.H.filter(h=>h.s!==s&&h.dead>4).length-g.H.filter(h=>h.s===s&&h.dead).length;if(g.t>150&&dn>=1&&g.t>(g.siege?.[s]||0)){(g.siege??=[0,0])[s]=g.t+45;const k=[0,1,2].map(l=>outer(g,1-s,l).k??-1),w=[0,1,2].map(l=>{const q=g.W.filter(w=>w.s===s&&w.l===l).map(w=>s?1-w.t:w.t);return Math.max(0,...q)});g.push[s]=w.indexOf(Math.max(...w))}}
   const LJ=[0,1].map(s=>{const w=g.W.find(w=>w.s!==s&&w.lord&&w.x!=null);if(!w)return null;const t=outer(g,s,w.l);return D(w.x,w.y,t.x,t.y)<(t.base?TL.pulang:t.k===0?32:26)?t:null}),
@@ -131,7 +176,7 @@ function plan(g){lihat(g);
     h.ks=1+(C[s].kom-.47)*.045*Math.min(3,al.length-1);
     h.fo=g.R()<.18+C[s].kom*.72;h.mode="";h.pj=null;
     // mundur di saat yang tepat adalah bagian dari makro
-    const tkt=h.max*((tac===0?.33:.3)+(h.tr==="agresif"?-.04:h.tr==="tenang"?.02:0))*(.72+mk*.8);
+    const tkt=h.max*((tac===0?.33:.3)+(h.tr==="agresif"?-.04:h.tr==="tenang"?.02:0)+(OR(g,h)==="aman"?.13:0)+({tahan2:.05,serbu:-.06}[OD(g,s)]||0))*(.72+mk*.8);
     if(h.hp<tkt||(h.mode2==="heal"&&h.hp<h.max*.9)){h.mode2="heal";go=B;h.mode="mundur";h.ket="Mundur";h.op=null}
     else{h.mode2="";
       const threat=g.T.find(t=>t.s===s&&t.hp>0&&(t.base||t.k===0)&&E.filter(o=>D(o.lx,o.ly,t.x,t.y)<12).length>1);
@@ -140,14 +185,18 @@ function plan(g){lihat(g);
       else if(JG[s].R.has(h)&&(JG[s].R.get(h).b||!TT[s])||JG[s].th&&!TT[s]&&!KL[s]&&!(h.op?.k==="obj"&&h.op.u>1.25)){const p=JG[s].R.get(h)||JG[s].th;go=[p.x,p.y];h.mode="bertahan";h.ket=p.ket;h.op=null;h.pj=p}
       else if(TT[s])go=[TT[s].x-f*2.5,TT[s].y+f*2.5],h.mode="push",h.ket="Ke base",h.op=null;
       else if(KL[s]&&!(DK(g,s)==="pisah"&&h.role==="EXP"))go=[KL[s].x-f*2,KL[s].y+f*2],h.mode="push",h.ket="Ikut Lord",h.op=null;
-      else{if(!h.op||g.t>=h.dc||h.op.k==="obj"&&!g.obj&&g.nextObj-g.t>16)h.op=putuskan(g,h,{K,kom:C[s].kom,A:C[s].A,E,dekat:en.length});const q=h.op;
-        if(q.k==="jalur"||q.k==="dorong"||q.k==="gank")go=front(g,s,q.l);else if(q.k==="hutan"){go=CAMP[s][h.camp];if(D(h.x,h.y,...go)<4&&(h.cw=(h.cw||0)+1)>7)h.cw=0,h.camp=(h.camp+1)%4,h.dc=g.t}else go=[q.x,q.y];
-        h.mode={jalur:"lane",hutan:"farm",gank:"gank",dorong:"push",obj:"objektif",tunggu:"objektif",cek:"cek",sergap:"sergap",bantu:"gank"}[q.k];h.ket=q.k==="obj"?(g.obj?.lord||!g.obj&&g.nextObj>=475?"Ke Lord":"Ke Turtle"):KETO[q.k];
+      else{const cl=g.cl[s];if(cl&&cl.H.includes(s*5+h.i))h.op={k:"culik",u:9,x:cl.v.lx??cl.v.x,y:cl.v.ly??cl.v.y},h.dc=g.t+1;else if(h.op?.k==="culik"||!h.op||g.t>=h.dc||h.op.k==="obj"&&!g.obj&&g.nextObj-g.t>16)h.op=putuskan(g,h,{K,kom:C[s].kom,A:C[s].A,E,dekat:en.length});const q=h.op;
+        if(q.k==="jalur"||q.k==="dorong"||q.k==="gank")go=front(g,s,q.l);else if(q.k==="hutan"||q.k==="curi"){go=[q.x,q.y];h.cp=q.l;const c=g.J[q.l[0]][q.l[1]];if(c.hp<=0?!c.nx||c.nx>g.t+14:c.up>g.t+14)h.dc=g.t}
+        else if(q.k==="culik"){go=[q.x,q.y];/* menunggu teman supaya masuk bersamaan */const d=D(h.x,h.y,...go),L=cl.H.map(i=>g.H[i]).filter(a=>a!==h&&!a.dead),dk=Math.min(...L.map(a=>D(a.x,a.y,...go)));if(dk-d>11&&d<17)go=[h.x,h.y]}
+        else if(q.k==="temani"){const G=g.H[s*5+3];go=[G.x-f*2,G.y+f*2]}else go=[q.x,q.y];
+        // main bertahan: berdiri lebih dekat ke turret sendiri
+        if(q.k==="jalur"&&(OD(g,s)==="tahan2"||OR(g,h)==="aman"))go=[go[0]+(B[0]-go[0])*.13,go[1]+(B[1]-go[1])*.13];
+        h.mode={jalur:"lane",hutan:"farm",curi:"farm",culik:"gank",temani:"lane",gank:"gank",dorong:"push",obj:"objektif",tunggu:"objektif",cek:"cek",sergap:"sergap",bantu:"gank"}[q.k];h.ket=q.k==="obj"?(g.obj?.lord||!g.obj&&g.nextObj>=475?"Ke Lord":"Ke Turtle"):KETO[q.k];
         if(q.k==="cek"&&D(h.x,h.y,q.x,q.y)<5.5){g.cek[s][q.l]=g.t+28;h.dc=g.t}}
       // menilai kekuatan lawan yang diketahui; pemain dengan makro rendah lebih sering salah hitung
       const slh=1+(g.R()-.5)*(1-mk)*.55;
-      if(en.length&&pw(al)*(KL[s]&&D(KL[s].x,KL[s].y,h.x,h.y)<14?TL.berani:1)<pw(en)*slh*(tac===1?.88:tac===0?.96:.9)*(h.tr==="agresif"?.92:1)&&h.mode!=="bertahan"){go=[h.x+(B[0]-h.x)*.4,h.y+(B[1]-h.y)*.4];h.mode="mundur";h.ket="Kabur";h.dc=Math.min(h.dc,g.t+1.5)}
-      else if(en.length&&h.mode!=="cek"&&!(h.pj&&D(h.x,h.y,h.pj.x,h.pj.y)>13)&&!(h.pj&&!h.df&&pw(al)<pw(en)*1.15)){const T=en.sort((a,b)=>D(a.lx,a.ly,h.x,h.y)-D(b.lx,b.ly,h.x,h.y))[0],tw=g.T.some(t=>t.s!==s&&t.hp>0&&D(t.x,t.y,T.lx,T.ly)<9);if((h.mode!=="sergap"||D(T.lx,T.ly,h.x,h.y)<9)&&(!tw||T.hp<T.max*.25))go=[T.lx-f*4,T.ly+f*4],h.mode="duel",h.ket="War"}}
+      if(en.length&&pw(al)*(KL[s]&&D(KL[s].x,KL[s].y,h.x,h.y)<14?TL.berani:1)<pw(en)*slh*(h.op?.k==="culik"?.72:1)*({serbu:.84,tahan2:1.1}[OD(g,s)]||1)*(OR(g,h)==="aman"?1.15:1)*(tac===1?.88:tac===0?.96:.9)*(h.tr==="agresif"?.92:1)&&h.mode!=="bertahan"){go=[h.x+(B[0]-h.x)*.4,h.y+(B[1]-h.y)*.4];h.mode="mundur";h.ket="Kabur";h.dc=Math.min(h.dc,g.t+1.5)}
+      else if(en.length&&!(h.op?.k==="culik"&&!h.pj&&!en.some(e=>D(e.lx,e.ly,h.x,h.y)<9))&&h.mode!=="cek"&&!(h.pj&&D(h.x,h.y,h.pj.x,h.pj.y)>13)&&!(h.pj&&!h.df&&pw(al)<pw(en)*1.15)){const T=en.sort((a,b)=>D(a.lx,a.ly,h.x,h.y)-D(b.lx,b.ly,h.x,h.y))[0],tw=g.T.some(t=>t.s!==s&&t.hp>0&&D(t.x,t.y,T.lx,T.ly)<9);if((h.mode!=="sergap"||D(T.lx,T.ly,h.x,h.y)<9)&&(!tw||T.hp<T.max*.25))go=[T.lx-f*4,T.ly+f*4],h.mode="duel",h.ket="War"}}
     // dipukul turret dengan darah menipis: keluar dari jangkauan dulu
     const kt=g.T.find(t=>t.s!==s&&t.hp>0&&t.hit===h);if(kt&&!kt.base&&h.hp<h.max*(.42+mk*.18)&&!(h.mode==="duel"&&en.some(e=>e.hp<e.max*.2))){const d=Math.max(1,D(B[0],B[1],kt.x,kt.y));go=[kt.x+(B[0]-kt.x)/d*14,kt.y+(B[1]-kt.y)/d*14];h.mode="mundur";h.ket="Mundur"}
     // turret kebal tanpa minion: hero menunggu gelombang minion di luar jangkauannya
@@ -155,7 +204,10 @@ function plan(g){lihat(g);
     // recall: kalau tujuan ada di dekat markas dan jalan kaki lebih lama, pulang lewat recall selama tidak ada lawan di dekatnya
     const pb=h.pj?.b&&h.mode==="bertahan"&&D(h.x,h.y,...B)>14&&D(h.x,h.y,h.pj.x,h.pj.y)/2.7>D(...B,h.pj.x,h.pj.y)/2.7+TL.recall+1.5;if(pb&&!en.some(e=>D(e.lx,e.ly,h.x,h.y)<13)){h.rcl=1;go=[h.x,h.y];h.ket="Recall"}else if(h.rcl){h.rcl=0;h.rec=0}
     // formasi merah dicerminkan supaya kedua sisi sama adilnya
-    const a=h.i*1.256,fr=h.mode==="mundur"||h.mode==="cek"||h.mode==="sergap"?1:2.6,fc=Math.cos(a)*fr,fs=Math.sin(a)*fr;h.gx=go[0]+(s?fs:fc);h.gy=go[1]+(s?fc:fs)}
+    const a=h.i*1.256,fr=h.mode==="mundur"||h.mode==="cek"||h.mode==="sergap"?1:2.6,fc=Math.cos(a)*fr,fs=Math.sin(a)*fr;
+    // susunan war: Roamer dan EXP di depan, Mid dan Gold di belakang
+    let mj=0;if(al.length>2&&["push","objektif","duel","gank"].includes(h.mode))mj={Roam:2.6,EXP:1.4,Jungle:0,Mid:-2.2,Gold:-3.2}[h.role];const dl=mj?Math.max(1,D(go[0],go[1],...B)):1;
+    h.gx=go[0]+(s?fs:fc)+(mj?(go[0]-B[0])/dl*mj:0);h.gy=go[1]+(s?fc:fs)+(mj?(go[1]-B[1])/dl*mj:0)}
 }
 
 const rc=(g,h)=>{const k=P(g,h.s),t=g.t;return k==="invade"?t<300?1.05:t>660?.965:1:k==="late"?t<300?.965:t>600?1.035:1:k==="gold"?h.role==="Gold"?t>420?1.09:1:h.role==="EXP"?.95:1:k==="split"?h.role==="EXP"&&t>240?1.1:1:1};
@@ -187,11 +239,11 @@ function step(g,dt){
   for(const t of g.flip?[...g.T].reverse():g.T){if(t.hp<=0)continue;const w=g.W.find(w=>w.s!==t.s&&D(w.x??0,w.y??0,t.x,t.y)<8);if(w)w.hp-=(w.lord?95:30)*late*dt;
     const L=g.H.filter(h=>h.s!==t.s&&!h.dead&&D(h.x,h.y,t.x,t.y)<8),ag=L.find(h=>h.tg?.role&&h.tg.s===t.s),h=ag||L.find(h=>h===t.hit)||L[0];
     if(h!==t.hit)t.tm=0;t.hit=h||null;if(h){t.tm=Math.min(5,(t.tm||0)+dt);const a0=h.hp;hurt(g,h,(w&&!ag?TL.tdk:TL.tdm*(w?.6:1)*(1+t.tm*TL.tum))*(1+(late-1)*TL.tur)*dt);t.dmg=(t.dmg||0)+Math.max(0,a0-h.hp);if(h.dead)t.bunuh=(t.bunuh||0)+1}}
-  g.flip=!g.flip;for(const h of g.flip?[...g.H].reverse():g.H){const B=BASE[h.s];h.max=NY(h)*h.sk*h.hm;if(!h.dead)h.xp+=(h.mode==="lane"||h.mode==="farm"||h.mode==="push"?1.55:1.15)*dt;h.gold+=3.2*kj[h.s]*h.far*(P(g,h.s)==="late"&&g.t<600?1.06:P(g,h.s)==="turtle"?.95:1)*dt;h.tg=null;
+  g.flip=!g.flip;for(const h of g.flip?[...g.H].reverse():g.H){const B=BASE[h.s];h.max=NY(h)*h.sk*h.hm;if(!h.dead&&g.t>22)h.xp+=(h.mode==="lane"||h.mode==="farm"||h.mode==="push"?1.55:1.15)*(OD(g,h.s)==="pencar"?kk(g,h.s,1.35):1)*dt;h.gold+=3.2*emO(g,h)*kj[h.s]*h.far*(P(g,h.s)==="late"&&g.t<600?1.06:P(g,h.s)==="turtle"?.95:1)*dt;h.tg=null;
     if(h.dead){h.dead-=dt;if(h.dead<=0){h.dead=0;h.op=null;h.rcl=0;h.rec=0;h.max=NY(h)*h.sk*h.hm;h.hp=h.max;h.x=B[0];h.y=B[1]}continue}
     const atB=D(h.x,h.y,...B)<7;if(atB)h.hp=Math.min(h.max,h.hp+h.max*.22*dt);else h.hp=Math.min(h.max,h.hp+h.max*.003*dt);
-    for(const k of["cd","c1","c2","stun","sh","rage","weak"])if(h[k]>0)h[k]-=dt;if(h.stun>0)continue;
-    const dps=DM(h)*h.sk*h.dm*ph(h,g.t)*rc(g,h)*fok(g,h.s)*(h.rage>0?1.6:1)*(h.weak>0?.62:1)*(h.ks||1)*(.8+g.R()*.4);let v=null;
+    for(const k of["cd","c1","c2","stun","sh","rage","weak"])if(h[k]>0)h[k]-=dt*(h.bb>g.t&&k[0]==="c"?1.3:1);if(h.ic>0)h.ic-=dt;if(h.stun>0)continue;
+    const dps=DM(h)*h.sk*h.dm*ph(h,g.t)*rc(g,h)*fok(g,h.s)*(h.rage>0?1.6:1)*(h.weak>0?.62:1)*(h.bm>g.t?1.1:1)*srO(g,h,null)*(h.ks||1)*(.8+g.R()*.4);let v=null;
     // target: fokus tim kalau komunikasinya jalan, selain itu yang terdekat. Mekanik tinggi lebih sering memilih yang sekarat
     let dv=99;const jg=h.mek>g.R()*140;for(const o of g.H)if(o.s!==h.s&&!o.dead&&o.lh){const d=D(o.x,o.y,h.x,h.y);if(d>=9||o.gaib>g.t&&d>4)continue;const n=h.fo&&o===g.fk[h.s]?-9:jg?o.hp/o.max*9:d;if(n<dv)dv=n,v=o}
     // saat bertahan dari Lord, pemberi damage memukul Lord dulu kecuali ada lawan yang hampir gugur
@@ -199,7 +251,11 @@ function step(g,dt){
     if(v){h.tg=v;(h.by2??={})[v.i]=g.t;const cm=(h.vs.includes(v.hero)?1.16:1)*(v.vs.includes(h.hero)?.9:1);
       // serangan pertama dari semak yang tidak terlihat lawan
       if(h.sm>=0&&!h.lh&&h.buka<g.t){h.sgp=g.t+1.6;if(D(v.x,v.y,h.x,h.y)<9)catat(g,h,"sergap",`${h.hero} menyergap ${v.hero} dari semak`)}
-      h.buka=g.t+2.5;const b=dps*cm*(h.sgp>g.t?1.3:1);hurt(g,v,b*TL.dasar*dt,h);if(h.ls)pulih(g,h,b*TL.dasar*dt*h.ls);h.rec=0;
+      h.buka=g.t+2.5;
+      // Roamer (atau pemimpin culik) membuka war: menerjang dan menahan lawan. Berhasil tidaknya dari mekanik dan komunikasi
+      if(h.ic<=0&&h.hp>h.max*.45&&h.mode!=="mundur"&&!v.dead){const cu=g.cl[h.s],ik=cu&&cu.v===v&&cu.H[0]===h.s*5+h.i,te=h.role==="Roam"&&!ik?g.H.filter(o=>o.s===h.s&&!o.dead&&D(o.x,o.y,h.x,h.y)<13).length:0;
+        if(ik||te>2&&h.mode!=="bertahan"||te>1&&v.hp<v.max*.5){h.ic=ik?20:26;g.ni++;h.x+=(v.x-h.x)*.65;h.y+=(v.y-h.y)*.65;const ok=g.R()<Math.max(.3,Math.min(.92,.6+(h.mek-v.mek)*.006+(KOM(g,h.s)-.5)*.2)),kn=[v,...g.H.filter(o=>o!==v&&o.s!==h.s&&!o.dead&&D(o.x,o.y,v.x,v.y)<5)].slice(0,ik?1:2);h.it=g.t;h.io=ok;if(ok)for(const o of kn)o.stun=Math.max(o.stun,ik?1.5:1.1);h.sh=Math.max(h.sh,1.6);if(ok)catat(g,h,"buka",`${h.hero} membuka war`)}}
+      const b=dps*(OD(g,h.s)==="culik"?srO(g,h,v)/srO(g,h,null):1)*cm*(h.sgp>g.t?1.3:1);hurt(g,v,b*TL.dasar*dt,h);if(h.ls)pulih(g,h,b*TL.dasar*dt*h.ls);h.rec=0;
       if(h.ult&&h.cd<=0&&h.lv>=4&&!v.dead)cast(g,h,v,b);
       if(!v.dead&&g.t-h.cast>1)for(const i of[0,1]){const c=i?"c2":"c1";if(h[c]>0||i&&h.lv<2||g.t-Math.max(h.b1,h.b2)<1.2)continue;const k=h.kd[i];if(!k||k==="perisai"&&h.hp>h.max*.8||k==="sembuh"&&!g.H.some(o=>o.s===h.s&&!o.dead&&o.hp<o.max*.8&&D(o.x,o.y,h.x,h.y)<11))continue;h[c]=CDS[i]*(1-Math.min(.35,h.cr));h[i?"b2":"b1"]=g.t;
         // mekanik menentukan skill kena atau meleset
@@ -207,15 +263,18 @@ function step(g,dt){
     else{const w=g.W.find(w=>w.s!==h.s&&D(w.x??0,w.y??0,h.x,h.y)<8),T=g.T.find(t=>t.s!==h.s&&t.hp>0&&D(t.x,t.y,h.x,h.y)<8),O=g.obj;
       if(O&&D(O.x,O.y,h.x,h.y)<8){h.tg=O;O.hp-=dps*(h.role==="Jungle"?2.2:1)*dt;h.hp-=(O.lord?26:14)*dt;if(h.hp<1)h.hp=1;
         if(O.hp<=0){g.obj=null;g.pit=PIT[Math.floor(g.R()*2)];g.H.forEach(o=>{if(o.s===h.s)o.xp+=O.lord?20:26});g.nextObj=g.t+(O.lord?150:110);if(O.lord){g.lord[h.s]++;gold(g,h.s,220);const l=Math.floor(g.R()*3),kL=1+TL.naik*(g.lord[0]+g.lord[1]-1);/* Lord berikutnya makin kuat supaya match tidak berlarut */g.W.push({s:h.s,l,t:h.s,hp:TL.lh*late*kL,max:TL.lh*late*kL,lord:kL});g.push[h.s]=l}else{(g.siege??=[0,0])[h.s]=g.t+50;g.turtle[h.s]++;gold(g,h.s,170)}say(g,h.s,O.lord?"LORD DIREBUT":"TURTLE DIREBUT",1,{kn:O.lord?"lord":"turtle",k:h.s*5+h.i,obj:O.lord?"lord":"turtle"})}}
-      else if(w){h.tg=w;w.hp-=dps*1.5*dt;h.gold+=(h.role==="Roam"?2:h.role==="Gold"?8:6.5)*h.far*dt}
-      else if(T){h.tg=T;const cover=g.W.some(w=>w.s===h.s&&D(w.x??0,w.y??0,T.x,T.y)<9)||T.base&&g.H.filter(o=>o.s===h.s&&!o.dead&&D(o.x,o.y,T.x,T.y)<11).length>2;if(cover)T.hp-=dps*1.15*(P(g,h.s)==="split"&&h.role==="EXP"?1.4:1)*Math.pow(late,TL.sg)*dt}
-      else if(h.mode==="farm"&&D(h.x,h.y,h.gx,h.gy)<3)h.gold+=10*h.far*dt}
+      else if(h.mode==="farm"&&h.cp&&g.J[h.cp[0]][h.cp[1]].hp>0&&g.J[h.cp[0]][h.cp[1]].up<=g.t&&D(h.x,h.y,g.J[h.cp[0]][h.cp[1]].x,g.J[h.cp[0]][h.cp[1]].y)<5.6){const c=g.J[h.cp[0]][h.cp[1]],q=MONS[c.i];h.tg=c;c.hit=g.t;c.hp-=dps*(h.role==="Jungle"?2.3:1.1)*dt;h.hp=Math.max(h.max*.22,h.hp-(c.i%2?6:10)*Math.sqrt(late)*dt);
+        if(c.hp<=0){c.hp=0;h.mc=(h.mc||0)+1;g.nc++;{const cr=c.s!==h.s?OD(g,h.s)==="hutan"?kk(g,h.s,3):1.2:1;h.gold+=q[2]*h.far*(1+g.t/1500)*cr;h.xp+=q[3]*(h.role==="Jungle"?1:.7)*cr;if(cr>1.3)gold(g,h.s,34)}if(c.i===0)h.bb=g.t+LBUF,g.nb++;if(c.i===2)h.bm=g.t+LBUF,g.nb++;g.mk.push({t:g.t,x:c.x,y:c.y,i:c.i,z:c.s,h:h.s*5+h.i,g:Math.round(q[2]*h.far),curi:c.s!==h.s});if(c.s!==h.s)catat(g,h,"curi",`${h.hero} mencuri ${c.i%2?"monster hutan":c.i?"buff merah":"buff biru"}`);h.dc=g.t}}
+      else if(w){h.tg=w;w.hp-=dps*1.5*dt;h.gold+=(h.role==="Roam"?2:h.role==="Gold"?8:6.5)*emO(g,h)*h.far*dt}
+      else if(T){h.tg=T;const cover=g.W.some(w=>w.s===h.s&&D(w.x??0,w.y??0,T.x,T.y)<9)||T.base&&g.H.filter(o=>o.s===h.s&&!o.dead&&D(o.x,o.y,T.x,T.y)<11).length>2;if(cover)T.hp-=dps*1.15*(P(g,h.s)==="split"&&h.role==="EXP"?1.4:1)*(OD(g,h.s)==="split"&&h.role==="EXP"?kk(g,h.s,1.9):OD(g,h.s)==="tahan2"?.6:1)*Math.pow(late,TL.sg)*dt}
+      }
     if((h.rcl||h.mode==="mundur"&&h.mode2==="heal")&&!v&&!atB){h.rec+=dt;if(h.rec>TL.recall){h.rcl=0;h.x=B[0];h.y=B[1];h.rec=0}}
     if((g.t*10|0)%5===h.i%5){naikL(g,h);if(!h.dead)belanja(g,h)}const d=D(h.gx,h.gy,h.x,h.y);if(d>.6&&!(h.rec>2)&&!h.rcl){const q=Math.min(d,(v&&h.mode==="duel"?1.6:2.7)*dt);h.x+=(h.gx-h.x)/d*q;h.y+=(h.gy-h.y)/d*q}}
   g.W=g.W.filter(w=>w.hp>0);
+  for(const z of g.J)for(const c of z)if(c.hp<=0){if(!c.nx)c.nx=g.t+MONS[c.i][1];else if(g.t>=c.nx){c.nx=0;c.up=g.t;c.max=c.hp=MONS[c.i][0]*(1+g.t/800)}}else if(c.hp<c.max&&g.t-(c.hit??-9)>6)c.hp=Math.min(c.max,c.hp+c.max*.12*dt);
   MK.forEach((t,i)=>{t.hp=Math.max(t.hp,m0[i]-t.max*TL.cepat*dt);if(m0[i]>t.hp){if(g.t>(t.wr??-1))say(g,1-t.s,"BASE DISERANG",1,{base:1});t.wr=g.t+25;t.kena=g.t}});
   for(const t of g.T)if(t.hp<=0&&!t.down){t.down=1;const o=1-t.s;if(t.base){g.over=o;return}gold(g,o,130);say(g,o,"TURRET HANCUR",1)}
 }
 const mvp=g=>g.H.filter(h=>h.s===g.over).sort((a,b)=>(b.k*3+b.a*1.5-b.d*2+b.dmg/4000)-(a.k*3+a.a*1.5-a.d*2+a.dmg/4000))[0];
-return{TL,SMK,BRG,RAKIT,MOM,nilai,putus,coachP,KG,kuat,create,step,pos,LANES,BASE,PIT,CAMP,ROLE,total,mvp}})();
+return{ciri,hargaT,PRT,SRH,MONS,nilaiO,saranO,perintah,suruh,beda,OR,OD,TL,SMK,BRG,RAKIT,MOM,nilai,putus,coachP,KG,kuat,create,step,pos,LANES,BASE,PIT,CAMP,ROLE,total,mvp}})();
 if(typeof module!=="undefined")module.exports=Sim;
