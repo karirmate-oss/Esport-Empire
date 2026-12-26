@@ -11,5 +11,5 @@ name: Match percobaan PUBG Mobile sampai terjun
 - tapOn: "Coba satu match dulu"
 - extendedWaitUntil: { visible: "Terjun", timeout: 15000 }
 - takeScreenshot: mae-70-pubg-siap
-- tapOn: "Pabrik Tua"
+- tapOn: "Pusat Kota|Kota Tandan|Terminal Induk"
 - tapOn: "Terjun"
