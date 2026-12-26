@@ -191,6 +191,8 @@ const skor=w=>(POIN[w.pos-1]||0)+w.kill,
  bersih=p=>{const{lih,kena,oleh,sp,tj,dr,vis,g:_,...q}=p;return q},
  hasil=g=>g.W.map(w=>({i:w.i,n:w.n,me:w.me,pos:w.pos,kill:w.kill,pp:POIN[w.pos-1]||0,poin:skor(w),dm:Math.round(w.P.reduce((n,p)=>n+p.dm,0)),kc:w.P.reduce((n,p)=>n+p.kc,0),as:w.P.reduce((n,p)=>n+p.as,0),rv:w.P.reduce((n,p)=>n+p.rvv,0),sv:Math.round(w.th||g.t),P:w.P.map(p=>({...bersih(p),rt:rapor(p,w)}))})).sort((a,b)=>a.pos-b.pos);
 const LK=.25,main=(T,seed,mp)=>{const g=create(T,seed,mp);for(let i=0;i<9000&&!g.over;i++)step(g,LK);return g};
+// hasil cepat untuk lobi yang tidak ditonton: sebaran posisi dan kill meniru hasil mesin penuh (diukur dari 420 match)
+const KPS=[11.5,7.4,6.3,5.3,4.5,4.15,3.5,3.05,2.35,2.15,1.82,1.52,1.37,1.05,.83,.48],kilat=(k,seed)=>{const R=acak(seed),m=k.reduce((a,b)=>a+b,0)/k.length;return k.map((o,i)=>[o*.052-Math.log(-Math.log(R()*.9998+.0001)),i,o]).sort((a,b)=>b[0]-a[0]).map(([,i,o],j)=>{const u=KPS[j]*Math.exp((o-m)*.016),v=u*(1+(R()+R()+R()-1.5)*(.62+j*.045));return{i,pos:j+1,kill:Math.max(0,Math.round(v)),pp:POIN[j]||0,get poin(){return this.pp+this.kill}}})};
 const saranT=P0=>{const P=P0.map(lengkap);return GAYA.map(k=>[P.reduce((n,p)=>n+rt(p,TKA[k])-rt(p,SENI),0)/P.length+(k==="seimbang"?1:0),k]).sort((a,b)=>b[0]-a[0])};
-return{tpt:k=>(PLU[k]||PLU.sawit).t,URUT,PLU,nama:k=>PLU[k]?.n||"",TL,LDG,SJT,ZN,POIN,GAYA,TAK,TKA,KEL,ROLE,SENI,LK,rt,lengkap,nilai,saranT,create,step,hasil,skor,main,air,lind,jalur,L,hidup,objek:k=>(PLU[k]||PLU.sawit).o}})();
+return{tpt:k=>(PLU[k]||PLU.sawit).t,URUT,PLU,nama:k=>PLU[k]?.n||"",TL,LDG,SJT,ZN,POIN,GAYA,TAK,TKA,KEL,ROLE,SENI,LK,rt,lengkap,nilai,saranT,kilat,create,step,hasil,skor,main,air,lind,jalur,L,hidup,objek:k=>(PLU[k]||PLU.sawit).o}})();
 if(typeof module!=="undefined")module.exports=BR;
