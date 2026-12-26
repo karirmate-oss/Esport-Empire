@@ -48,3 +48,4 @@ Pusat klub (`T.pusat`) adalah halaman utama: kartu 4 divisi, jadwal gabungan, ur
 Halaman Tim (`T.roster`): tab Pemain, Latihan (`latihV`), Scouting, Coach dan staf (`coachV`), Akademi. Fokus individu ada di panel pemain (`fokV`), perubahan atribut dicatat `catatP`. Uji `tes/tim_layar.py <folder>`.
 Keseimbangan kasta: `BNT` (sebaran kekuatan klub), `sebar`, `tolk`, klausul degradasi di `promDeg`. Ukur dengan `tes/karier_cepat.py <karier> <musim> <kasta awal> pasif|aktif|main`.
 Battle royale: mesin `game/br.js`, tampilan `game/brui.js`, medan `game/medan.js` (dari `alat/aset_br.py`). Uji `node tes/br.js`, `tes/br_layar.py <folder>`.
+Negosiasi bertahap ada di `game/app.js` bagian "negosiasi bertahap" (`G.tf`). Uji: `tes/nego_layar.py <folder>`, `tes/batas_transfer.py`.

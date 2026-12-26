@@ -72,8 +72,9 @@ with P() as p:
     muat(KJ+'G.uang=50;const c=JSON.parse(JSON.stringify(G.pl[0]));c.id=778;c.n="Ganti";c.role=3;c.kb="";c.age=20;c.nb=0;G.mk.unshift(c)',s0)
     g.click('[data-a=cari]');g.click('[data-a=sel][data-v="778"]');g.click('[data-a=buy]')
     for _ in range(6):
-        if g.locator('.ng .go:not([disabled])').count():g.click('.ng .go')
-    x=G();print('beli:',any(y['id']==778 for y in x['pl']));ok();g.click('.rl [data-v=home]');print('terisi otomatis:',G()['line'][3]==778)
+        if g.locator('.nfr [data-ok]:not([disabled])').count():g.click('.nfr [data-ok]')
+    x=G();print('nego dikirim:',[(n['p']['id'],n['st']) for n in x['tf']]);ok();assert x['tf'] and not any(y['id']==778 for y in x['pl'])
+    muat('delete G.kj;const n=G.tf[0];n.st="d";n.d=2;n.g=n.p.gaji;n.w=(G.mus-1)*24+Math.floor(G.wk)+1;',__import__("json").dumps(x));pekan(1);x=G();print('terisi setelah tanggal bergabung:',x['line'][3]==778);assert x['line'][3]==778
     # 5. kompetisi resmi dengan lubang: diskualifikasi
     muat(KJ+'G.reg.micc=1;G.lok=[];G.wk=7;G.rep=20;G.fans=1000;',s0);a=G();g.wait_for_timeout(80)
     q=g.locator('.rs1 [data-a=mulai]');print('tombol mulai',q.count(),'pekan',a['wk'])

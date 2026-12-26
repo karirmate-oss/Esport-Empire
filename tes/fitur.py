@@ -12,7 +12,7 @@ with P() as p:
     for q in('[data-a=new]','[data-a=rec]','[data-a=fill]'):c(q)
     s('rekrut');c('[data-a=begin]')
     ubah('G.uang=90;G.fans=4000;G.pl[0].kt=1;G.wk=2');s('home');c('[data-a=rn]')
-    c('.rl [data-v=roster]');s('roster');c('[data-a=dt][data-v=s]');s('profil');c('[data-a=dt][data-v=r]');s('rapor kosong');c('[data-a=knt]');s('nego');c('[data-f="-1"]');c('[data-f="-1"]');c('[data-f="-1"]');c('[data-ok]');s('tawar balik')
+    c('.rl [data-v=roster]');s('roster');c('[data-a=dt][data-v=s]');s('profil');c('[data-a=dt][data-v=r]');s('rapor kosong');c('[data-a=knt]');s('nego');c('[data-y^="f,-"]');c('[data-ok]');s('menunggu jawaban')
     while g.locator('#mo').count():c('#mo .go');g.wait_for_timeout(60)
     s('sesudah nego')
     c('[data-a=sub][data-v=tr]');c('[data-a=dt][data-v=s]');s('bursa belum dipantau');c('[data-a=pnt]');s('bursa terpantau');c('[data-a=sub][data-v=co]');s('coach');c('[data-a=sub][data-v=sf]');c('[data-a=stf] >> nth=0');s('staf')
@@ -42,11 +42,11 @@ with P() as p:
     # pinjam dan pinjamkan
     ubah('delete G.kj;G.mk.forEach(p=>{if(p.kb)p.kb="Kos Putra 12"})')
     while g.locator('#mo').count():c('#mo .go');g.wait_for_timeout(60)
-    c('.rl [data-v=roster]');c('[data-a=sub][data-v=tr]');c('[data-a=fl][data-v=k]');c('tr:has(.kb1):nth-child(3)');c('[data-a=pinjam]');s('pinjam');c('#mo .go');s('pinjaman di roster')
+    c('.rl [data-v=roster]');c('[data-a=sub][data-v=tr]');c('[data-a=fl][data-v=y]');c('tr:has(.lkk) >> nth=0');c('[data-a=pinjam]');s('pinjam');c('#mo .go');s('pinjaman diajukan')
     c('[data-a=sub][data-v=tr]');g.evaluate(f'()=>{{const G=JSON.parse(localStorage["{K}"]);window._n=G.pl.length}}')
     c('[data-a=fl][data-v=b]');c('[data-a=buy]')
     for _ in range(4):
-        if g.locator('.ng .go:not([disabled])').count():c('.ng .go')
+        if g.locator('.nfr [data-ok]:not([disabled])').count():c('.nfr [data-ok]')
     while g.locator('#mo').count():c('#mo .go');g.wait_for_timeout(60)
     c('.rl [data-v=roster]')
     if g.locator('tr:has(.pil:text("Cadangan"))').count()>1:

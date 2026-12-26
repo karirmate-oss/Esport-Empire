@@ -19,6 +19,18 @@ name: Roster, pemain, Liga, dan profil klub
 - tapOn: "Coach dan staf"
 - extendedWaitUntil: { visible: "Pelamar.*", timeout: 15000 }
 - takeScreenshot: mae-33-staf
+- tapOn: "Klub lain.*"
+- takeScreenshot: mae-35-staf-klub
+- tapOn: "Scouting"
+- tapOn: "Status"
+- tapOn: "Tanpa klub"
+- takeScreenshot: mae-36-bebas
+- tapOn: { text: "Nego", index: 1, optional: true }
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: mae-37-kontrak
+- tapOn: { text: "Kirim tawaran", optional: true }
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: mae-38-nego
 - tapOn: "Akademi"
 - takeScreenshot: mae-32-akademi
 - tapOn: "Liga"

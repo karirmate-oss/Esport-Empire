@@ -10,11 +10,13 @@ for a,b in(('let galat=0;const draw=()=>{','let galat=0,draw=()=>{'),('const ser
 i=s.rindex('\n}');s=s[:i]+'\nwindow.__E=x=>eval(x);'+s[i:];open(d+'/g/app.js','w').write(s)
 JS=r'''(mode,MS,T0,OV)=>{draw=()=>{};save=()=>{};const main=mode==="main",akt=mode!=="pasif";if(main)serah=()=>-.02;const log2=[],M=[];
 const ok=()=>{for(let i=0;i<9;i++){const m=document.getElementById("mo");if(!m)return;const b=[...m.querySelectorAll("button")];(m.querySelector(".go")||b.at(-1)).click();document.getElementById("mo")===m&&m.remove()}};
-const nego1=()=>{for(let i=0;i<5;i++){const g=document.querySelector(".ng .go:not([disabled])");if(!g)break;g.click()}document.querySelector(".ng [data-batal]")?.click();ok()};
+// kirim formulir tawaran yang terbuka, naikkan sampai peluangnya besar
+const kirimF=()=>{for(let i=0;i<40;i++){const q=document.querySelector(".nfr .pil");if(!q||/besar/.test(q.textContent))break;document.querySelector('.nfr [data-y^="f,0"]').click()}const b=document.querySelector(".nfr [data-ok]:not([disabled])");(b||document.querySelector(".nfr [data-batal]"))?.click();const m=document.getElementById("mo");if(m)m.remove()},nego1=()=>{if(document.querySelector(".nfr"))kirimF();else ok()};
+const urus=()=>{for(const n of[...G.tf]){if(!["kj","m","pj","ok"].includes(n.st))continue;X.ngj({v:n.p.id});if(document.querySelector(".nfr"))kirimF()}document.querySelectorAll("#mo").forEach(m=>m.remove())};
 document.querySelectorAll("#mo").forEach(m=>m.remove());
 X.new&&X.new({});X.rec?.({});X.fill?.({});X.begin({});ok();
 if(T0){G.tier=T0;G.mus=T0===2?2:1;const o=+OV||[0,60,74][T0];G.pl.forEach(p=>{for(const a of["mek","mak","lan","tf"])p[a]=cl(o+ri(-3,3));p.pot=Math.min(95,o+ri(8,18));p.age=ri(18,22)});G.uang=[0,50,230][T0]+(T0?UK.naik[T0]:0)*.3;G.rep=[1,22,60][T0];G.fans=[120,5000,60000][T0];Object.assign(G.co,mkc(...[[0,0],[42,50],[60,68]][T0]));bursaS();fresh()}
-G.rn="gilir";const A0=()=>avg(inti());let lm=G.mus,rek=0,rw=-1,sp=-1;const row={};log2.push(["awal",G.mus,G.tier,A0(),Math.round(G.uang)]);
+G.rn="gilir";const A0=()=>avg(inti());let nb=0,lm=G.mus,rek=0,rw=-1,sp=-1;const row={};log2.push(["awal",G.mus,G.tier,A0(),Math.round(G.uang)]);
 for(let it=0;it<9000;it++){ok();namaiLiga();pasMeta();if(G.line)isi();if(G.ow?.pc){log2.push(["dipecat",G.mus]);break}
  if(G.kj)delete G.kj;
  if(G.mus!==lm){const f=G.finL?.k||{},v=Object.values(f);log2.push(["musim",G.mus,G.tier,A0(),Math.round(G.uang),Math.round(v.filter(x=>x>0).reduce((a,b)=>a+b,0)),Math.round(-v.filter(x=>x<0).reduce((a,b)=>a+b,0)),G.rep]);lm=G.mus;rek=0;if(lm>=MS+(T0===2?2:1))break}
@@ -22,19 +24,21 @@ for(let it=0;it<9000;it++){ok();namaiLiga();pasMeta();if(G.line)isi();if(G.ow?.p
  if(!G.free){X.season();continue}
  const w=absw();
  if(!penuh()){const c=G.pl.find(p=>!G.line.includes(p.id));const k=kos()[0];const b=G.mk.filter(p=>p.role===k&&p.age>17&&hrg(p)<=G.uang&&!tolk(p)).sort((a,b)=>ovr(b)-ovr(a))[0];if(c&&c.role===k){S.sel=c.id;X.line()}else if(b&&tot()<8){S.sel=b.id;X.buy();nego1();const p=G.pl.find(x=>x.id===b.id);if(p&&!G.line.includes(p.id)){S.sel=p.id;X.line();ok()}}if(!penuh()&&!G.drt){X.drt();ok()}}
- if(w!==rw){rw=w;
+ if(w!==rw){rw=w;urus();
+  // pemain baru yang sudah datang langsung menggantikan yang lebih lemah
+  for(const q of[...G.pl])if(!G.line.includes(q.id)){const y=G.pl.find(p=>p.id===G.line[q.role]);if(y&&ovr(q)>ovr(y)+3){S.sel=q.id;X.line();ok();rek++;if(!y.pj&&tot()>6&&G.pl.includes(y)){S.sel=y.id;X.sell();ok()}}}
   for(const p of G.pl)if(p.kt===1&&!p.pj&&wk()>=10&&!(p.nb>w)){S.sel=p.id;X.knt();nego1()}
   if(!G.pl.some(p=>p.fo)||w%6===0)G.pl.forEach(p=>p.fo=bhP(p)<70?"bhs":["mek","mak","lan","tf"].sort((a,b)=>p[a]-p[b])[0]);
   if(w%3===0){for(let t=1;t<6;t++){S.st1=t;X.sponA()}for(const o of[...G.twr].sort((a,b)=>nilS(SD[b.id],b.k)-nilS(SD[a.id],a.k))){X.twt({v:o.id});const b=[...document.querySelectorAll("#mo button")].find(x=>/Terima/.test(x.textContent));if(b)b.click();ok()}}
   const cad=rutN()*7+(G.tier===0&&!G.reg.micc?6:0);
-  if(rek<(akt?3:2)&&G.uang>[15,40,200][G.tier]){const c=G.mk.filter(x=>x.age>17&&hrg(x)<G.uang-cad&&!tolk(x)&&!(x.nb>w)&&tot()<8).map(x=>[x,G.pl.find(p=>p.id===G.line[x.role])]).filter(([x,y])=>y&&ovr(x)>ovr(y)+4).sort((a,b)=>(ovr(b[0])-ovr(b[1]))-(ovr(a[0])-ovr(a[1])))[0];if(c){S.sel=c[0].id;X.buy();nego1();const p=G.pl.find(x=>x.id===c[0].id);if(p){rek++;S.sel=p.id;X.line();ok();const y=c[1];if(!y.pj&&tot()>6){S.sel=y.id;X.sell();ok()}}}}
-  if(akt){for(const k in STF)if(!G.sf[k]){const c=G.sc.filter(c=>c.k===k&&c.val<G.uang-cad).sort((a,b)=>b.lv-a.lv)[0];if(c&&["fis","ana","psi"].includes(k)){X.stf({v:c.id});ok()}}
-   const c=G.cm.filter(c=>c.val<(G.uang-cad)*.5&&covr(c)>covr(G.co)+7).sort((a,b)=>covr(b)-covr(a))[0];if(c){X.hire({v:c.id});ok()}
+  if(rek<(akt?3:2)&&G.uang>[15,40,200][G.tier]){const c=asal().filter(x=>x.age>17&&hrg(x)*1.3<G.uang-cad&&!tolk(x)&&!blk(x)&&tot()<8).map(x=>[x,G.pl.find(p=>p.id===G.line[x.role])]).filter(([x,y])=>y&&ovr(x)>ovr(y)+4).sort((a,b)=>(ovr(b[0])-ovr(b[1]))-(ovr(a[0])-ovr(a[1])))[0];if(c){S.sel=c[0].id;if(!G.tf.some(n=>n.j==="b")){X.buy();nego1();if(tfO(c[0].id))nb++}}}
+  if(akt){for(const k in STF)if(!G.sf[k]&&!G.tf.some(n=>n.j==="s"&&n.p.k===k)){const c=G.sc.filter(c=>c.k===k&&c.val<G.uang-cad).sort((a,b)=>b.lv-a.lv)[0];if(c&&["fis","ana","psi"].includes(k)){X.stf({v:c.id});document.querySelector('#mo .go')?.click();document.querySelectorAll('#mo').forEach(m=>m.remove())}}
+   const c=G.cm.filter(c=>c.val<(G.uang-cad)*.5&&covr(c)>covr(G.co)+7&&!G.tf.some(n=>n.j==="c")).sort((a,b)=>covr(b)-covr(a))[0];if(c){X.hire({v:c.id});document.querySelector('#mo .go')?.click();document.querySelectorAll('#mo').forEach(m=>m.remove())}
    if(G.rl<5&&rlB()<(G.uang-cad)*.4){X.fac?.({});ok()}
    for(const p of inti())for(const s of["hp","hs","cl","kr","mj"]){const n=brg(p,s),v=x=>Array.isArray(GI[x].v)?GI[x].v[0]:GI[x].v,b=Object.values(GI).filter(x=>x.s===s&&!kurR(x)&&hgG(x)<(G.uang-cad)*.06&&(!n||n.c<25||v(x.n)>v(n.n)*1.3)).sort((a,b)=>v(b.n)-v(a.n))[0];if(b){S.gp=p.id;X.beli({v:b.n})}}}
  }
  if(G.tier===0&&!G.reg.micc&&!G.dn.micc&&G.uang>=FEE.micc&&wk()<=SCH[G.mus%2].micc){X.daftar({v:"micc"});ok()}
- const du=due();if(du&&penuh()){X.mulai({v:du.id});ok();if(live())continue}
+ if(G.tf.length>9)log2.push(["galat","nego menumpuk"]);const du=due();if(du&&penuh()){X.mulai({v:du.id});ok();if(live())continue}
  if(G.tier===0&&!G.main&&G.lok.length&&penuh()&&inti().every(p=>p.sta>45)){const i=G.lok.map((e,i)=>[e,i]).filter(([e])=>e.fee<=G.uang&&e.hi<=A0()+9).sort((a,b)=>b[0].p1-a[0].p1)[0];if(i){X.lokal({v:i[1]});ok();if(live())continue}}
  const wm=G.wk,mm=G.mus;X.pekan({});ok();if(G.wk===wm&&G.mus===mm){log2.push(["macet",G.mus,G.wk,due()?.id,penuh()]);G.wk++}
 }
