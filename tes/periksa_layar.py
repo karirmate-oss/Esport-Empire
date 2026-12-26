@@ -44,7 +44,7 @@ with P() as p:
             g.click('[data-a=begin]')
             if js:g.evaluate('([k,j])=>{const G=JSON.parse(localStorage[k]);delete G.kj;new Function("G",j)(G);localStorage[k]=JSON.stringify(G)}',[K,js]);g.reload();g.click('[data-a=cont]')
             f('pusat');t('.rl [data-v=jadwal]');f('jadwal');t('.rl [data-v=pusat]');t('.rl [data-v=home]');f('home')
-            for v in('pl','tr','co','sf','ak'):
+            for v in('pl','tr','co','ak'):
                 t('.rl [data-v=roster]')
                 if v!='pl':t(f'[data-a=sub][data-v={v}]')
                 f('roster_'+v)
@@ -54,9 +54,9 @@ with P() as p:
             for v in'trd':t(f'[data-a=lv][data-v={v}]');f('liga_'+v)
             t('[data-a=klb]');f('klub_popup')
             t('.rl [data-v=match]');f('match_kosong');t('.rl [data-v=menu]');f('menu')
-            for v in'latihan meta hero taktik fasilitas gear siaran timnas kas sponsor pemilik panduan trofi riwayat klub'.split():
+            for v in'meta hero taktik fasilitas gear siaran timnas kas sponsor pemilik panduan trofi riwayat klub'.split():
                 t('.rl [data-v=menu]',f'.mg4 [data-a=sub][data-v={v}]');f('m_'+v)
-            for v in('ind','scr'):t('.rl [data-v=menu]','.mg4 [data-a=sub][data-v=latihan]',f'[data-a=ltb][data-v={v}]');f('latihan_'+v)
+            for v in('tim','scr'):t('.rl [data-v=roster]','[data-a=sub][data-v=lt]',f'[data-a=ltb][data-v={v}]');f('latihan_'+v)
             for v in'tg':t('.rl [data-v=menu]','.mg4 [data-a=sub][data-v=gear]',f'[data-a=gv][data-v={v}]');f('gear_'+v)
             if nm!='amatir':
                 t('.rl [data-v=home]');

@@ -45,3 +45,4 @@ Keuangan: semua skala uang per kelas ada di `UK` (game/app.js), ukur dengan `SPO
 Daftar turnamen (Liga, Turnamen): kompetisi yang tidak diikuti pemain dimainkan antar AI (`mainAI`), uji `tes/daftar_turnamen.py <folder>`.
 Format kompetisi: MICC dan MDL liga satu putaran (16 tim), MPL dua putaran, turnamen lain fase grup 4 tim. Sistem gugur hanya di playoff dan turnamen lokal. Uji `node tes/liga.js`.
 Pusat klub (`T.pusat`) adalah halaman utama: kartu 4 divisi, jadwal gabungan, urusan klub, dan tombol Pekan depan. `diPusat()` menentukan rel kiri, `KSB` daftar menu milik klub. Uji `tes/pusat_layar.py <folder>`; `tes/alur.py` menyesuaikan klik tes lama dengan alur ini.
+Halaman Tim (`T.roster`): tab Pemain, Latihan (`latihV`), Scouting, Coach dan staf (`coachV`), Akademi. Fokus individu ada di panel pemain (`fokV`), perubahan atribut dicatat `catatP`. Uji `tes/tim_layar.py <folder>`.

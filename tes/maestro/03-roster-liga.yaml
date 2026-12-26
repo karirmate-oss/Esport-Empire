@@ -7,15 +7,18 @@ name: Roster, pemain, Liga, dan profil klub
 - extendedWaitUntil: { visible: "Pekan depan", timeout: 20000 }
 - tapOn: "Mobile Legends, divisi aktif.*"
 - extendedWaitUntil: { visible: "Ke Pusat|Istirahat.*", timeout: 15000 }
-- tapOn: "Roster"
+- tapOn: "Tim"
 - tapOn: "Profil"
 - extendedWaitUntil: { visible: "Upload foto", timeout: 15000 }
+- tapOn: "Latihan"
+- extendedWaitUntil: { visible: "Fokus semua pemain", timeout: 15000 }
+- takeScreenshot: mae-30-latihan
 - tapOn: "Scouting"
-- extendedWaitUntil: { visible: "Tanpa klub.*", timeout: 15000 }
+- extendedWaitUntil: { visible: ".*pantauan tersisa", timeout: 15000 }
 - takeScreenshot: mae-31-scouting
-- tapOn: "Coach"
-- tapOn: "Staf"
-- extendedWaitUntil: { visible: "Pelamar", timeout: 15000 }
+- tapOn: "Coach dan staf"
+- extendedWaitUntil: { visible: "Pelamar.*", timeout: 15000 }
+- takeScreenshot: mae-33-staf
 - tapOn: "Akademi"
 - takeScreenshot: mae-32-akademi
 - tapOn: "Liga"

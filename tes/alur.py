@@ -6,7 +6,13 @@ KSB=("kas","sponsor","klub","pemilik","fasilitas","trofi","riwayat")
 def _click(self,sel,**a):
     m=re.search(r"\[data-a=sub\]\[data-v=\"?(\w+)",sel)
     if m and m[1] in KSB and not self.locator("#mo").count():
-        ke_pusat(self);_k(self,".rl [data-v=klub]");return _k(self,f".tabs [data-a=sub][data-v={m[1]}]",**a)
+        ke_pusat(self);_k(self,".rl [data-v=%s]"%(m[1] if m[1] in("kas","sponsor") else "klub"))
+        if m[1] in("kas","sponsor"):return
+        return _k(self,f".tabs [data-a=sub][data-v={m[1]}]",**a)
+    if m and m[1]=="latihan" and not self.locator("#mo").count():
+        ke_divisi(self);_k(self,".rl [data-v=roster]");return _k(self,"[data-a=sub][data-v=lt]",**a)
+    if m and m[1]=="sf":return _k(self,"[data-a=sub][data-v=co]",**a)
+    if re.search(r"data-a=fl[u]?\]",sel):return self.evaluate("s=>document.querySelector(s).click()",sel.split(" >>")[0])
     if not self.locator("#mo").count() and self.locator(".sh").count():
         if self.locator(".shp").count() and any(f".rl [data-v={v}]" in sel for v in("home","roster","liga","match","menu")) or self.locator(".psw").count() and any(x in sel for x in("[data-a=mulai]","[data-a=lokal]","[data-a=daftar]","[data-a=train]","[data-a=kelat]","[data-a=retri]")):
             _k(self,".rl [data-v=pusat]") if not self.locator(".pkm").count() else None;_k(self,".pkm")

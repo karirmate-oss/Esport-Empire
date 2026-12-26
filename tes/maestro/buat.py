@@ -35,9 +35,9 @@ tulis("01-karier-baru.yaml", "Karier baru sampai Home", [
     tap("Pilih otomatis"), foto("03-rekrut"), tap("Mulai karier"), tunggu("Pekan depan", 20000), foto("04-home")])
 
 KLUB = [("Lemari trofi", "Trofi lokal"), ("Riwayat", "Kabar klub"), ("Identitas klub", "Ke menu utama"), ("Pemilik", "Target musim.*"),
-        ("Ruang Latihan", "Level 2.*"), ("Keuangan", "Biaya rutin per pekan"), ("Sponsor", "Slot sponsor")]
+        ("Ruang Latihan", "Level 2.*"), ("Keuangan", "Rutin tiap pekan"), ("Sponsor", "Slot sponsor")]
 MENU = [("Jalan ke pro", "Tips main"), ("Hero", "Cocok.*"), ("Taktik", "Kuasai Turtle.*"), ("Gear", "Headset.*"),
-        ("Latihan", "Latihan tim.*"), ("Meta musim ini", ".*Kesiapan.*")]
+        ("Meta musim ini", ".*Kesiapan.*")]
 L = list(LANJUT) + [tap("PUBG Mobile, terkunci"), tunggu("Mengerti", 8000), tap("Mengerti"), tap("Kalender"), tunggu("Kalender semua divisi", 8000), foto("20-kalender"), tap("Klub")]
 for i, (t, c) in enumerate(KLUB):
     L += [tap(t), tunggu(c, 10000), foto(f"2{i + 1}-klub")]
@@ -48,8 +48,9 @@ L += ["- back", tunggu("Jalan ke pro.*", 8000), "- back", tunggu("Istirahat.*", 
 tulis("02-semua-menu.yaml", "Semua halaman Menu bisa dibuka dan kembali", L)
 
 tulis("03-roster-liga.yaml", "Roster, pemain, Liga, dan profil klub", LANJUT + DIV + [
-    tap("Roster"), tap("Profil"), tunggu("Upload foto"), tap("Scouting"), tunggu("Tanpa klub.*"), foto("31-scouting"),
-    tap("Coach"), tap("Staf"), tunggu("Pelamar"), tap("Akademi"), foto("32-akademi"), tap("Liga"),
+    tap("Tim"), tap("Profil"), tunggu("Upload foto"), tap("Latihan"), tunggu("Fokus semua pemain"), foto("30-latihan"),
+    tap("Scouting"), tunggu(".*pantauan tersisa"), foto("31-scouting"),
+    tap("Coach dan staf"), tunggu("Pelamar.*"), foto("33-staf"), tap("Akademi"), foto("32-akademi"), tap("Liga"),
     tap("Top region"), tunggu("Indonesia"), tap("Top dunia"), tunggu("Undangan turnamen"),
     foto("33-internasional"), '- tapOn: { text: "MPL", index: 0 }', tunggu("Prestasi"), foto("34-profil-klub"),
     "- back", '- assertNotVisible: "Prestasi"'])

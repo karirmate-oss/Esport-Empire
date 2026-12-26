@@ -28,7 +28,7 @@ name: Semua halaman Menu bisa dibuka dan kembali
 - extendedWaitUntil: { visible: "Level 2.*", timeout: 10000 }
 - takeScreenshot: mae-25-klub
 - tapOn: "Keuangan"
-- extendedWaitUntil: { visible: "Biaya rutin per pekan", timeout: 10000 }
+- extendedWaitUntil: { visible: "Rutin tiap pekan", timeout: 10000 }
 - takeScreenshot: mae-26-klub
 - tapOn: "Sponsor"
 - extendedWaitUntil: { visible: "Slot sponsor", timeout: 10000 }
@@ -54,13 +54,9 @@ name: Semua halaman Menu bisa dibuka dan kembali
 - extendedWaitUntil: { visible: "Headset.*", timeout: 10000 }
 - takeScreenshot: mae-103-menu
 - tapOn: "Menu"
-- tapOn: "Latihan.*"
-- extendedWaitUntil: { visible: "Latihan tim.*", timeout: 10000 }
-- takeScreenshot: mae-104-menu
-- tapOn: "Menu"
 - tapOn: "Meta musim ini.*"
 - extendedWaitUntil: { visible: ".*Kesiapan.*", timeout: 10000 }
-- takeScreenshot: mae-105-menu
+- takeScreenshot: mae-104-menu
 - back
 - extendedWaitUntil: { visible: "Jalan ke pro.*", timeout: 8000 }
 - back

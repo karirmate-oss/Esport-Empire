@@ -13,8 +13,8 @@ with P() as p:
     print('negara',J('return G.ng'),'pemain',J('return G.pl.map(p=>p.n+" "+p.ng)'));print('tim per region (MPL,MDL,amatir):',J('const R={ID:0,PH:1,MY:2,SG:2,KH:3,TH:3,MM:3,SA:4,AE:4,EG:4,TR:4,RU:4,US:5,BR:5,CN:5},o=Array.from({length:6},()=>[0,0,0]);G.rk.forEach(t=>o[R[t.ng]][t.t-1]++);return o'),'simpanan',g.evaluate('k=>localStorage[k].length',K))
     g.click('.rl [data-v=menu]');n('06menu');po('menu')
     g.click('[data-a=sub][data-v=latihan]');n('07tim');po('tim');u0=J('return[G.uang,G.ses]');g.click('[data-a=train][data-v=str]');print('uang dan sesi sebelum/sesudah latihan',u0,J('return[G.uang,G.ses]'))
-    g.click('[data-a=ltb][data-v=ind]');g.locator('[data-a=fok][data-v=met]').first.click();n('08individu');po('individu');print('fokus',J('return G.pl.map(p=>p.fo)'))
-    g.click('[data-a=ltb][data-v=scr]');n('09scrim');A=g.locator('[data-a=ajak]:not([disabled])');jw=0
+    g.click('[data-a=selT] >> nth=0');g.locator('[data-a=fok][data-v=met]').first.click();n('08individu');po('individu');print('fokus',J('return G.pl.map(p=>p.fo)'))
+    g.click('[data-a=sub][data-v=lt]');g.click('[data-a=ltb][data-v=scr]');n('09scrim');A=g.locator('[data-a=ajak]:not([disabled])');jw=0
     for _ in range(7):
         A=g.locator('[data-a=ajak]:not([disabled])')
         if not A.count():break
