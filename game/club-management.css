@@ -1,0 +1,290 @@
+/*
+ * Esports Empire - management UI only.
+ * Layered after the shared stylesheet so match HUD, draft, BR,
+ * competition palette tokens and simulation code remain untouched.
+ * Applies only to club/ML management screens, never .tmu or live views.
+ */
+#mg .sh:is(.shp,.shd):not(:has(>.ct2:is(.tmu,.msv))) {
+  --club-panel: #263946;
+  --club-panel-deep: #1d2d39;
+  --club-line: #a9bac725;
+  --club-line-soft: #a9bac716;
+  --club-text-secondary: #afc0cb;
+}
+
+/* Preserve the club's own accent and header; improve navigation hierarchy. */
+#mg .sh:is(.shp,.shd):not(:has(>.ct2:is(.tmu,.msv))) > .rl {
+  gap: 2px;
+  padding-right: 5px;
+  border-right-color: #a9bac71b;
+}
+#mg .sh:is(.shp,.shd):not(:has(>.ct2:is(.tmu,.msv))) > .rl button {
+  border-radius: 0 5px 5px 0;
+}
+#mg .sh:is(.shp,.shd):not(:has(>.ct2:is(.tmu,.msv))) > .rl button[aria-current=page] {
+  background: color-mix(in srgb,var(--c) 34%,#1a2935) !important;
+  border-radius: 0 5px 5px 0;
+}
+#mg .sh:is(.shp,.shd):not(:has(>.ct2:is(.tmu,.msv))) > .rl button:focus-visible {
+  outline-offset: -2px;
+}
+#mg .sh:is(.shp,.shd):not(:has(>.ct2:is(.tmu,.msv))) > .tb .nm1 {
+  min-width: 0;
+  overflow: hidden;
+}
+#mg .sh:is(.shp,.shd):not(:has(>.ct2:is(.tmu,.msv))) > .tb .nm1 :is(b,small) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#mg .sh:is(.shp,.shd):not(:has(>.ct2:is(.tmu,.msv))) > .tb .kp {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Flat, restrained management surfaces (not all shared cards). */
+#mg .sh:is(.shp,.shd):not(:has(>.ct2:is(.tmu,.msv))) > .ct2:is(.psw,.hm,.ro,.mn1) > .bxx,
+#mg .shp > .ct2 .qk > .qkp,
+#mg .shp > .ct2 .qks,
+#mg .shp > .ct2 .qi > .bxx,
+#mg .shd > .ct2.ro > .sc2 {
+  background: var(--club-panel,#263946) !important;
+  border: 1px solid var(--club-line,#a9bac725) !important;
+  border-radius: 7px;
+  box-shadow: none !important;
+}
+#mg .sh:is(.shp,.shd) > .ct2:is(.psw,.hm,.ro,.mn1) h2::before,
+#mg .shp > .ct2 .qk h2::before {
+  box-shadow: none;
+}
+
+/* Club hub: division artwork stays; frame and secondary actions are quieter. */
+#mg .shp > .psw .pkd > button {
+  border-radius: 7px;
+  box-shadow: none !important;
+}
+#mg .shp > .psw .pwj,
+#mg .shp > .psw .pwu {
+  padding: 10px 13px !important;
+}
+#mg .shp > .psw .pjr {
+  flex: 1 1 0;
+  border-top-color: var(--club-line-soft);
+}
+#mg .shp > .psw .pjr em {
+  color: var(--club-text-secondary) !important;
+}
+#mg .shp > .psw .pur {
+  border-top-color: var(--club-line-soft) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Home: reserve a fixed header and five equal rows so names and role icons
+   don't cross the dividers. Missing player slots retain their actions. */
+#mg .shd > .hm > .bxx:nth-child(2) {
+  display: grid;
+  grid-template-rows: 24px repeat(5,minmax(0,1fr));
+  padding: 8px 11px !important;
+  gap: 0;
+}
+#mg .shd > .hm > .bxx:nth-child(2) > .hh {
+  margin: 0 0 2px;
+  min-height: 0;
+}
+#mg .shd > .hm .li:not(.ksg) {
+  height: auto !important;
+  min-height: 0;
+  grid-template-columns: 27px minmax(0,1fr) minmax(72px,92px) 28px !important;
+  gap: 6px !important;
+  border-color: var(--club-line-soft);
+  padding: 1px 0 !important;
+}
+#mg .shd > .hm .li:not(.ksg) > span:nth-child(2) {
+  min-width: 0;
+  display: grid;
+  align-content: center;
+  gap: 1px;
+  overflow: hidden;
+}
+#mg .shd > .hm .li:not(.ksg) > span:nth-child(2) > b {
+  font-size: 12.5px;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+}
+#mg .shd > .hm .li:not(.ksg) .ro1 {
+  font-size: 10.5px;
+  line-height: 1.05;
+  gap: 3px;
+}
+#mg .shd > .hm .li:not(.ksg) .ro1 .gi.rk {
+  width: 12px;
+  height: 12px;
+  margin: 0;
+  vertical-align: 0;
+}
+#mg .shd > .hm .li:not(.ksg) .stm.st2 {
+  grid-template-columns: 51px minmax(0,1fr) !important;
+  gap: 3px;
+}
+#mg .shd > .hm .li:not(.ksg) .stm.st2 small {
+  font-size: 10.5px !important;
+  line-height: 1;
+  color: var(--club-text-secondary);
+}
+#mg .shd > .hm .li:not(.ksg) > .ob {
+  font-variant-numeric: tabular-nums;
+  border-radius: 5px;
+}
+#mg .shd > .hm .li.ksg {
+  height: auto !important;
+  min-height: 0;
+  border-color: var(--club-line-soft);
+}
+#mg .shd > .hm .tr button {
+  border-radius: 6px;
+  background: var(--club-panel-deep) !important;
+  border-color: var(--club-line-soft) !important;
+  box-shadow: none !important;
+}
+#mg .shd > .hm .tr button:disabled {
+  opacity: .64;
+}
+#mg .shd > .hm .tr button .ikb {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+}
+#mg .shd > .hm .tr button .ikb .gi {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+#mg .shd > .hm .srn {
+  border-radius: 0;
+  border-top: 1px solid var(--club-line);
+  background: transparent;
+}
+#mg .shd > .hm .srn small {
+  color: var(--club-text-secondary);
+}
+
+/* Roster and scouting: one stable table surface, clear selected player. */
+#mg .shd > .ro > .sc2 {
+  overflow: auto;
+  scrollbar-width: thin;
+  font-variant-numeric: tabular-nums;
+}
+#mg .shd > .ro > .sc2 th {
+  background: var(--club-panel-deep);
+  color: var(--club-text-secondary);
+  font-size: 11.5px;
+  letter-spacing: 0;
+  border-bottom: 1px solid var(--club-line);
+}
+#mg .shd > .ro > .sc2 td {
+  border-bottom-color: var(--club-line-soft);
+}
+#mg .shd > .ro > .sc2 tr.on > td {
+  background: color-mix(in srgb,var(--c) 18%,var(--club-panel)) !important;
+}
+#mg .shd > .ro > .sc2 tr.on > td:first-child {
+  box-shadow: inset 3px 0 0 var(--gd);
+}
+#mg .shd > .ro > .sc2 .who {
+  gap: 7px;
+}
+#mg .shd > .ro > .sc2 .who b {
+  line-height: 1.15;
+}
+#mg .shd > .ro > .sc2 .who .ro1 {
+  line-height: 1.1;
+  font-size: 11px;
+}
+#mg .shd > .ro > .dt .dsg {
+  background: var(--club-panel-deep);
+  border-bottom: 1px solid var(--club-line);
+}
+#mg .shd > .ro > .dt .dsg button {
+  border-radius: 4px;
+}
+#mg .shd > .ro > .dt .st {
+  scrollbar-width: thin;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Finance: emphasize numbers, preserve income/expense colors and values. */
+#mg .shp > .ct2 .qks {
+  font-variant-numeric: tabular-nums;
+}
+#mg .shp > .ct2 .qks > div {
+  min-width: 0;
+  border-left-color: var(--club-line);
+}
+#mg .shp > .ct2 .qks b {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+#mg .shp > .ct2 .qkp {
+  scrollbar-width: thin;
+}
+#mg .shp > .ct2 .qkr,
+#mg .shp > .ct2 .qkb {
+  font-variant-numeric: tabular-nums;
+}
+#mg .shp > .ct2 .qkr {
+  border-color: var(--club-line-soft);
+}
+#mg .shp > .ct2 .qkh {
+  border-color: var(--club-line);
+}
+
+/* Menu tiles retain their original artwork and names. */
+#mg .shd > .mnu .mg8 button {
+  border-radius: 7px;
+  border-color: var(--club-line);
+  box-shadow: none !important;
+}
+#mg .shd > .mnu .mg8 button .ikb {
+  filter: none;
+}
+
+/* Management-only dialogs, not the common gameplay modal. */
+#mg:has(>.sh.shp) > #mo > div {
+  border-radius: 8px;
+  box-shadow: 0 10px 24px #0006;
+  max-width: 94%;
+  max-height: 94%;
+  overflow-y: auto;
+}
+#mg:has(>.sh.shp) > #mo button:focus-visible {
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  #mg .shp > .ct2 .qks b {
+    font-size: 14.5px;
+  }
+  #mg .shd > .hm > .bxx:nth-child(2) {
+    padding-inline: 8px !important;
+  }
+  #mg .shd > .hm .li:not(.ksg) {
+    grid-template-columns: 24px minmax(0,1fr) minmax(58px,78px) 26px !important;
+    gap: 4px !important;
+  }
+  #mg .shd > .hm .li:not(.ksg) > svg:first-child {
+    width: 24px !important;
+    height: 24px !important;
+  }
+  #mg .shd > .hm .li:not(.ksg) .stm.st2 {
+    grid-template-columns: 44px minmax(0,1fr) !important;
+    gap: 2px;
+  }
+  #mg .shd > .hm .li:not(.ksg) .stm.st2 small {
+    font-size: 9.5px !important;
+  }
+  #mg .shd > .hm .tr button .ikb {
+    width: 22px;
+    height: 22px;
+  }
+}
