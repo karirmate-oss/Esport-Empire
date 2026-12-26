@@ -71,7 +71,12 @@ class Pulau:
         cv2.imwrite(f'{O}/a.webp',cv2.resize(G,(1500,round(1500*H/W)),interpolation=cv2.INTER_AREA),[cv2.IMWRITE_WEBP_QUALITY,74]);cv2.imwrite(f'/tmp/r/pl_{s.k}.png',G)
         # medan 128x128 untuk mesin
         kc=lambda m:cv2.resize(m.astype(np.float32),(N,N),interpolation=cv2.INTER_AREA);g=np.full((N,N),'.',dtype='<U1');g[kc(s.batu)>.45]='r';g[kc(s.hut)>.4]='h';g[kc(s.pl)>.45]='b';g[kc(s.air)>.5]='~'
-        return{'n':s.nm,'md':''.join(''.join(r)for r in g),'t':[[a,round(x/1.932),round(y/1.932),r,v]for a,x,y,r,v in TPT]}
+        # benda nyata untuk mesin: x, y kaki, jari-jari, jenis (0 rumah, 1 gedung beratap datar, 2 menara, 3 batu, 4 pohon besar, 5 kontainer dan karung), tinggi gambar
+        J={**{k:0 for k in('sb0','sb1','sb2','sb7','sb8','sb9','tg0','tg1','tg8','tg9','mc9','mc10')},**{k:1 for k in('sb3','sb4','sb6','sb10','tg2','tg4','tg5','tg7','mc0','mc1','mc2','mc3','mc4','mc5','mc6','mc7','mc8','mc11')},**{k:2 for k in('sb11','sb5','tg6','tg10','tg11')},**{k:3 for k in('al9','al10','al11')},**{k:4 for k in('al4',)},**{k:5 for k in('ld0','ld1','ld2','ld4','ld5','ld6','ld8','ld9')}}
+        ob=[]
+        for y,n_,x,w,fl in s.D:
+            if n_ in J:I=im(n_);wu=w/1.932;ob.append([round(x/1.932),round(y/1.932),round(wu/2),J[n_],round(wu*I.shape[0]/I.shape[1])])
+        return{'n':s.nm,'o':ob,'md':''.join(''.join(r)for r in g),'t':[[a,round(x/1.932),round(y/1.932),r,v]for a,x,y,r,v in TPT]}
 def sawit():
     s=Pulau('sawit');s.nm='Sawitland'
     cv2.rectangle(s.air,(0,590),(118,870),1,-1);cv2.fillPoly(s.air,[q((60,1560),(330,1560),(450,1500),(480,1640),(420,1700),(60,1900))],1)
