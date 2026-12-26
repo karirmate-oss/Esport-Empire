@@ -5,7 +5,10 @@ name: Match percobaan PUBG Mobile sampai terjun
 - extendedWaitUntil: { visible: "Lanjutkan.*", timeout: 60000 }
 - tapOn: "Lanjutkan.*"
 - tapOn: { text: "Pusat", optional: true }
-- tapOn: "PUBG Mobile, match percobaan"
+- tapOn: "PUBG Mobile, buka divisi"
+- extendedWaitUntil: { visible: "Coba satu match dulu", timeout: 15000 }
+- takeScreenshot: mae-69-pubg-buka
+- tapOn: "Coba satu match dulu"
 - extendedWaitUntil: { visible: "Terjun", timeout: 15000 }
 - takeScreenshot: mae-70-pubg-siap
 - tapOn: "Pabrik Tua"

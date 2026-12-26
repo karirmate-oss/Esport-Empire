@@ -67,4 +67,4 @@ tulis("05-turnamen-draft.yaml", "Ikut turnamen lokal sampai draft", LANJUT[:3] +
     '      - tapOn: { text: "Rp.*", rightOf: { text: ".*tim, OVR.*", index: 0 } }', '      - tapOn: { text: "Ikut", rightOf: "Batal" }', tap("Match"),
     tunggu("Masuk ke draft"), foto("51-match"), tap("Masuk ke draft"), tunggu("Otomatis"), foto("52-draft")])
 
-tulis("06-pubg.yaml", "Match percobaan PUBG Mobile sampai terjun", LANJUT[:3] + ['- tapOn: { text: "Pusat", optional: true }', tap("PUBG Mobile, match percobaan"), tunggu("Terjun"), foto("70-pubg-siap"), tap("Pabrik Tua"), tap("Terjun")])
+tulis("06-pubg.yaml", "Match percobaan PUBG Mobile sampai terjun", LANJUT[:3] + ['- tapOn: { text: "Pusat", optional: true }', tap("PUBG Mobile, buka divisi"), tunggu("Coba satu match dulu"), foto("69-pubg-buka"), tap("Coba satu match dulu"), tunggu("Terjun"), foto("70-pubg-siap"), tap("Pabrik Tua"), tap("Terjun")])

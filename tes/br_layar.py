@@ -8,7 +8,7 @@ with P() as p:
         g=b.new_page(viewport={'width':W,'height':H});e=[];g.set_default_timeout(4000);g.on('pageerror',lambda x:e.append((x.stack or str(x))[:300]));g.on('console',lambda m:e.append(m.text)if m.type=='error'else 0);g.goto(U)
         s=lambda n:(g.wait_for_timeout(250),g.screenshot(path=f'{O}/br_{W}_{n}.png'))
         for q in('new','rec','fill','begin'):g.click(f'[data-a={q}]')
-        g.click('.pkl.cb');s('siap');g.click('[data-a=btm][data-v="4"]');g.click('[data-a=bgy][data-v=agresif]');g.click('[data-a=brl] >> nth=0');s('siap2');g.click('[data-a=bmu]')
+        g.click('.pkl.cb');g.click('[data-a=pbc]');s('siap');g.click('[data-a=btm][data-v="4"]');g.click('[data-a=bgy][data-v=agresif]');g.click('[data-a=brl] >> nth=0');s('siap2');g.click('[data-a=bmu]')
         g.click('[data-b=sp8]');g.wait_for_timeout(2500);s('pesawat');g.wait_for_timeout(9000);s('jarah')
         for i in range(40):
             g.wait_for_timeout(500)

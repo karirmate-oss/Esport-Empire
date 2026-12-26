@@ -50,3 +50,4 @@ Keseimbangan kasta: `BNT` (sebaran kekuatan klub), `sebar`, `tolk`, klausul degr
 Battle royale: mesin `game/br.js`, tampilan `game/brui.js`, medan `game/medan.js` (dari `alat/aset_br.py`). Uji `node tes/br.js`, `tes/br_layar.py <folder>`.
 Negosiasi bertahap ada di `game/app.js` bagian "negosiasi bertahap" (`G.tf`). Uji: `tes/nego_layar.py <folder>`, `tes/batas_transfer.py`.
 Regenerasi (umur, pensiun, angkatan baru, bursa antarklub) ada di bagian "regenerasi" `game/app.js`. Uji: `tes/regenerasi.py [musim]`, `tes/pensiun_layar.py <folder>`.
+Divisi PUBG: `G.pb`, dijalankan lewat `diB()` (menukar isi `G`) di bagian "divisi PUBG Mobile" `game/app.js`. Uji: `tes/pubg_layar.py <folder>`, `tes/pubg_karier.py <karier> <musim>`.
