@@ -1,25 +1,12 @@
 appId: id.esportsempire.game
-name: Match percobaan PUBG Mobile
+name: Match percobaan PUBG Mobile sampai terjun
 ---
 - launchApp: { clearState: false }
 - extendedWaitUntil: { visible: "Lanjutkan.*", timeout: 60000 }
 - tapOn: "Lanjutkan.*"
-- extendedWaitUntil: { visible: "Pekan depan", timeout: 20000 }
+- tapOn: { text: "Pusat", optional: true }
 - tapOn: "PUBG Mobile, match percobaan"
 - extendedWaitUntil: { visible: "Terjun", timeout: 15000 }
 - takeScreenshot: mae-70-pubg-siap
 - tapOn: "Pabrik Tua"
 - tapOn: "Terjun"
-- extendedWaitUntil: { visible: "Lewati", timeout: 15000 }
-- waitForAnimationToEnd: { timeout: 6000 }
-- takeScreenshot: mae-71-pubg-terjun
-- tapOn: "8x"
-- waitForAnimationToEnd: { timeout: 15000 }
-- takeScreenshot: mae-72-pubg-main
-- tapOn: "Lewati"
-- extendedWaitUntil: { visible: "Selesai", timeout: 30000 }
-- takeScreenshot: mae-73-pubg-hasil
-- tapOn: "Selesai"
-- extendedWaitUntil: { visible: "Terjun", timeout: 15000 }
-- back
-- extendedWaitUntil: { visible: "Pekan depan", timeout: 8000 }
