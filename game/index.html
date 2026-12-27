@@ -1334,12 +1334,21 @@ input{background:var(--p2)!important;color:var(--k);border-color:var(--ln)}input
 #mg .sh .mtg{gap:5px}#mg .sh .mtg section{padding:7px 4px}#mg .sh .mtu{gap:4px 2px}#mg .sh .mth span{font-size:10.5px;letter-spacing:-.045em}
 @media(max-width:760px){#mg .sh .mth{overflow:visible}#mg .sh .mth :is(.im,img){aspect-ratio:1/.84}#mg .sh .mth span{font-size:10px;letter-spacing:-.065em;overflow:visible;margin:0 -3px;text-align:center}#brl #b_ls button{grid-template-columns:3px minmax(0,1fr) 28px 15px;gap:4px;padding:0 3px!important;letter-spacing:-.045em}}
 /* Pusat klub: dua divisi */
-#mg .sh .pkd{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+#mg .sh .pkd{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,.86fr)}
 #mg .sh .pkd>.pkl{background:linear-gradient(100deg,#4a3618,#2a2115)!important}
 #mg .sh .pkd>.pkl>img{inset:0 0 0 auto;width:72%;object-position:center 16%;-webkit-mask:linear-gradient(90deg,transparent,#000 50%);mask:linear-gradient(90deg,transparent,#000 50%)}
 #mg .sh .pkd>.pkl:after{background:linear-gradient(0deg,#1c150ce0,#1c150c00 60%)!important}
 #mg .sh .pkd>.pkl .n{font-size:20px}
 @media(max-width:760px){#mg .sh .pkd>.pkl .n{font-size:17px}}
+#mg .sh .pkt{display:grid;grid-template-rows:repeat(2,minmax(0,1fr));gap:10px;min-height:0;min-width:0}
+#mg .sh .pkx{position:relative;overflow:hidden;height:auto;min-height:0;min-width:0;padding:9px 11px;border-radius:var(--ui-r2,11px);border:1px solid #a9c8e542;background:#152a40;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:1px;color:#fff;text-align:left;white-space:normal;font-size:11.5px;line-height:1.25}
+#mg .sh .pkx>*{position:relative;z-index:2}#mg .sh .pkx>span:last-child{color:#cfdbe5}
+#mg .sh .pkx>img:first-child{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 35%}
+#mg .sh .pkx:after{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(0deg,#0d1c2cf0 0%,#0d1c2c8c 48%,#0d1c2c1f 100%)}
+#mg .sh .pkx.online>img:first-child{object-position:center 60%}
+#mg .sh .pkx>.pkj{position:absolute;right:8px;bottom:8px;width:auto;height:62%;filter:drop-shadow(0 3px 6px #0009)}
+#mg .sh .pkx .pil{margin-bottom:auto;color:#ffd48a!important}#mg .sh .pkx .n{font-size:16px;font-weight:700}
+@media(max-width:760px){#mg .sh .pkx{padding:7px 9px}#mg .sh .pkx .n{font-size:13.5px}#mg .sh .pkt{gap:8px}}
 #mg .sh .pkd>.pkm>img{object-position:center 4%}#mg .sh .pkd>.pkl>img{object-position:center 6%}
 </style></head><body><main id="st">
 <section id="mg"></section>
