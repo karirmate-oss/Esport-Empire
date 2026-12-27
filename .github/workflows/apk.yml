@@ -19,7 +19,7 @@ jobs:
         with: { gradle-version: '8.13' }
       # lanjut dari APK lokal terakhir (0.1.64), supaya versi GitHub selalu bisa dipasang di atasnya
       - name: Nomor versi
-        run: echo "NO=$((GITHUB_RUN_NUMBER + 12))" >> "$GITHUB_ENV"
+        run: echo "NO=$((GITHUB_RUN_NUMBER + 13))" >> "$GITHUB_ENV"
       - name: Build
         run: gradle -p android assembleRelease bundleRelease --stacktrace && ls -la android/app/build/outputs/bundle/release && cp android/app/build/outputs/apk/release/app-release.apk Esports-Empire-0.1.${{ env.NO }}.apk
       - name: Aktifkan KVM
