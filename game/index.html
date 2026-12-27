@@ -787,7 +787,7 @@ input{background:var(--p2)!important;color:var(--k);border-color:var(--ln)}input
 #mg .sh .jlc p{line-height:1.35!important}
 #mg .sh .ltf{gap:4px}
 #mg .sh .ltf button{font-size:11.5px;line-height:1.2;letter-spacing:0;min-height:38px;white-space:normal}
-#mg .sh .mth span,#mg .sh .kp1.kpt{font-size:11px!important;letter-spacing:0}
+
 
 /* Draft: portrait lebih lega, teks kontras dan status seleksi jelas. */
 #draft .gdx{grid-template-rows:40px minmax(0,1fr)}
@@ -1308,6 +1308,33 @@ input{background:var(--p2)!important;color:var(--k);border-color:var(--ln)}input
   overflow-wrap: anywhere;
 }
 
+
+/* Tiap turnamen tetap punya warna sendiri (--tp, --td, --tb, --ta dari temaS) di halaman liga, persiapan match, draft, dan match */
+#mg .sh .tmu .bxx{background:linear-gradient(155deg,color-mix(in srgb,var(--tp,#2b4056) 94%,#fff),color-mix(in srgb,var(--tp,#2b4056) 72%,var(--td,#172431)))!important}
+#mg .sh .tmu .pre .pc{background:color-mix(in srgb,var(--td,#102335) 72%,#0000)}
+#mg .sh .tmu .go{background:linear-gradient(var(--ta,#f9e4af),color-mix(in srgb,var(--ta,#d5aa5e) 80%,#000))!important;color:#141c24!important}
+#draft button.go:not(:disabled){background:linear-gradient(var(--ta,#f9e4af),color-mix(in srgb,var(--ta,#d5aa5e) 80%,#000));color:#141c24}
+#live .plr{background:color-mix(in srgb,var(--tp,#243644) 82%,#0000)!important}
+#live .plr[aria-pressed=true]{background:color-mix(in srgb,var(--tp,#243644) 72%,#fff)!important}
+#live .ct button{background:linear-gradient(180deg,color-mix(in srgb,var(--tp,#2b4054) 88%,#fff),var(--tp,#172b3b))}
+#live .ct button[aria-pressed=true]{background:var(--tb,#4667ab);color:#fff;border-color:color-mix(in srgb,var(--tb,#4667ab) 60%,#fff)}
+#live .ct button[aria-pressed=true] small{color:#fff}
+/* Papan peringkat PUBG: 16 tim terlihat sekaligus tanpa digeser */
+#brl #b_ls{grid-auto-rows:minmax(0,1fr);align-content:stretch;overflow:hidden;gap:1px}
+#brl #b_ls button{min-height:0;border-bottom:0}
+/* Kartu Mobile Legends di Pusat: gambar memudar halus, tidak ada garis potong */
+#mg .sh .pkd>.pkm{background:linear-gradient(100deg,#1a3c60,#152944)!important}
+#mg .sh .pkd>.pkm>img{-webkit-mask:linear-gradient(90deg,transparent,#000 52%);mask:linear-gradient(90deg,transparent,#000 52%)}
+#mg .sh .pkd>.pkm:after{background:linear-gradient(0deg,#0f2135c4,#0f213500 58%)!important}
+/* Layar judul: gelap hanya di belakang tulisan, coach tetap terang */
+#mg .ti:after{background:linear-gradient(90deg,#080e1be0 0%,#0a1120b8 20%,#0b132152 32%,#0b132100 41%)}
+/* Persiapan match: nama hero panjang tidak menabrak nilai pemain */
+#mg .sh .cmp div.l{grid-template-columns:34px minmax(0,1fr) 30px 66px 30px minmax(0,1fr) 34px}
+#mg .sh .cmp .l>span{min-width:0}
+@media(max-width:760px){#mg .sh .cmp div.l{grid-template-columns:30px minmax(0,1fr) 27px 54px 27px minmax(0,1fr) 30px;gap:6px}#mg .sh .cmp .l small{font-size:11px;letter-spacing:-.02em}}
+/* Nama hero di halaman meta dan nama tim di papan PUBG tampil utuh */
+#mg .sh .mtg{gap:5px}#mg .sh .mtg section{padding:7px 4px}#mg .sh .mtu{gap:4px 2px}#mg .sh .mth span{font-size:10.5px;letter-spacing:-.045em}
+@media(max-width:760px){#mg .sh .mth{overflow:visible}#mg .sh .mth :is(.im,img){aspect-ratio:1/.84}#mg .sh .mth span{font-size:10px;letter-spacing:-.065em;overflow:visible;margin:0 -3px;text-align:center}#brl #b_ls button{grid-template-columns:3px minmax(0,1fr) 28px 15px;gap:4px;padding:0 3px!important;letter-spacing:-.045em}}
 </style></head><body><main id="st">
 <section id="mg"></section>
 <section id="draft" hidden>
