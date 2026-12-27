@@ -903,6 +903,184 @@ input{background:var(--p2)!important;color:var(--k);border-color:var(--ln)}input
   #brl .bkt button{padding:0 6px!important;min-width:38px}
 }
 
+
+/* UI awal karier — aset judul, logo, tombol, emblem, jersey, pemain,
+   serta seluruh tindakan asli dipertahankan. Tata letak pada stage 420px. */
+#mg .ti{isolation:isolate;background:#090f1b}
+#mg .ti .tib{object-position:64% 50%}
+#mg .ti:after{
+  background:linear-gradient(90deg,#080e1be8 0%,#0a1120d9 20%,#0b13219c 34%,#0b13213b 46%,transparent 62%),
+             linear-gradient(0deg,#080e1b35 0%,transparent 32%);
+  pointer-events:none
+}
+#mg .ti .tx{
+  left:5.7%;width:34%;max-width:326px;top:0;bottom:0;
+  align-items:center;justify-content:center;gap:11px;
+  animation:ui-opening-in .28s ease-out both
+}
+#mg .ti .tx h1{width:100%;margin:0 0 13px;text-align:center}
+#mg .ti .tx h1 img{
+  width:100%;height:auto;max-width:310px;
+  filter:drop-shadow(0 4px 9px #0008)
+}
+#mg .ti .tx button{
+  width:min(100%,258px);height:63px;margin-left:0;
+  font-size:17px;font-weight:750;letter-spacing:0;
+  background-size:100% 100%;
+  transition:filter .15s ease,transform .15s ease
+}
+#mg .ti .tx button small{
+  max-width:calc(100% - 30px);margin:3px auto 0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-size:12px;font-weight:650
+}
+#mg .ti .tx button:active{transform:translateY(1px);filter:brightness(.96)}
+@media(hover:hover) and (pointer:fine){
+  #mg .ti .tx button:hover{filter:brightness(1.08)}
+}
+@keyframes ui-opening-in{
+  from{opacity:0;transform:translateY(5px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(prefers-reduced-motion:reduce){
+  #mg .ti .tx{animation:none}
+  #mg .ti .tx button{transition:none}
+}
+
+/* Identitas: kelompok kontrol teratur dan preview mengikuti warna klub. */
+#mg .mkc,#mg .rcp{
+  --pn:var(--ui-surface);--p2:var(--ui-bg);--p3:var(--ui-raised);
+  --k:var(--ui-text);--m:var(--ui-muted);--gd:var(--ui-gold);
+  background:var(--ui-bg);color:var(--ui-text)
+}
+#mg .mkc{grid-template-columns:minmax(0,1fr) 39%}
+#mg .mkc .fm{
+  min-width:0;display:grid;grid-template-rows:auto auto auto 1fr auto;
+  padding:16px 20px 14px;gap:10px;
+  background:linear-gradient(160deg,#203449,#18283a)
+}
+#mg .mkc .fm h1,#mg .rcp h1{font-size:22px;line-height:1.12;letter-spacing:-.25px}
+#mg .mkc .fm header p,#mg .rcp .fx p{font-size:12px;line-height:1.3;color:var(--ui-muted)}
+#mg .mkc .fm label,#mg .mkc .fm legend,#mg .mkc .fm .lbn{
+  display:block;font-size:12px;font-weight:650;line-height:1.15;margin:0 0 5px;color:var(--ui-text)
+}
+#mg .mkc .fm fieldset,#mg .mkc .nmn>div{min-width:0}
+#mg .mkc .nmn{gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,.95fr)}
+#mg .mkc .fm input,#mg .mkc .ngb{
+  width:100%;height:44px;min-width:0;background:#122132;
+  border:1px solid #a9c8e538;border-radius:7px;color:var(--ui-text);
+  box-shadow:inset 0 1px 3px #0002
+}
+#mg .mkc .fm input:focus{border-color:var(--ui-gold);outline:none}
+#mg .mkc .ngb span{min-width:0}
+#mg .mkc .ngb b,#mg .mkc .ngb small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#mg .mkc .ngb small{font-size:11.5px}
+#mg .mkc .fm .ch.lg20{gap:5px}
+#mg .mkc .fm .ch.lg20 button{
+  height:44px;padding:4px;border:1px solid var(--ui-stroke);
+  border-radius:6px;background:#15263a
+}
+#mg .mkc .fm .ch.lg20 button[aria-pressed=true]{
+  border:1px solid var(--ui-gold);background:#35455a;
+  box-shadow:inset 0 0 0 1px #efce8940,0 2px 6px #0003
+}
+#mg .mkc .tw{grid-template-columns:auto minmax(0,1fr);gap:12px}
+#mg .mkc .fm .sw{gap:2px;margin-left:0}
+#mg .mkc .fm .sw button{width:27px;height:40px}
+#mg .mkc .fm .sw button:before{inset:8px 2px}
+#mg .mkc .fm .sw button[aria-pressed=true]:after{inset:4px 0;border-color:var(--ui-gold)}
+#mg .mkc .fm .sg{gap:2px;padding:3px;border:1px solid var(--ui-stroke);border-radius:7px}
+#mg .mkc .fm .sg button{height:34px;padding:0 3px;min-width:0;font-size:11.5px;border-radius:5px}
+#mg .mkc .fm .sg button[aria-pressed=true]{
+  background:#3b506a;color:#fff;box-shadow:inset 0 0 0 1px var(--ui-gold)
+}
+#mg .mkc .fm footer{
+  gap:6px;align-items:center;border-top:1px solid var(--ui-stroke);padding-top:9px
+}
+#mg .mkc .fm footer button,#mg .rcp>.fx:last-child button{
+  height:44px;min-width:0;white-space:nowrap;padding:0 12px;border-radius:7px;
+  font-size:13px;font-weight:650
+}
+#mg .mkc .fm footer .go{min-width:150px}
+#mg .mkc .stg{
+  border-left:1px solid #ffffff26;
+  background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--c) 82%,#fff),var(--c) 50%,color-mix(in srgb,var(--c2) 78%,#0b1928) 100%)
+}
+#mg .mkc .stg .wm{opacity:.14;inset:-28px -45px auto auto}
+#mg .mkc .stg .js{height:290px;max-width:88%;top:17px}
+#mg .mkc .stg .cap{
+  left:16px;right:16px;bottom:16px;min-height:62px;
+  padding:9px 12px;border-radius:9px;border:1px solid #ffffff36;
+  background:#101b2c73;box-shadow:0 5px 14px #09132228
+}
+#mg .mkc .stg .cap>div{min-width:0}
+#mg .mkc .stg .cap b{font-size:16px;overflow-wrap:anywhere}
+#mg .mkc .stg .cap span{font-size:12px;color:#e2edf8}
+#mg .mkc .stg .cap svg{flex:none}
+
+/* Rekrutmen: lima role sejajar; harga, umur, skill, rating dan pilihan tetap. */
+#mg .rcp{padding:15px 18px 13px;gap:10px;background:linear-gradient(150deg,#1c3043,#122132)}
+#mg .rcp>.fx:first-child{
+  padding:0 0 9px;border-bottom:1px solid var(--ui-stroke)
+}
+#mg .rcp .bud{
+  width:225px;padding:7px 10px;border:1px solid var(--ui-stroke);
+  border-radius:7px;background:#112236;font-size:12px;color:var(--ui-muted)
+}
+#mg .rcp .bud b{color:var(--ui-text);font-variant-numeric:tabular-nums}
+#mg .rcp .bud .br{height:7px;background:#2d4054;margin-top:4px}
+#mg .rcp .bud .br i:not(.w):not(.d){background:#78c4a1}
+#mg .rcp .rc{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+#mg .rcp .rc>div{
+  min-width:0;grid-template-rows:22px repeat(3,minmax(0,1fr));gap:7px
+}
+#mg .rcp .ro1{padding-left:3px;gap:5px;color:#dbe8f2;font-size:12.5px}
+#mg .rcp .cd{
+  grid-template-columns:43px minmax(0,1fr);gap:4px;padding:5px 5px 5px 3px;
+  border:1px solid #a9c8e52d!important;border-radius:7px;
+  background:linear-gradient(145deg,#2b435b,#1e3045);
+  box-shadow:0 2px 5px #08131d33
+}
+#mg .rcp .cd>svg{width:43px;height:100%;max-height:74px;overflow:hidden;border-radius:4px}
+#mg .rcp .cd[aria-pressed=true]{
+  border-color:var(--ui-gold)!important;background:linear-gradient(145deg,#3d4c46,#263c3d);
+  box-shadow:inset 0 0 0 1px #efce894c,0 2px 5px #0003
+}
+#mg .rcp .cd .inf{min-width:0;gap:3px;padding-top:15px}
+#mg .rcp .cd .inf .n{font-size:13px;line-height:1.15;font-weight:700;overflow-wrap:anywhere}
+#mg .rcp .cd .inf .sm{font-size:11.5px;line-height:1.15;letter-spacing:-.02em;color:#c8d7e3}
+#mg .rcp .cd .pr1{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  column-gap:3px;row-gap:1px;font-size:12px;color:var(--ui-gold);line-height:1.12
+}
+#mg .rcp .cd .pr1 .um{float:none;margin:0;font-size:11px;color:var(--ui-muted)}
+#mg .rcp .cd .ob{top:5px;right:5px;min-width:25px;height:19px;border-radius:5px;font-size:12px}
+#mg .rcp>.fx:last-child{padding-top:8px;border-top:1px solid var(--ui-stroke)}
+#mg .rcp>.fx:last-child .go{min-width:170px}
+#mg .mkc .fm footer button:not(.go),#mg .rcp>.fx:last-child button:not(.go){
+  background:#2b435b;color:var(--ui-text);border:1px solid #a9c8e538
+}
+#mg .mkc .fm footer .go,#mg .rcp>.fx:last-child .go:not(:disabled){
+  background:linear-gradient(var(--ui-gold-light),var(--ui-gold-dark))!important;
+  color:#261d10!important;border-color:#f0d49b!important
+}
+#mg .rcp>.fx:last-child .go:disabled{
+  background:#394b59!important;color:#c0cfdf!important;border-color:#526377!important;
+  filter:none;box-shadow:inset 0 1px 0 #ffffff10!important
+}
+@media(max-width:840px){
+  #mg .ti .tx{left:4.5%;width:36%}
+  #mg .ti .tx button{width:min(100%,249px);height:61px}
+  #mg .mkc .fm{padding-left:16px;padding-right:16px}
+  #mg .mkc .tw{gap:7px}
+  #mg .mkc .fm .sw button{width:25px}
+  #mg .mkc .fm footer button{padding:0 8px;font-size:12.5px}
+  #mg .mkc .fm footer .go{min-width:145px}
+  #mg .rcp{padding-left:14px;padding-right:14px}
+  #mg .rcp .rc{gap:6px}
+  #mg .rcp .cd{grid-template-columns:40px minmax(0,1fr)}
+  #mg .rcp .cd>svg{width:40px}
+}
 </style></head><body><main id="st">
 <section id="mg"></section>
 <section id="draft" hidden>
