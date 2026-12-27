@@ -3,3 +3,4 @@ __pycache__/
 android/.gradle/
 build/
 layar/
+*.whl
