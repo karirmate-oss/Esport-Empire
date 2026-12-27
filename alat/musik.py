@@ -16,17 +16,9 @@ def simpan(nm,x,t,br,ulang=1):
     subprocess.run(['ffmpeg','-y','-v','error','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-b:a',br,f'{W}/{nm}.mp3'],input=x.astype(np.float32).tobytes(),check=True)
     b=open(f'{W}/{nm}.mp3','rb').read();open(f'game/suara/{nm}.js','w').write(f'Suara.isi({json.dumps(nm)},{json.dumps(dict(L=round(L,5)))},"{base64.b64encode(b).decode()}")\n')
     print(f'{nm:7} {L:6.1f} dtk  {len(b)>>10} KB  LUFS {lufs(x):.1f}  puncak {np.abs(x).max():.2f}');return x
-def selaras(c,w,bar):# geser (kelipatan ketukan) yang membuat akor kedua lagu paling cocok
-    import librosa
-    f=lambda v:(lambda q:q-q.mean(1,keepdims=True))(librosa.feature.chroma_cqt(y=v.mean(1).astype(np.float32),sr=SR,hop_length=1024))
-    a,b=f(c),f(w);n=min(a.shape[1],b.shape[1]);a,b=a[:,:n],b[:,:n];S=[(float((np.roll(a,-int(round(k*bar*SR/1024)),1)*b).mean()),k) for k in range(int(round(n*1024/SR/bar)))];S.sort(reverse=True);print('  selaras akor',[(round(s,4),k) for s,k in S[:4]]);return S[0][1]
 if __name__=='__main__':
     simpan('menu',buka('chill-lofi-inspired-loop-edit__chilllofir_loop.ogg'),-19,'96k')
     simpan('royale',putar(buka('net-infiltration__net_infiltration_loop.mp3'),55.972,97.303),-20,'96k')
     simpan('draft',buka('tense-future-loop__tensefutureloop.ogg'),-20,'96k')
-    # match: versi tenang dan war dari lagu yang sama, panjangnya persis sama supaya bisa disilang kapan saja
-    for nm,t in(('moba','calm'),('moba2','action')):simpan(nm,putar(buka(f'singularity-0__singularity_{t}_0.mp3'),29.965,61.939),-20 if t=='calm' else -18,'96k')
-    c=putar(buka('gravity-turn__gravity_turn_calm_6.mp3'),108.135,59.083);w=putar(buka('gravity-turn__gravity_turn_action_2.mp3'),57.945,59.083);bar=59.083/32
-    k=selaras(c,w,bar);c=np.roll(c,-K(k*bar),0);simpan('perang',c,-22,'96k');simpan('perang2',w,-18.5,'96k')
     simpan('juara',buka('victory-fanfare-short__Heavy_ConceptB.wav'),-16,'112k',0)
     x=buka('lose-game-short-music-clip__losegamemusic_0.ogg');simpan('kalah',x,-19,'96k',0)

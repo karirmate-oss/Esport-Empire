@@ -1044,8 +1044,8 @@ mg.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.di
 mg.addEventListener("input",e=>{if(e.target.id==="nm"){S.cr.name=e.target.value;const p=mg.querySelector(".stg");if(p)p.innerHTML=stage()}});
 const boot=d=>{if(d?.S){S=d.S;G=d.G?upg(d.G):null;if(G&&S.v==="shell"&&G.lv)S.tab="match"}draw()},hot=window.claude?.hot;hot?.snapshot?.(()=>({S,G}));hot?.ready?hot.ready(boot):boot(hot?.data);
 // musik mengikuti layar yang sedang dibuka
-const lagu=()=>{const lh=i=>{const e=$(i);return e&&!e.hidden};if(BrUI.playing())return"perang";if(lh("live"))return"moba";if(lh("draft"))return"draft";if(lh("end"))return"menu";return G&&S.v==="shell"&&S.dv==="b"?"royale":"menu"};
-setInterval(()=>{const k=lagu();Snd.latar(k);if(k!=="moba"&&k!=="perang"){Snd.panas(0);Snd.suasana("",0)}},300);Snd.latar("menu");Snd.bangun();
+const lagu=()=>{const lh=i=>{const e=$(i);return e&&!e.hidden};if(BrUI.playing()||lh("live"))return"";if(lh("draft"))return"draft";if(lh("end"))return"menu";return G&&S.v==="shell"&&S.dv==="b"?"royale":"menu"};
+setInterval(()=>{const k=lagu();Snd.latar(k);if(k)Snd.suasana("",0)},300);Snd.latar("menu");Snd.bangun();
 // Tombol back Android: true berarti sudah ditangani di dalam game.
 window.kembali=()=>{const m=$("mo");if(m){m.querySelector("[data-batal]")?.click();return true}if(BrUI.playing())return BrUI.keluar();if(Match.playing())return true;if(S.v==="create")S.v="title";else if(S.v==="recruit"||S.v==="take")S.v="create";else if(S.v==="shell"&&S.tab!=="pusat"){if(S.dv==="b"&&(S.brt||S.brp&&S.tab==="match")){S.brt=0;S.brp=0}else if(diPusat()||S.tab==="home")X.tab({v:"pusat"});else if(S.tab==="menu"&&S.sub)S.sub="";else{S.tab="home";S.sub="";S.sv=null}}else return false;draw();return true};
 }
