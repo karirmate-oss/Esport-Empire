@@ -5,6 +5,23 @@ adb install -r game.apk
 sleep 40
 adb logcat -c
 gagal=0
+# Sebelum pengujian APK, ukur clipping DOM dengan viewport yang sama.
+# Browser web hanya untuk geometri; foto APK tetap dibuat oleh Maestro/ADB.
+if (
+  set -e
+  python3 -m venv /tmp/ee-layout-venv
+  /tmp/ee-layout-venv/bin/python -m pip -q install playwright==1.52.0
+  if ! command -v google-chrome >/dev/null && ! command -v chromium >/dev/null; then
+    /tmp/ee-layout-venv/bin/python -m playwright install chromium
+  fi
+  /tmp/ee-layout-venv/bin/python tes/layout_web.py
+) > maestro-layout-web.txt 2>&1; then
+  echo 'Layout web lulus'
+else
+  gagal=1
+  echo 'Layout web gagal (lihat maestro-layout-web.txt)'
+fi
+tail -c 10000 maestro-layout-web.txt
 for alur in 01-karier-baru 02-semua-menu 03-roster-liga 04-pekan-latihan 05-turnamen-draft; do
   timeout 420 maestro test tes/maestro/$alur.yaml > maestro-$alur.txt 2>&1 || gagal=1
   tail -c 3000 maestro-$alur.txt

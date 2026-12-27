@@ -40,6 +40,8 @@ name: Semua halaman Menu bisa dibuka dan kembali
 - tapOn: "Menu"
 - tapOn: "Jalan ke pro.*"
 - extendedWaitUntil: { visible: "Tips main", timeout: 10000 }
+- assertVisible: "Cari turnamen"
+- assertVisible: "Kas untuk daftar MICC"
 - takeScreenshot: mae-100-menu
 - tapOn: "Menu"
 - tapOn: "Hero.*"
