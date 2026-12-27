@@ -5,9 +5,6 @@ name: Semua halaman Menu bisa dibuka dan kembali
 - extendedWaitUntil: { visible: "Lanjutkan.*", timeout: 60000 }
 - tapOn: "Lanjutkan.*"
 - extendedWaitUntil: { visible: "Pekan depan", timeout: 20000 }
-- tapOn: "Free Fire, terkunci"
-- extendedWaitUntil: { visible: "Mengerti", timeout: 8000 }
-- tapOn: "Mengerti"
 - tapOn: "Kalender"
 - extendedWaitUntil: { visible: "Kalender semua divisi", timeout: 8000 }
 - takeScreenshot: mae-20-kalender

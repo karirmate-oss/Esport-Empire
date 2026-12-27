@@ -43,7 +43,7 @@ tekan("Klub"); time.sleep(3); foto("menu"); tekan("Identitas klub"); time.sleep(
 tekan("Upload"); time.sleep(5); foto("pemilih-gambar"); ak = sh("dumpsys activity activities | grep -E 'ResumedActivity|topResumed' | head -3"); print("pemilih gambar:", ak.strip()[:200])
 if PK in ak.split("\n")[0]: sys.exit("Pemilih gambar tidak terbuka")
 sh("input keyevent 4"); time.sleep(3); cari("Logo klub"); print("kembali dari pemilih gambar: OK")
-sh("input keyevent 4"); time.sleep(1.5); tekan("Moba Phone, divisi aktif"); tekan("Menu"); time.sleep(1); tekan("Gear"); cari("Headset", 25); foto("gear"); tekan("Headset"); cari("Robot Basic"); foto("gear-headset")
+sh("input keyevent 4"); time.sleep(1.5); tekan("Moba Phone, divisi aktif"); tekan("Menu"); time.sleep(1); tekan("Gear"); cari("Headset", 25); foto("gear"); tekan("Headset"); cari("Basic Wired"); foto("gear-headset")
 tekan("Pusat"); time.sleep(1); tekan("Keuangan"); cari("Gaji pemain"); foto("keuangan")
 tekan("Klub"); time.sleep(1); tekan("Lemari trofi"); cari("Trofi lokal"); foto("trofi"); tekan("Pusat"); time.sleep(1); tekan("Moba Phone, divisi aktif"); time.sleep(1); tekan("Liga"); time.sleep(1); tekan("Top region"); time.sleep(1); foto("peringkat")
 tekan("Pusat"); time.sleep(1); tekan("Sponsor"); time.sleep(2); foto("sponsor"); sh("input keyevent 4"); time.sleep(1.5); cari("Pekan depan"); print("layar gear dan sponsor: OK")

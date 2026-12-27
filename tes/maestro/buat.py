@@ -38,7 +38,7 @@ KLUB = [("Lemari trofi", "Trofi lokal"), ("Riwayat", "Kabar klub"), ("Identitas 
         ("Ruang Latihan", "Level 2.*"), ("Keuangan", "Rutin tiap pekan"), ("Sponsor", "Slot sponsor")]
 MENU = [("Jalan ke pro", "Tips main"), ("Hero", "Cocok.*"), ("Taktik", "Kuasai Turtle.*"), ("Gear", "Headset.*"),
         ("Meta musim ini", ".*Kesiapan.*")]
-L = list(LANJUT) + [tap("Free Fire, terkunci"), tunggu("Mengerti", 8000), tap("Mengerti"), tap("Kalender"), tunggu("Kalender semua divisi", 8000), foto("20-kalender"), tap("Klub")]
+L = list(LANJUT) + [tap("Kalender"), tunggu("Kalender semua divisi", 8000), foto("20-kalender"), tap("Klub")]
 for i, (t, c) in enumerate(KLUB):
     L += [tap(t), tunggu(c, 10000), foto(f"2{i + 1}-klub")]
 L += ["- back", tunggu("Pekan depan", 8000), *DIV]
