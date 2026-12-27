@@ -1,4 +1,4 @@
-"""Liga PUBG: jumlah tim tiap kasta, jumlah match, promosi dan degradasi, hadiah, simpanan. pakai: python3 tes/liga_pubg.py <folder> <musim> <tambahan ovr pemain per musim>"""
+"""Liga Royale: jumlah tim tiap kasta, jumlah match, promosi dan degradasi, hadiah, simpanan. pakai: python3 tes/liga_pubg.py <folder> <musim> <tambahan ovr pemain per musim>"""
 from playwright.sync_api import sync_playwright as P
 import sys,shutil,tempfile
 O,N,UP=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]);d=tempfile.mkdtemp();shutil.copytree('game',d+'/g')
@@ -22,7 +22,7 @@ with P() as p:
             if E('G.mus')!=mus:break
         K=E('[1,2,3].map(t=>anQ(t))');me=E('G.name');A,B,C=lama
         cek=lambda n,x:None if x else print('  SALAH',n)
-        cek('14 PMPL bertahan',all(n in K[0] for n in A[:14]));cek('10 turun',all(n in K[1] for n in A[14:]));cek('10 PMNC naik',all(n in K[0] for n in B[:10]));cek('14 PMNC bertahan',all(n in K[1] for n in B[10:24]));cek('8 PMNC turun',all(n in K[2] for n in B[24:]));cek('8 Community naik',all(n in K[1] for n in C[:8]));cek('32 Community bertahan',all(n in K[2] for n in C[8:40]))
+        cek('14 KMPL bertahan',all(n in K[0] for n in A[:14]));cek('10 turun',all(n in K[1] for n in A[14:]));cek('10 KMNC naik',all(n in K[0] for n in B[:10]));cek('14 KMNC bertahan',all(n in K[1] for n in B[10:24]));cek('8 KMNC turun',all(n in K[2] for n in B[24:]));cek('8 Community naik',all(n in K[1] for n in C[:8]));cek('32 Community bertahan',all(n in K[2] for n in C[8:40]))
         if UP:E(f'diB(()=>{{for(const p of G.pl){{for(const a of ATR4)p[a]=Math.min(96,p[a]+{UP});price(p)}}}})')
     print(E('G.pb.hs.map(h=>h.m+":"+h.w+" "+h.n+" "+h.ps+" ("+h.p+")").join("; ")'),E('G.pb.pl.length'),E('G.news.slice(0,6)'))
     print('klub',E('G.pb.rk.length'),'simpanan KB',E('JSON.stringify(G).length>>10'),'error',e[:3])

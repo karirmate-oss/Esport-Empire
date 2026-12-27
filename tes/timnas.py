@@ -17,12 +17,12 @@ with P() as p:
     s=lambda n:(g.wait_for_timeout(120),g.screenshot(path=f'{O}/{n}.png'))
     aw='delete G.kj;G.ow.tg={k:"lok",t:"x",h:1,u:1,d:1,m:1,ok:0};G.lok=[];G.rmr=[];G.free=1;G.uang=300;'
     print('season 1 (2026 awal):');ubah(aw);g.click('.rl [data-v=menu]');s('menu');g.click('[data-a=sub][data-v=timnas]');s('jadwal');print(g.inner_text('.tnj >> nth=0').replace('\n',' | '))
-    for mus,w,nama in((2,7,'Asian Games'),(2,18,'IESF'),(4,6,'SEA Games'),(4,15,'Nations Cup')):
+    for mus,w,nama in((2,7,'Asia Esport Fest'),(2,18,'KESF'),(4,6,'Southeast Esport Fest'),(4,15,'K Cup')):
         ubah(aw+f'G.mus={mus};G.wk={w-1};G.tier=2;G.nat=null;G.dn={{micc:1,mdl:1,mpl:1}};G.pl.forEach((p,i)=>{{if(i<2)for(const k of["mek","mak","lan","tf"])p[k]=97}});')
         g.click('[data-a=pekan]');g.wait_for_timeout(300);t=tutup(g);print('\n##',nama,'pekan panggilan:',[x for x in t if 'timnas' in x.lower()]);print(' skuad ID',G('G.nat&&G.nat.T.find(t=>t.ng==="ID").pl.map(p=>p.n+"/"+p.kb)'),'negara',G('G.nat.T.map(t=>t.ng+t.o).join(" ")'))
         g.click('.rl [data-v=menu]');g.click('[data-a=sub][data-v=timnas]');s(f'skuad_{mus}_{w}')
         g.click('.rl [data-v=home]');g.click('[data-a=pekan]');g.wait_for_timeout(200);tutup(g);s(f'home_{mus}_{w}');g.click('.rl [data-v=menu]');g.click('[data-a=sub][data-v=timnas]') if g.locator('[data-a=sub][data-v=timnas]').count() else None;s(f'grup_{mus}_{w}')
-        if nama in('Asian Games','SEA Games'):
+        if nama in('Asia Esport Fest','Southeast Esport Fest'):
             g.click('[data-a=ntn] >> nth=0');g.wait_for_timeout(500);s(f'draft_{mus}');g.click('#cpt');g.wait_for_timeout(200);g.click('#start');g.wait_for_timeout(2500);s(f'live_{mus}')
             for _ in range(3):
                 g.click('#sp [data-x]');g.wait_for_selector('#end:not([hidden])');g.wait_for_timeout(100);s(f'hasil_{mus}');sl=g.inner_text('#nx')=='Selesai';g.click('#nx');

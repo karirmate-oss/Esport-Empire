@@ -34,7 +34,7 @@ def jalan(g,lb,urut,tier,kuat,ki):
         except Exception as x:
             if 'Timeout' not in str(x):raise
         g.wait_for_timeout(20)
-    print(lb,'-> tier',tier,'jadi',J('return G.tier'),'| MPL/MDL/amatir ID',J('return [1,2,3].map(n=>G.rk.filter(x=>x.t===n&&x.ng==="ID").length)'),'trofi',J('return G.tro.length'));[print('   ',t)for t in tx]
+    print(lb,'-> tier',tier,'jadi',J('return G.tier'),'| KML/KDL/amatir ID',J('return [1,2,3].map(n=>G.rk.filter(x=>x.t===n&&x.ng==="ID").length)'),'trofi',J('return G.tro.length'));[print('   ',t)for t in tx]
     print('    ',J('return (G.wn||[]).filter(x=>/Playoff Promosi|Naik ke|Turun dari/.test(x.t)).slice(0,4).map(x=>x.t)'),flush=True)
 with P() as p:
     b=p.chromium.launch();e=[]

@@ -1,4 +1,4 @@
-"""Simpanan PUBG dari versi 0.1.53 dibuka di versi sekarang. pakai: python3 tes/simpanan_pubg.py <folder game lama>"""
+"""Simpanan Royale dari versi 0.1.53 dibuka di versi sekarang. pakai: python3 tes/simpanan_pubg.py <folder game lama>"""
 from playwright.sync_api import sync_playwright as P
 import sys,shutil,tempfile
 def siap(src):

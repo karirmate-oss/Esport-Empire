@@ -1,70 +1,70 @@
 """Membuat game/data.js dari database gear milik pemilik game dan 100 sponsor. Gambar gear: game/aset/gear_<no 3 angka>.png (alat/potong_gear.py), game/s/<no>.webp untuk logo sponsor (otomatis dipakai kalau ada)."""
 import json,os,re
-HP='''Samsong Galaksi A06|0|1.5|35|32|30
-Xiaome Redmo 14C|0|1.6|37|35|32
-Infinex Hot 50|0|1.8|40|38|35
-Realmee C67|0|2|42|40|36
-VIVOX Y28|0|2.2|43|41|38
-OPPX A60|0|2.3|44|42|39
-Samsong Galaksi A16|0|2.5|47|45|42
-Xiaome Redmo Note 13|0|2.7|49|47|44
-Infinex Note 40 Pro|1|3|53|52|49
-Realmee Narzo 70 Pro|1|3.3|55|54|50
-Samsong Galaksi A35|1|3.7|57|56|52
-Xiaome Pocko X6|1|3.9|60|59|55
-Infinex GT 20 Pro|1|4.2|64|65|62
-Samsong Galaksi A55|1|4.7|62|61|56
-Xiaome Pocko X7 Pro|1|5|70|70|65
-Realmee GT 6T|1|5.5|72|71|65
-Xiaome Pocko F6|2|6|76|75|68
-Xiaome Pocko F7 Pro|2|7|80|80|73
-Realmee GT 6|2|7.5|79|78|71
-OnePluss 12R|2|8|81|80|74
-Samsong Galaksi S24|2|9|83|82|73
-Xiaome 14T Pro|2|9.5|84|83|75
-Appel iFon 15 Pro|2|10|85|86|72
-Appel iFon 16|2|11|87|87|75
-Samsong Galaksi S25|3|12|91|90|81
-Samsong Galaksi S25 Ultra|3|17|94|93|84
-Xiaome 15 Ultra|3|16|94|93|84
-OnePluss 13|3|13|93|93|86
-Appel iFon 16 Pro|3|15|92|93|79
-Appel iFon 16 Pro Max|3|18|94|94|81
-Appel iFon 17|3|14|94|94|83
-Appel iFon 17 Pro|3|19|97|97|89
-Appel iFon 17 Pro Max|3|22|98|98|90
-ASUZ RAG Phone 8 Pro|4|14|92|95|95
-RedMajic 9 Pro|4|13|91|94|96
-RedMajic 10 Pro|4|16|95|97|97
-ASUZ RAG Phone 9|4|17|95|97|96
-ASUZ RAG Phone 9 Pro|4|20|97|98|98
-RedMajic 11 Pro|4|21|98|99|99
-RedMajic 11S Pro|4|24|99|99|99'''
-L='''hs|Robot Basic Earphone|0|.1|1
-hs|Vivann Gaming Earphone|0|.175|2
-hs|Fantekz Scar|1|.3|3
-hs|JBX Kuantum 50|1|.4|4
-hs|Logiteck G333|2|.75|5
-hs|Razzer Hammerhead|2|1.2|6
-hs|HyperZ Cloud Earbuds|3|1.5|7
-hs|SteelSeriez Tusq|3|1.7|8
-hs|Soni INZONE Buds|4|3|9
-hs|Bozz QuietKomfort|4|4|10
+HP='''Protonik A1|0|1.5|35|32|30
+Crosstek Note 1|0|1.6|37|35|32
+Everloop H1|0|1.8|40|38|35
+Rovex C1|0|2|42|40|36
+Valkyr Y1|0|2.2|43|41|38
+Hexon H1|0|2.3|44|42|39
+Protonik A2|0|2.5|47|45|42
+Crosstek Note 2|0|2.7|49|47|44
+Everloop H2 Pro|1|3|53|52|49
+Rovex C2 Pro|1|3.3|55|54|50
+Protonik A3|1|3.7|57|56|52
+Crosstek X1|1|3.9|60|59|55
+Everloop Strike|1|4.2|64|65|62
+Protonik A4|1|4.7|62|61|56
+Crosstek X2 Pro|1|5|70|70|65
+Rovex Strike Lite|1|5.5|72|71|65
+Crosstek Strike 1|2|6|76|75|68
+Crosstek Strike 2 Pro|2|7|80|80|73
+Rovex Strike|2|7.5|79|78|71
+Monolith R1|2|8|81|80|74
+Protonik Prime 1|2|9|83|82|73
+Crosstek Vision Pro|2|9.5|84|83|75
+Crystalis 1 Pro|2|10|85|86|72
+Crystalis 2|2|11|87|87|75
+Protonik Prime 2|3|12|91|90|81
+Protonik Prime 2 Ultra|3|17|94|93|84
+Crosstek Ultra|3|16|94|93|84
+Monolith 2|3|13|93|93|86
+Crystalis 2 Pro|3|15|92|93|79
+Crystalis 2 Max|3|18|94|94|81
+Crystalis 3|3|14|94|94|83
+Crystalis 3 Pro|3|19|97|97|89
+Crystalis 3 Max|3|22|98|98|90
+Scarlex Strike 1|4|14|92|95|95
+Magmax Strike 1|4|13|91|94|96
+Magmax Strike 2|4|16|95|97|97
+Scarlex Strike 2|4|17|95|97|96
+Scarlex Strike 2 Pro|4|20|97|98|98
+Magmax Strike 3|4|21|98|99|99
+Magmax Strike 3S|4|24|99|99|99'''
+L='''hs|Basic Wired Earphone|0|.1|1
+hs|Nomad Gaming Earphone|0|.175|2
+hs|Phantomix One|1|.3|3
+hs|Boomcore 50|1|.4|4
+hs|Clickstorm Earphone|2|.75|5
+hs|Fangtech Earphone|2|1.2|6
+hs|Zapcore Earbuds|3|1.5|7
+hs|Crosshair Earphone|3|1.7|8
+hs|Sonarix Earbuds|4|3|9
+hs|Hushline Earbuds|4|4|10
 cl|Mini Cooling Fan|0|.1|2
-cl|Memo CX07|0|.18|3
-cl|Flydigo B5|1|.35|5
-cl|BlekShark FunCooler|1|.45|6
-cl|RedMajic Cooler 5|2|.7|8
-cl|ASUZ AeroActive Cooler|2|1.2|10
-cl|BlekShark Magnetic Pro|3|1.5|12
-cl|RedMajic Cooler Elite|4|2|15
+cl|Frostpad Cooler|0|.18|3
+cl|Airfin Cooler|1|.35|5
+cl|Hammerfin Cooler|1|.45|6
+cl|Magmax Cooler|2|.7|8
+cl|Scarlex Cooler|2|1.2|10
+cl|Hammerfin Magnetic Pro|3|1.5|12
+cl|Magmax Cooler Elite|4|2|15
 kr|Kursi Plastik|0|.1|1
 kr|Kursi Kantor Basic|0|.5|2
 kr|Gaming Chair Basic|1|.9|4
-kr|Fantekz Gaming Chair|1|1.8|6
-kr|Razzer Iskur|2|5|8
-kr|SekretLab Titan|3|7.5|10
-kr|Hermen Millar Gaming|4|18|15
+kr|Phantomix Gaming Chair|1|1.8|6
+kr|Fangtech Gaming Chair|2|5|8
+kr|Thronex Gaming Chair|3|7.5|10
+kr|Posturo Gaming|4|18|15
 mj|Meja Lipat|0|.25|1
 mj|Meja Belajar|0|.5|2
 mj|Meja Gaming Basic|1|1|4
@@ -89,106 +89,106 @@ assert len(G)==79
 # 100 sponsor milik pemilik game. no|nama|bidang|manfaat|syarat. Satu klub hanya boleh punya satu sponsor per bidang.
 # u uang/pekan (jt), w bonus per menang resmi, g no gear untuk 5 pemain inti, d jenis:potongan harga gear, l logistik (stamina+moral per pekan), j bagian ongkos perjalanan,
 # n paket internet gratis, f fans konten, s stok jersey, c bonus hadiah juara, r pemulihan. syarat: m benci kekalahan, k wajib konten, l wajib aktif ikut turnamen
-T1='''1|Indomart|Ritel|u.3 l2|l
-2|Alfamartt|Ritel|u.25 l3|l
-3|Kopi Kenanganmu|Minuman|u.4|k
-4|Janji Raga|Minuman|u.35 w.1|m
-5|Mixu|Minuman|u.25 f.08|k
-6|Richeese Faktory|Makanan|u.2 l3|l
-7|HokBento|Makanan|u.15 l4|l
-8|Mie Gacuan|Makanan|u.3 l2|k
-9|J.KO|Camilan|u.25 l2|l
-10|Es Teh Nusantara|Minuman|u.2 l2 w.15|l
-11|Eigher|Apparel|u.15 j.35|l
-12|Erigoz|Apparel|u.2 s60|k
-13|3Seconds|Apparel|u.25 s40|k
-14|Bucheri|Apparel|u.3 w.1|m
-15|CFCrispy|Makanan|u.35 l1|k
-16|Roket Chicken|Makanan|u.2 w.25|m
-17|Holand Bakery|Camilan|u.2 l3|l
-18|Roti.OMG|Camilan|u.3 f.05|k
-19|Fore Kopi|Minuman|u.3 r2|l
-20|Haus Banget!|Minuman|u.35 f.05|k'''
-T2='''21|Telkomcell|Internet|n75 u.7|k
-22|Indosatt|Internet|n74 u.9|k
-23|XL Axiora|Internet|n74 u.7 w.4|m
-24|Smartfriend|Internet|n73 u1.1|k
-25|Biznett|Internet|n76 u.3|l
-26|IndiHouse|Internet|n75 u.5 l2|l
-27|Tokopedi|Belanja|u.8 dhp:.1|k
-28|Shopie|Belanja|u.7 dhs:.25 f.08|k
-29|Bliblu|Belanja|u.7 dkr:.2|l
-30|Travelo|Perjalanan|j.75 u.4|l
-31|GoJekk|Transport|j.4 u.8|k
-32|Grabb|Transport|j.4 u.6 l3|l
-33|DANA+|Dompet digital|u1.1|k
-34|OVVO|Dompet digital|u.8 w.5|m
-35|GoPey|Dompet digital|u.9 f.08|k
-36|Bank BCA+|Bank|u1.3|m
-37|Bank BRII|Bank|u1 c.1|m
-38|Bank Mandira|Bank|u.8 c.15|m
-39|Pertamino|Energi|j.5 u.8|l
-40|PLNX|Energi|u1 r2|l'''
-T3='''41|Samsong|Gadget|g14 u1.2 dhp:.15|k
-42|Xiaome|Gadget|g15 u1 dhp:.15|k
-43|OPPX|Gadget|g6 u2 dhp:.1|k
-44|VIVOX|Gadget|g5 u2.1 dhp:.1|k
-45|Realmee|Gadget|g16 u.9 dhp:.15|k
-46|Infinex|Gadget|g13 u1.2 dhp:.15|l
-47|ASUZ|Komputer|g56 u1.6|m
-48|Acerr|Komputer|u2.1 f.12|k
-49|Lenova|Komputer|u1.9 r2|m
-50|Logiteck|Perlengkapan|g45 u1.7 dhs:.3|m
-51|Razzer|Perlengkapan|g46 u1.6 dkr:.3|m
-52|SteelSeriez|Perlengkapan|g48 u1.3 dhs:.3|m
-53|HyperZ|Perlengkapan|g47 u1.5 dhs:.3|m
-54|Red BULLZ|Minuman|u1.8 w1.2 l3|m
-55|Monster Energi|Minuman|u1.6 w1.5 l3|m
-56|Koka-Kola|Minuman|u2.6|k
-57|Pepsii|Minuman|u2.2 f.12|k
-58|Spryte|Minuman|u2 l4|l
-59|KFCrisp|Makanan|u1.8 l5|k
-60|McDonals|Makanan|u2 l4|k
-61|Adibas|Apparel|u1.6 s200|k
-62|Niko|Apparel|u1.8 s150|m
-63|Pumma|Apparel|u1.5 s150 r3|m
-64|Uniklo|Apparel|u2 s100|l
-65|H&N|Apparel|u1.7 s120 f.1|k'''
-T4='''66|Appel|Gadget|g31 u2 dhp:.2|k
-67|Goggle|Teknologi|u3.4 f.2|k
-68|Macrosoft|Teknologi|u3.8|k
-69|Intell|Komputer|u3.2 w1|m
-70|AMX|Komputer|u2.6 w2.2|m
-71|NVIDEA|Komputer|u3.6 f.12|k
-72|MSX|Komputer|g57 u2.8|m
-73|Alienwear|Komputer|g57 u2.2 dkr:.35|m
-74|Corssair|Perlengkapan|g62 u2.6 dkr:.35|m
-75|Kingstone|Perlengkapan|u3 dhs:.4|l
-76|Soni|Perlengkapan|g49 u2.4|k
-77|PlayStasion|Game|u3.2 f.2|k
-78|Xboks|Game|u3 w1.5|m
-79|Twich|Media|u2.4 f.4|k
-80|YouTobe|Media|u2.6 f.35|k
-81|TikTook|Media|u2 f.5|k
-82|Diskord|Media|u2.8 f.2 l2|k
-83|Spotifly|Media|u3 f.12|l
-84|Amazone|Belanja|u3.2 dhp:.25|k
-85|Netflicks|Media|u3 r4|l'''
-T5='''86|Mercedez-Bens|Otomotif|u5.6 j1|m
-87|BMV|Otomotif|u5.2 j1 w3|m
-88|Audii|Otomotif|u5.8 j.9|m
-89|Porshe|Otomotif|u5 j1 c.15|m
-90|Ferrary|Otomotif|u4.4 j1 w5|m
-91|Lamborgini|Otomotif|u4.8 j1 w4|m
-92|Teslla|Otomotif|u5.4 j1 f.15|k
-93|Rolexx|Jam tangan|u6 c.25|m
-94|TAG Hauer|Jam tangan|u5.6 w4|m
-95|Louis Vuiton|Fashion|u6 s300|k
-96|Guci|Fashion|u5.6 s400|k
-97|Pradda|Fashion|u5.8 s250 f.15|k
-98|Balenciagga|Fashion|u5.2 s300 f.25|k
-99|Masterkart|Keuangan|u6.4 c.2|m
-100|Viza|Keuangan|u6.8 c.12|m'''
+T1='''1|CartRush|Ritel|u.3 l2|l
+2|Respawn Mart|Ritel|u.25 l3|l
+3|Clutch Coffee|Minuman|u.4|k
+4|Duo Brew|Minuman|u.35 w.1|m
+5|Chillcone|Minuman|u.25 f.08|k
+6|Cheezy Buff|Makanan|u.2 l3|l
+7|Ninja Bowl|Makanan|u.15 l4|l
+8|Crit Noodle|Makanan|u.3 l2|k
+9|Donut Loop|Camilan|u.25 l2|l
+10|Mana Tea|Minuman|u.2 l2 w.15|l
+11|Summit Wear|Apparel|u.15 j.35|l
+12|EZ Wear|Apparel|u.2 s60|k
+13|Combo Wear|Apparel|u.25 s40|k
+14|Black Baron|Apparel|u.3 w.1|m
+15|Crispy Boss|Makanan|u.35 l1|k
+16|Turbo Rooster|Makanan|u.2 w.25|m
+17|Windmill Bake|Camilan|u.2 l3|l
+18|Cloud Bun|Camilan|u.3 f.05|k
+19|Green Roast|Minuman|u.3 r2|l
+20|Melon Boost|Minuman|u.35 f.05|k'''
+T2='''21|Swirl Cell|Internet|n75 u.7|k
+22|SkyDish Net|Internet|n74 u.9|k
+23|Ping Zero|Internet|n74 u.7 w.4|m
+24|Party Link|Internet|n73 u1.1|k
+25|Hexfiber|Internet|n76 u.3|l
+26|HomePing|Internet|n75 u.5 l2|l
+27|LootDrop|Belanja|u.8 dhp:.1|k
+28|StarBasket|Belanja|u.7 dhs:.25 f.08|k
+29|GiftCart|Belanja|u.7 dkr:.2|l
+30|Flypoint|Perjalanan|j.75 u.4|l
+31|FastHelm|Transport|j.4 u.8|k
+32|GoRoute|Transport|j.4 u.6 l3|l
+33|LevelPay|Dompet digital|u1.1|k
+34|TurtleSave|Dompet digital|u.8 w.5|m
+35|QuickWallet|Dompet digital|u.9 f.08|k
+36|Tower Bank|Bank|u1.3|m
+37|Pillar Bank|Bank|u1 c.1|m
+38|Horizon Bank|Bank|u.8 c.15|m
+39|Turbine Fuel|Energi|j.5 u.8|l
+40|Overcharge|Energi|u1 r2|l'''
+T3='''41|Protonik|Gadget|g14 u1.2 dhp:.15|k
+42|Crosstek|Gadget|g15 u1 dhp:.15|k
+43|Hexon|Gadget|g6 u2 dhp:.1|k
+44|Valkyr|Gadget|g5 u2.1 dhp:.1|k
+45|Rovex|Gadget|g16 u.9 dhp:.15|k
+46|Everloop|Gadget|g13 u1.2 dhp:.15|l
+47|Scarlex|Komputer|g56 u1.6|m
+48|Trivex|Komputer|u2.1 f.12|k
+49|Deltron|Komputer|u1.9 r2|m
+50|Clickstorm|Perlengkapan|g45 u1.7 dhs:.3|m
+51|Fangtech|Perlengkapan|g46 u1.6 dkr:.3|m
+52|Crosshair|Perlengkapan|g48 u1.3 dhs:.3|m
+53|Zapcore|Perlengkapan|g47 u1.5 dhs:.3|m
+54|Komodo Rage|Minuman|u1.8 w1.2 l3|m
+55|Wild Charge|Minuman|u1.6 w1.5 l3|m
+56|Hive Cola|Minuman|u2.6|k
+57|Wave Soda|Minuman|u2.2 f.12|k
+58|Lemon Burst|Minuman|u2 l4|l
+59|Chick Champ|Makanan|u1.8 l5|k
+60|Hotbowl|Makanan|u2 l4|k
+61|Leafrun|Apparel|u1.6 s200|k
+62|Swiftwing|Apparel|u1.8 s150|m
+63|Nightcrow|Apparel|u1.5 s150 r3|m
+64|Mazewear|Apparel|u2 s100|l
+65|Jasmine Stitch|Apparel|u1.7 s120 f.1|k'''
+T4='''66|Crystalis|Gadget|g31 u2 dhp:.2|k
+67|Finderly|Teknologi|u3.4 f.2|k
+68|Cloudwrench|Teknologi|u3.8|k
+69|Corelith|Komputer|u3.2 w1|m
+70|Arkon|Komputer|u2.6 w2.2|m
+71|Pixelbloom|Komputer|u3.6 f.12|k
+72|Tempest PC|Komputer|g57 u2.8|m
+73|Orbit PC|Komputer|g57 u2.2 dkr:.35|m
+74|Sawbyte|Perlengkapan|g62 u2.6 dkr:.35|m
+75|Rampart|Perlengkapan|u3 dhs:.4|l
+76|Sonarix|Perlengkapan|g49 u2.4|k
+77|Rhombus Play|Game|u3.2 f.2|k
+78|Palmcade|Game|u3 w1.5|m
+79|Livecaster|Media|u2.4 f.4|k
+80|Gunungan TV|Media|u2.6 f.35|k
+81|Beatclip|Media|u2 f.5|k
+82|Parrotalk|Media|u2.8 f.2 l2|k
+83|Soundwing|Media|u3 f.12|l
+84|Compass Cargo|Belanja|u3.2 dhp:.25|k
+85|Reelscope|Media|u3 r4|l'''
+T5='''86|Northstar Auto|Otomotif|u5.6 j1|m
+87|Helmdrive|Otomotif|u5.2 j1 w3|m
+88|Circuit Auto|Otomotif|u5.8 j.9|m
+89|Revmeter|Otomotif|u5 j1 c.15|m
+90|Scarlet Jet|Otomotif|u4.4 j1 w5|m
+91|Anvil Motors|Otomotif|u4.8 j1 w4|m
+92|Halo Motors|Otomotif|u5.4 j1 f.15|k
+93|Sundial Watch|Jam tangan|u6 c.25|m
+94|Hourglass Co|Jam tangan|u5.6 w4|m
+95|Knotique|Fashion|u6 s300|k
+96|Violet Lotus|Fashion|u5.6 s400|k
+97|Silkmoth|Fashion|u5.8 s250 f.15|k
+98|Black Cube|Fashion|u5.2 s300 f.25|k
+99|Rapid Card|Keuangan|u6.4 c.2|m
+100|Volare Pay|Keuangan|u6.8 c.12|m'''
 KY={'u':'uang','w':'mng','l':'log','j':'jln','n':'net','f':'fan','s':'jsy','c':'juara','r':'med'};WR=['#8a4b2a','#235e8a','#3b6b4a','#94313f','#5b45b0','#a5761f','#1f7a8c','#7a2f8f','#2b57b5','#b0452a','#2f7d4f','#6b3a5e']
 SPONSOR=[]
 for t,T in enumerate((T1,T2,T3,T4,T5),1):

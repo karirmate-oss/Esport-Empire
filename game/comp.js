@@ -1,22 +1,22 @@
-// Mesin kompetisi: MICC, MDL, MCT SEA, Wild Card, MPL, MSC, M-Series. Tim 0 selalu klub pemain.
+// Mesin kompetisi: KICC, KDL, KCT SEA, Wild Card, KML, KSC, K-Series. Tim 0 selalu klub pemain.
 const Cup=(()=>{
 const w=m=>({w:m}),l=m=>({l:m});
 const DEF={
 l4:{lok:1,N:4,st:[{k:"se",n:4,bo:[1,3],nm:"Sistem gugur"}],win:[[0,0]]},
 l8:{lok:1,N:8,st:[{k:"se",n:8,bo:[1,1,3],nm:"Sistem gugur"}],win:[[0,0,0]]},
 l16:{lok:1,N:16,st:[{k:"se",n:16,bo:[1,1,1,3],nm:"Sistem gugur"}],win:[[0,0,0,0]]},
-micc:{n:"Kualifikasi MICC",s:"MICC",lo:42,hi:62,N:16,rep:2,st:[{k:"rr",one:1,n:16,bo:[3],nm:"Reguler",q:4},{k:"se",n:4,bo:[5,5],nm:"Playoff"}],win:[.6,[6,15]],champ:0},
-mdl:{n:"MDL Indonesia",s:"MDL",lo:54,hi:74,N:16,rep:3,st:[{k:"rr",one:1,n:16,bo:[3],nm:"Reguler",q:8},{k:"se",n:8,bo:[5,5,7],nm:"Playoff"}],win:[3,[10,20,40]],champ:60},
-mct:{n:"MCT SEA",s:"MCT",lo:62,hi:72,N:8,rep:5,intl:1,st:[{k:"rr",one:1,gr:2,n:8,bo:[3],nm:"Fase grup",q:4},{k:"se",n:4,bo:[5,5],nm:"Playoff"}],win:[10,[45,90]],champ:60},
-wc:{n:"Wild Card M-Series",s:"Wild Card",lo:66,hi:76,N:8,rep:5,intl:1,st:[{k:"rr",one:1,gr:2,n:8,bo:[3],nm:"Fase grup",q:4},{k:"se",n:4,bo:[5,5],nm:"Playoff"}],win:[12,[50,90]],champ:0},
-mpl:{n:"MPL Indonesia",s:"MPL",lo:69,hi:88,N:9,rep:3,st:[{k:"rr",n:9,bo:[3],nm:"Reguler",q:6},{k:"m6",n:6,bo:[5,5,5,7,7],nm:"Playoff"}],win:[16,[60,80,100,140,280]],champ:500},
-msc:{n:"MSC",s:"MSC",lo:74,hi:87,N:16,rep:8,intl:1,st:[{k:"rr",one:1,gr:4,n:16,bo:[3],nm:"Fase grup",q:8},{k:"se",n:8,bo:[5,5,7],nm:"Playoff"}],win:[45,[110,170,300]],champ:300},
-pom:{n:"Playoff Promosi MPL",s:"Playoff MPL",lo:38,hi:94,N:2,rep:4,lb:"Penentuan",st:[{k:"se",n:2,bo:[5],nm:"Penentuan"}],win:[[25]],champ:0},
-pod:{n:"Playoff Promosi MDL",s:"Playoff MDL",lo:38,hi:94,N:2,rep:2,lb:"Penentuan",st:[{k:"se",n:2,bo:[5],nm:"Penentuan"}],win:[[8]],champ:0},
+micc:{n:"Kualifikasi KICC",s:"KICC",lo:42,hi:62,N:16,rep:2,st:[{k:"rr",one:1,n:16,bo:[3],nm:"Reguler",q:4},{k:"se",n:4,bo:[5,5],nm:"Playoff"}],win:[.6,[6,15]],champ:0},
+mdl:{n:"KDL Indonesia",s:"KDL",lo:54,hi:74,N:16,rep:3,st:[{k:"rr",one:1,n:16,bo:[3],nm:"Reguler",q:8},{k:"se",n:8,bo:[5,5,7],nm:"Playoff"}],win:[3,[10,20,40]],champ:60},
+mct:{n:"KCT SEA",s:"KCT",lo:62,hi:72,N:8,rep:5,intl:1,st:[{k:"rr",one:1,gr:2,n:8,bo:[3],nm:"Fase grup",q:4},{k:"se",n:4,bo:[5,5],nm:"Playoff"}],win:[10,[45,90]],champ:60},
+wc:{n:"Wild Card K-Series",s:"Wild Card",lo:66,hi:76,N:8,rep:5,intl:1,st:[{k:"rr",one:1,gr:2,n:8,bo:[3],nm:"Fase grup",q:4},{k:"se",n:4,bo:[5,5],nm:"Playoff"}],win:[12,[50,90]],champ:0},
+mpl:{n:"KML Indonesia",s:"KML",lo:69,hi:88,N:9,rep:3,st:[{k:"rr",n:9,bo:[3],nm:"Reguler",q:6},{k:"m6",n:6,bo:[5,5,5,7,7],nm:"Playoff"}],win:[16,[60,80,100,140,280]],champ:500},
+msc:{n:"KSC",s:"KSC",lo:74,hi:87,N:16,rep:8,intl:1,st:[{k:"rr",one:1,gr:4,n:16,bo:[3],nm:"Fase grup",q:8},{k:"se",n:8,bo:[5,5,7],nm:"Playoff"}],win:[45,[110,170,300]],champ:300},
+pom:{n:"Playoff Promosi KML",s:"Playoff KML",lo:38,hi:94,N:2,rep:4,lb:"Penentuan",st:[{k:"se",n:2,bo:[5],nm:"Penentuan"}],win:[[25]],champ:0},
+pod:{n:"Playoff Promosi KDL",s:"Playoff KDL",lo:38,hi:94,N:2,rep:2,lb:"Penentuan",st:[{k:"se",n:2,bo:[5],nm:"Penentuan"}],win:[[8]],champ:0},
 ni:{n:"Nusantara Invitational",s:"Nusantara",lo:50,hi:62,N:8,rep:2,st:[{k:"rr",one:1,gr:2,n:8,bo:[3],nm:"Fase grup",q:4},{k:"se",n:4,bo:[3,5],nm:"Playoff"}],win:[3,[12,25]],champ:15},
 ai:{n:"Asia Invitational",s:"Asia Inv",lo:64,hi:76,N:8,rep:5,intl:1,st:[{k:"rr",one:1,gr:2,n:8,bo:[3],nm:"Fase grup",q:4},{k:"se",n:4,bo:[5,5],nm:"Playoff"}],win:[10,[40,80]],champ:80},
 we:{n:"World Elite Cup",s:"World Elite",lo:78,hi:90,N:8,rep:9,intl:1,st:[{k:"rr",one:1,gr:2,n:8,bo:[3],nm:"Fase grup",q:4},{k:"se",n:4,bo:[5,7],nm:"Playoff"}],win:[30,[140,260]],champ:300},
-m:{n:"M-Series",s:"M-Series",lo:76,hi:90,N:16,rep:12,intl:1,st:[{k:"rr",one:1,gr:4,n:16,bo:[3],nm:"Fase grup",q:8},{k:"de",n:8,bo:[5,5,5,5,5,7],nm:"Playoff"}],win:[50,[130,160,180,200,240,500]],champ:800}};
+m:{n:"K-Series",s:"K-Series",lo:76,hi:90,N:16,rep:12,intl:1,st:[{k:"rr",one:1,gr:4,n:16,bo:[3],nm:"Fase grup",q:8},{k:"de",n:8,bo:[5,5,5,5,5,7],nm:"Playoff"}],win:[50,[130,160,180,200,240,500]],champ:800}};
 const se=(S,bo)=>{const M=[],R=Math.log2(S.length),nm=["Final","Semifinal","Perempat final","16 besar"];let p=S.map(t=>({t}));for(let r=0;r<R;r++){const n=[];for(let i=0;i<p.length;i+=2){n.push(w(M.length));M.push({r,a:p[i],b:p[i+1],bo:bo[r],lb:nm[R-r-1]})}p=n}return M};
 const bk=[0,7,3,4,1,6,2,5];
 const G8=(s,o,bo)=>[{r:0,a:{t:s[0]},b:{t:s[1]},lb:"Upper ronde 1"},{r:0,a:{t:s[2]},b:{t:s[3]},lb:"Upper ronde 1"},{r:0,a:{t:s[4]},b:{t:s[5]},lb:"Upper ronde 1"},{r:0,a:{t:s[6]},b:{t:s[7]},lb:"Upper ronde 1"},{r:1,a:w(o),b:w(o+1),lb:"Upper decider",qw:1},{r:1,a:w(o+2),b:w(o+3),lb:"Upper decider",qw:1},{r:1,a:l(o),b:l(o+1),lb:"Lower ronde 1"},{r:1,a:l(o+2),b:l(o+3),lb:"Lower ronde 1"},{r:2,a:w(o+6),b:l(o+5),lb:"Lower decider",qw:1},{r:2,a:w(o+7),b:l(o+4),lb:"Lower decider",qw:1}].map(m=>({...m,bo:bo[m.r]}));

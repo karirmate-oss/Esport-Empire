@@ -1,4 +1,4 @@
-// Perilaku match PUBG: jarak antar teman, perlindungan, atap, knock, revive, granat, bertahan sendirian. pakai: node tes/br_taktis.js <jumlah per pulau>
+// Perilaku match Royale: jarak antar teman, perlindungan, atap, knock, revive, granat, bertahan sendirian. pakai: node tes/br_taktis.js <jumlah per pulau>
 const B=require('../game/br.js'),n=+process.argv[2]||20,R=Math.random,q=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);if(process.env.TL)Object.assign(B.TL,JSON.parse(process.env.TL));
 const pl=(o,t)=>['igl','frag','sup','sct'].map((rl,i)=>({n:t+'P'+i,rl,...Object.fromEntries(B.SENI.map(k=>[k,Math.max(20,Math.min(97,o+(R()-.5)*14))]))}));
 const F={dur:0,kill:0,ms:0,jr:[0,0],rapat:[0,0],tp:{},st:{},p4:0,sen:[0,0,0],sv:[0,0],air:0,buruk:0,mati4:0,dl:[0,0],tk:[0,0],war:0,sis:{}},P={},G={},WN={};let N=0;

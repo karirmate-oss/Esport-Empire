@@ -1,11 +1,11 @@
 appId: id.esportsempire.game
-name: Match percobaan PUBG Mobile sampai terjun
+name: Match percobaan Royale Phone sampai terjun
 ---
 - launchApp: { clearState: false }
 - extendedWaitUntil: { visible: "Lanjutkan.*", timeout: 60000 }
 - tapOn: "Lanjutkan.*"
 - tapOn: { text: "Pusat", optional: true }
-- tapOn: "PUBG Mobile, buka divisi"
+- tapOn: "Royale Phone, buka divisi"
 - extendedWaitUntil: { visible: "Coba satu match dulu", timeout: 15000 }
 - takeScreenshot: mae-69-pubg-buka
 - tapOn: "Coba satu match dulu"

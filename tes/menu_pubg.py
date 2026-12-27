@@ -1,4 +1,4 @@
-"""Semua halaman divisi PUBG di dua ukuran layar: menu, liga, turnamen dunia, siaran, taktik. pakai: python3 tes/menu_pubg.py <folder>"""
+"""Semua halaman divisi Royale di dua ukuran layar: menu, liga, turnamen dunia, siaran, taktik. pakai: python3 tes/menu_pubg.py <folder>"""
 from playwright.sync_api import sync_playwright as P
 import sys,shutil,tempfile
 O=sys.argv[1];d=tempfile.mkdtemp();shutil.copytree('game',d+'/g')
@@ -19,7 +19,7 @@ with P() as p:
         for i in(0,3,6,9):g.click(f'[data-a=pbs][data-v="{i}"]')
         g.click('[data-a=pbo]');g.wait_for_timeout(150);ok()
         E('diB(()=>{for(const p of G.pl){for(const a of ATR4)p[a]=88;p.kon=85;p.age=20;price(p)}})')
-        # langsung ke PMPL supaya semua halaman terisi
+        # langsung ke KMPL supaya semua halaman terisi
         E('(()=>{const b=G.pb,q=b.rk.filter(t=>t.t===1&&t.lu!==2).sort((a,c)=>a.o-c.o)[0];for(const g of b.lq.K[1].g){const i=g.indexOf(q.n);if(i>=0)g[i]=G.name}b.rk=b.rk.filter(t=>t!==q);b.tg=1;b.lq.kl=2;b.tier=2})()')
         E('S.dv="b";S.tab="home";draw()');s('home')
         for v in('k','t','c','p','r','g','d'):g.click('.rl [data-v=liga]');g.click(f'[data-a=lqv][data-v={v}]');s('liga_'+v)
@@ -37,4 +37,4 @@ with P() as p:
         E('G.pb.lq.K[1].p[G.name]=[999,20,300,300,1,24]');ke(14);E('G.pb.lq.K[1].f.includes(G.name)');E('while(G.pb.ev&&G.pb.ev.m<mxE(G.pb.ev))simB();G.pb.lq.K[1].pf[G.name]=[999,20,300,300,1,18]');E('maju()');g.wait_for_timeout(200);s('umum_pmpl');ok();E('S.dv="b";S.tab="home";draw()');s('home_lolos')
         ke(17);E('S.dv="b";S.tab="match";draw()');s('pmgo');ke(19);E('S.tab="liga";S.lq="c";S.qt=4;draw()');s('kls_pmgo');E('S.lq="t";S.qr="4";draw()');s('tur_pmgo');E('S.lq="k";draw()');s('kalender2')
         ke(21);E('S.dv="b";S.tab="home";draw()');s('pmwc');ke(24);E('S.tab="liga";S.lq="p";S.qt=1;draw()');s('pemain_aw');E('S.tab="menu";S.sub="harga";draw()');s('harga2');E('S.tab="liga";S.lq="d";draw()');s('dunia2')
-        print(W,'turnamen dunia',E('JSON.stringify(G.pb.jd)'),'riwayat',E('G.pb.hs.map(h=>h.n+" "+h.ps).join("; ")'),'KB',E('JSON.stringify(G).length>>10'));print(W,'per region',E('LIG.map((n,i)=>[LIS[i],...[1,2,3].map(t=>i===rgi()?G.pb.rk.filter(x=>x.lu!==2&&!x.lu&&x.t===t).length:kbR(i,t).length)].join(" ")).join("; ")'),'wakil PMWC',E('Object.entries(anQ(5).reduce((o,n)=>{const g=LIS[ngQ(n)];o[g]=(o[g]||0)+1;return o},{})).join("; ")'),'ms ganti pekan',E('(()=>{const t=performance.now();maju();return Math.round(performance.now()-t)})()'));E('$("mo")?.remove();save()');g.reload();g.click('[data-a=cont]');print(W,'muat ulang',E('G.pb.tg'),'error',e[:4]);g.close()
+        print(W,'turnamen dunia',E('JSON.stringify(G.pb.jd)'),'riwayat',E('G.pb.hs.map(h=>h.n+" "+h.ps).join("; ")'),'KB',E('JSON.stringify(G).length>>10'));print(W,'per region',E('LIG.map((n,i)=>[LIS[i],...[1,2,3].map(t=>i===rgi()?G.pb.rk.filter(x=>x.lu!==2&&!x.lu&&x.t===t).length:kbR(i,t).length)].join(" ")).join("; ")'),'wakil KMWC',E('Object.entries(anQ(5).reduce((o,n)=>{const g=LIS[ngQ(n)];o[g]=(o[g]||0)+1;return o},{})).join("; ")'),'ms ganti pekan',E('(()=>{const t=performance.now();maju();return Math.round(performance.now()-t)})()'));E('$("mo")?.remove();save()');g.reload();g.click('[data-a=cont]');print(W,'muat ulang',E('G.pb.tg'),'error',e[:4]);g.close()

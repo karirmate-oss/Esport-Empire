@@ -55,7 +55,7 @@ with P() as p:
     ubah('G.wk=24;G.free=1;delete G.kj;G.pl.forEach(p=>p.kt=p.pj?1:3)');c('[data-a=pekan]');g.wait_for_timeout(100);s('musim baru')
     while g.locator('#mo').count():c('#mo button:last-child');g.wait_for_timeout(60)
     Z=g.evaluate(f'()=>JSON.parse(localStorage["{K}"])');print('  musim baru',Z['mus'],'pinjaman tersisa',sum(1 for x in Z['pl'] if x.get('pj')),'dipinjamkan',len(Z['lo']),'roster',len(Z['pl']),'inti lengkap',all(any(y['id']==i for y in Z['pl']) for i in Z['line']))
-    # match BO3 di MICC: arahan, tonton, arahan antar game, rapor
+    # match BO3 di KICC: arahan, tonton, arahan antar game, rapor
     ubah('G.wk=7;G.reg.micc=1;delete G.kj;G.tier=0;G.free=1;G.lok=[];delete G.dn.micc');c('[data-a=mulai]');c('.rl [data-v=match]');s('persiapan');c('[data-a=anl]');s('analisis lawan');c('#mo .go');c('[data-a=arh][data-v=semangat]');s('arahan');c('[data-a=play]');s('draft ban pertama');c('.hr.rec');s('ban ditandai dipilih')
     for i in range(70):
         if g.locator('.tnd:not(.b)').count():s('tanda pick');break

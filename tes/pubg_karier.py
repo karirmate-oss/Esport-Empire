@@ -1,4 +1,4 @@
-"""Divisi PUBG diserahkan ke coach selama beberapa musim: posisi, hadiah, OVR, dan biaya. pakai: python3 tes/pubg_karier.py <karier> <musim>"""
+"""Divisi Royale diserahkan ke coach selama beberapa musim: posisi, hadiah, OVR, dan biaya. pakai: python3 tes/pubg_karier.py <karier> <musim>"""
 from playwright.sync_api import sync_playwright as P
 import shutil,tempfile,sys
 d=tempfile.mkdtemp();shutil.copytree('game',d+'/g')

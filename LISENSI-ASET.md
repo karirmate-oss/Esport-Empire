@@ -2,7 +2,7 @@
 
 Diperiksa 27 Desember 2026. Dokumen ini mencatat apa yang bisa dibuktikan dari isi repo, dan menandai yang masih perlu dipastikan pemilik proyek. Ini catatan kerja, bukan pendapat hukum.
 
-Status: **Beres** = asal jelas dan boleh dipakai. **Perlu bukti** = asal diketahui, bukti izinnya belum disimpan. **Perlu diganti** = berisiko kalau diterbitkan apa adanya.
+Status: **Beres** = asal jelas dan boleh dipakai. **Perlu bukti** = asal diketahui, bukti izinnya belum disimpan.
 
 ## Aset yang ikut masuk aplikasi
 
@@ -18,26 +18,26 @@ Status: **Beres** = asal jelas dan boleh dipakai. **Perlu bukti** = asal diketah
 | Logo turnamen, trofi, ikon menu, kartu divisi, layar judul, latar | `game/g/` | Diberikan pemilik proyek, sebagian dari `alat/prompt_*.py` | Perlu bukti |
 | Arena, menara, monster, banner kill | `game/m/`, `game/k/` | Diberikan pemilik proyek, dipotong lewat `alat/` | Perlu bukti |
 | Pulau, bangunan, senjata, item PUBG | `game/b/`, sumber `aset/` | Diberikan pemilik proyek, sebagian dari `alat/prompt_divisi_br.py` | Perlu bukti |
-| Perlengkapan (79) dan ruang latihan (5) | `game/aset/` | Diberikan pemilik proyek | Perlu bukti, dan nama produknya perlu diganti |
-| Logo sponsor (100) | `game/s/` | Diberikan pemilik proyek | **Perlu diganti** untuk yang mirip merek asli |
+| Perlengkapan (79) dan ruang latihan (5) | `game/aset/` | Diberikan pemilik proyek | Perlu bukti |
+| Logo sponsor, 33 buah | `game/s/` | Digambar lewat kode di proyek ini, `alat/logo_sponsor.py` | Beres |
+| Logo sponsor, 67 buah | `game/s/` | Diberikan pemilik proyek | Perlu bukti |
 
 Aplikasi Android tidak memakai pustaka pihak ketiga. Alat Python di `alat/` dan `tes/` tidak ikut masuk aplikasi.
 
-## Risiko merek
+## Nama
 
-Tulisan "tidak berafiliasi" di halaman Tentang tidak otomatis memberi izin memakai merek orang lain.
+Sejak 0.1.63 semua nama game, turnamen, tim, sponsor, dan perlengkapan memakai nama karangan (`alat/nama_baru.py`). Yang masih perlu diperhatikan:
 
-1. **Nama game dan turnamen asli**: Mobile Legends, PUBG Mobile, Free Fire, Honor of Kings, MPL, MDL, MICC, MSC, M-Series, PMPL, PMNC, PMGO, PMWC, PMGC, SEA Games, Asian Games, IESF. Perlu nama karangan, atau izin tertulis.
-2. **Nama sponsor plesetan** di `alat/gear_data.py` masih sangat dekat dengan aslinya, misalnya DANA+, Bank BCA+, XL Axiora, Koka-Kola, Spryte, KFCrisp, Indomart. Beberapa logonya juga mirip, misalnya nomor 23 (huruf XL), 56, 58, dan 59. Perlu nama dan logo yang benar-benar baru.
-3. **Nama perlengkapan plesetan**, misalnya Samsong Galaksi, Appel iFon, ASUZ RAG Phone. Ada juga yang masih memakai nama asli produk, misalnya INZONE Buds, Memo CX07, AeroActive Cooler.
-4. **Nama tim plesetan** dari klub asli, misalnya Onik, Epos, Altar Egon, Bigen Vitamin, Roro Qon.
+1. Singkatan turnamen (KML, KMPL, K-Series, dan lainnya) masih berpola mirip aslinya.
+2. Istilah match seperti Lord, Turtle, Savage, dan Maniac lazim dipakai di Mobile Legends.
+3. Nama karangan belum dicek satu per satu ke pangkalan data merek.
 
 ## Sebelum terbit
 
 - [ ] Tulis alat pembuat gambar dan jenis akunnya untuk tiap kelompok "Perlu bukti", lalu simpan salinan syarat pemakaian komersialnya.
 - [ ] Pastikan tidak ada gambar yang diambil dari internet. Kalau ada, catat sumber dan lisensinya di sini atau ganti.
-- [ ] Ganti nama game dan turnamen asli.
-- [ ] Ganti nama dan logo sponsor, nama perlengkapan, dan nama tim yang terlalu mirip.
+- [x] Ganti nama game, turnamen, tim, sponsor, dan perlengkapan.
+- [ ] Cek nama baru ke pangkalan data merek DJKI.
 - [ ] Minta orang yang paham hukum merek memeriksa hasil akhirnya.
 
 Setiap menambah aset baru, tambahkan asal dan lisensinya di tabel ini.

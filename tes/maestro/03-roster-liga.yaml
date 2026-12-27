@@ -5,7 +5,7 @@ name: Roster, pemain, Liga, dan profil klub
 - extendedWaitUntil: { visible: "Lanjutkan.*", timeout: 60000 }
 - tapOn: "Lanjutkan.*"
 - extendedWaitUntil: { visible: "Pekan depan", timeout: 20000 }
-- tapOn: "Mobile Legends, divisi aktif.*"
+- tapOn: "Moba Phone, divisi aktif.*"
 - extendedWaitUntil: { visible: "Ke Pusat|Istirahat.*", timeout: 15000 }
 - tapOn: "Tim"
 - tapOn: "Profil"
@@ -39,7 +39,7 @@ name: Roster, pemain, Liga, dan profil klub
 - tapOn: "Top dunia"
 - extendedWaitUntil: { visible: "Undangan turnamen", timeout: 15000 }
 - takeScreenshot: mae-33-internasional
-- tapOn: { text: "MPL", index: 0 }
+- tapOn: { text: "KML", index: 0 }
 - extendedWaitUntil: { visible: "Prestasi", timeout: 15000 }
 - takeScreenshot: mae-34-profil-klub
 - back

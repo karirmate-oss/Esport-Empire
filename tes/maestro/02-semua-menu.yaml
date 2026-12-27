@@ -35,13 +35,13 @@ name: Semua halaman Menu bisa dibuka dan kembali
 - takeScreenshot: mae-27-klub
 - back
 - extendedWaitUntil: { visible: "Pekan depan", timeout: 8000 }
-- tapOn: "Mobile Legends, divisi aktif.*"
+- tapOn: "Moba Phone, divisi aktif.*"
 - extendedWaitUntil: { visible: "Ke Pusat|Istirahat.*", timeout: 15000 }
 - tapOn: "Menu"
 - tapOn: "Jalan ke pro.*"
 - extendedWaitUntil: { visible: "Tips main", timeout: 10000 }
 - assertVisible: "Cari turnamen"
-- assertVisible: "Kas untuk daftar MICC"
+- assertVisible: "Kas untuk daftar KICC"
 - takeScreenshot: mae-100-menu
 - tapOn: "Menu"
 - tapOn: "Hero.*"

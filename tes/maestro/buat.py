@@ -27,7 +27,7 @@ def tulis(berkas, nama, langkah):
 
 LANJUT = ["- launchApp: { clearState: false }", tunggu("Lanjutkan.*", 60000), tap("Lanjutkan.*"), tunggu("Pekan depan", 20000)]
 
-DIV = [tap("Mobile Legends, divisi aktif.*"), tunggu("Ke Pusat|Istirahat.*", 15000)]
+DIV = [tap("Moba Phone, divisi aktif.*"), tunggu("Ke Pusat|Istirahat.*", 15000)]
 
 tulis("01-karier-baru.yaml", "Karier baru sampai Home", [
     "- launchApp: { clearState: true }", tunggu("Karier baru.*", 90000), foto("01-judul"), tap("Karier baru.*"),
@@ -52,7 +52,7 @@ tulis("03-roster-liga.yaml", "Roster, pemain, Liga, dan profil klub", LANJUT + D
     tap("Scouting"), tunggu(".*pantauan tersisa"), foto("31-scouting"),
     tap("Coach dan staf"), tunggu("Pelamar.*"), foto("33-staf"), tap("Klub lain.*"), foto("35-staf-klub"), tap("Scouting"), tap("Status"), tap("Tanpa klub"), foto("36-bebas"), '- tapOn: { text: "Nego", index: 1, optional: true }', "- waitForAnimationToEnd: { timeout: 3000 }", foto("37-kontrak"), '- tapOn: { text: "Kirim tawaran", optional: true }', "- waitForAnimationToEnd: { timeout: 3000 }", foto("38-nego"), tap("Akademi"), foto("32-akademi"), tap("Liga"),
     tap("Top region"), tunggu("Indonesia"), tap("Top dunia"), tunggu("Undangan turnamen"),
-    foto("33-internasional"), '- tapOn: { text: "MPL", index: 0 }', tunggu("Prestasi"), foto("34-profil-klub"),
+    foto("33-internasional"), '- tapOn: { text: "KML", index: 0 }', tunggu("Prestasi"), foto("34-profil-klub"),
     "- back", '- assertNotVisible: "Prestasi"'])
 
 tulis("04-pekan-latihan.yaml", "Latihan, pekan depan, tutup paksa, simpanan tetap ada", LANJUT + DIV + [
@@ -67,4 +67,4 @@ tulis("05-turnamen-draft.yaml", "Ikut turnamen lokal sampai draft", LANJUT[:3] +
     '      - tapOn: { text: "Rp.*", rightOf: { text: ".*tim, OVR.*", index: 0 } }', '      - tapOn: { text: "Ikut", rightOf: "Batal" }', tap("Match"),
     tunggu("Masuk ke draft"), foto("51-match"), tap("Masuk ke draft"), tunggu("Otomatis"), foto("52-draft")])
 
-tulis("06-pubg.yaml", "Match percobaan PUBG Mobile sampai terjun", LANJUT[:3] + ['- tapOn: { text: "Pusat", optional: true }', tap("PUBG Mobile, buka divisi"), tunggu("Coba satu match dulu"), foto("69-pubg-buka"), tap("Coba satu match dulu"), tunggu("Terjun"), foto("70-pubg-siap"), tap("Pusat Kota|Kota Tandan|Terminal Induk"), tap("Terjun")])
+tulis("06-pubg.yaml", "Match percobaan Royale Phone sampai terjun", LANJUT[:3] + ['- tapOn: { text: "Pusat", optional: true }', tap("Royale Phone, buka divisi"), tunggu("Coba satu match dulu"), foto("69-pubg-buka"), tap("Coba satu match dulu"), tunggu("Terjun"), foto("70-pubg-siap"), tap("Pusat Kota|Kota Tandan|Terminal Induk"), tap("Terjun")])

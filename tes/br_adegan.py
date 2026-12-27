@@ -1,4 +1,4 @@
-# foto adegan match PUBG: jarah, tembak, knock, tolong, asap, ledakan, api, atap, sendirian. pakai: python3 tes/br_adegan.py <folder> [lebar tinggi]
+# foto adegan match Royale: jarah, tembak, knock, tolong, asap, ledakan, api, atap, sendirian. pakai: python3 tes/br_adegan.py <folder> [lebar tinggi]
 from playwright.sync_api import sync_playwright as P
 import sys,os
 O=sys.argv[1];W,H=(int(sys.argv[2]),int(sys.argv[3])) if len(sys.argv)>3 else (915,411)

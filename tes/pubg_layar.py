@@ -1,4 +1,4 @@
-"""Divisi PUBG: buka divisi, home, tim, scouting, nego, latihan, turnamen, dan ganti musim. pakai: python3 tes/pubg_layar.py <folder>"""
+"""Divisi Royale: buka divisi, home, tim, scouting, nego, latihan, turnamen, dan ganti musim. pakai: python3 tes/pubg_layar.py <folder>"""
 from playwright.sync_api import sync_playwright as P
 import sys,os,shutil,tempfile
 O=sys.argv[1];d=tempfile.mkdtemp();shutil.copytree('game',d+'/g')

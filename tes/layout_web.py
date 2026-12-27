@@ -77,7 +77,7 @@ CHECK = r"""(kind) => {
    checkWidth(rnd,'jadwal pekan');
    for(const n of rnd.querySelectorAll('span'))checkWidth(n,'nama lawan '+n.textContent);
    const rows=[...table.querySelectorAll('tr')];
-   check(rows.length===17,'MDL tidak berisi 16 tim');
+   check(rows.length===17,'KDL tidak berisi 16 tim');
    pane.scrollTop=pane.scrollHeight;
    check(box(rows.at(-1)).bottom<=box(pane).bottom+3,'peringkat terakhir tidak dapat digulir');
    pane.scrollTop=0;
@@ -132,7 +132,7 @@ def run():
                 print(f'{size}: {len(names)} hero dicek',flush=True)
                 page.evaluate("""s=>{
                     s.G.tier=1;s.G.free=0;s.G.wk=31;s.S.tab='liga';s.S.lv='c';s.S.sv=0;
-                    const names=['Roro Qon','Gik Pam','Roro Muda','Napi Muda','Halilintar Squad','Onik Muda','Merapi Lima','Gik Muda','Epos Muda','Benteng Lama','Kobra Malam','Kancil Squad','Gerhana Tim','Topan Borneo','Dewa Muda'];
+                    const names=['Tidal Surge','Nerd Reign','Tidal Muda','Unchained Muda','Halilintar Squad','Obsidian Muda','Merapi Lima','Nerd Muda','Saga Muda','Benteng Lama','Kobra Malam','Kancil Squad','Gerhana Tim','Topan Borneo','Guntur Muda'];
                     const teams=[{n:s.G.name,me:1,o:65,ng:'ID'},...names.map((n,i)=>({n,o:65,ng:'ID',l:i,c:i%7}))];
                     s.G.cup=Cup.make('mdl',teams);
                     for(let i=0;i<4;i++) Cup.play(s.G.cup,[2,i%2]);
@@ -148,7 +148,7 @@ def run():
         server.shutdown()
     if errors:
         raise AssertionError('\n'.join(errors[:60])+f'\nTotal kesalahan: {len(errors)}')
-    print('LULUS: roadmap, semua relasi hero dan klasemen MDL di 20:9 dan 16:9.',flush=True)
+    print('LULUS: roadmap, semua relasi hero dan klasemen KDL di 20:9 dan 16:9.',flush=True)
 
 if __name__=='__main__':
     run()

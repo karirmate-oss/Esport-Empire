@@ -1,279 +1,238 @@
-"""Usulan nama pengganti merek asli. BELUM dipakai di game, menunggu persetujuan pemilik proyek. Dipakai alat/daftar_nama_pdf.py dan alat/prompt_logo_sponsor.py."""
+"""Nama pengganti merek asli: nama lama|nama baru. Dipakai alat/pasang_nama.py (memasang ke game) dan NMB di game/app.js (mengganti nama di simpanan lama)."""
 P=lambda t:[tuple(x.strip() for x in l.split('|')) for l in t.strip().split('\n')]
-GAME=P('''Mobile Legends|Lima Penjuru
-PUBG Mobile|Pulau Terakhir
-Free Fire|Kota Siaga
-Honor of Kings|Takhta Naga''')
-TURNAMEN=P('''MPL|Liga Penjuru Utama (LPU)
-MDL|Liga Penjuru Madya (LPM)
-MICC|Piala Antarkota
-MCT|Piala Gelombang
-MSC|Piala Tiga Api
-M-Series|Mahkota Dunia
-Wild Card M-Series|Wild Card Mahkota Dunia
-PMPL|Liga Terjun Utama (LTU)
-PMNC|Liga Terjun Nasional (LTN)
-Community Championship|Liga Komunitas
-PMGO|Open Dunia Terjun (ODT)
-PMWC|Piala Dunia Terjun (PDT)
-PMGC|Final Dunia Terjun (FDT)
-SEA Games|Pesta Tenggara
-Asian Games|Pesta Asia
-Esports Nations Cup|Piala Antarbangsa
-IESF World Esports Championship|Kejuaraan Esports Dunia
-Kampus Chicken Night|Kampus Malam Royale''')
-SPONSOR=P('''Indomart|Trolimart
-Alfamartt|Toko Pelita
-Kopi Kenanganmu|Kopi Senjakala
-Janji Raga|Kopi Sepakat
-Mixu|Krimi
-Richeese Faktory|Keju Melayang
-HokBento|Nasi Ninja
-Mie Gacuan|Mi Letusan
-J.KO|Donat Bulan
-Es Teh Nusantara|Teh Embun Daun
-Eigher|Puncak Rimba
-Erigoz|Ezora
-3Seconds|Gantung Wear
-Bucheri|Bumi Bara
-CFCrispy|Ayam Remah
-Roket Chicken|Ayam Penerbang
-Holand Bakery|Roti Kincir
-Roti.OMG|Roti Awan
-Fore Kopi|Kopi Ranting
-Haus Banget!|Semangka Segar
-Telkomcell|Selpusar
-Indosatt|Parabola Net
-XL Axiora|Jembatan Sinyal
-Smartfriend|Temanet
-Biznett|Jalur Serat
-IndiHouse|Rumah Sinyal
-Tokopedi|Paketkita
-Shopie|Bakul Bintang
-Bliblu|Troli Kado
-Travelo|Pinpergi
-GoJekk|Ojek Helm
-Grabb|Gasjalan
-DANA+|Koin Bintang
-OVVO|Celengan Kura
-GoPey|Dompet Panah
-Bank BCA+|Bank Menara
-Bank BRII|Bank Pilar Dunia
-Bank Mandira|Bank Surya Laut
-Pertamino|Baling Energi
-PLNX|Petir Daya
-Samsong|Atomika
-Xiaome|Silangtek
-OPPX|Heksana
-VIVOX|Vantera
-Realmee|Ragatek
-Infinex|Takbatas
-ASUZ|Sayap Merah
-Acerr|Trigona
-Lenova|Segitek
-Logiteck|Klikjaya
-Razzer|Taring Gear
-SteelSeriez|Bidik Baja
-HyperZ|Halilintek
-Red BULLZ|Komodo Energi
-Monster Energi|Tunas Volt
-Koka-Kola|Soda Sarang
-Pepsii|Ombak Soda
-Spryte|Limun Mekar
-KFCrisp|Ayam Caping
-McDonals|Mangkuk Hangat
-Adibas|Daun Lari
-Niko|Sayap Laju
-Pumma|Rajawali Sport
-Uniklo|Labirin Wear
-H&N|Melati Benang
-Appel|Kristalis
-Goggle|Lensa Kampung
-Macrosoft|Awan Bengkel
-Intell|Inti Silikon
-AMX|Arkatek
-NVIDEA|Kipas Grafis
-MSX|Tempur PC
-Alienwear|Planet PC
-Corssair|Memori Gerigi
-Kingstone|Benteng Memori
-Soni|Gelombang Audio
-PlayStasion|Wajik Game
-Xboks|Arkade Kelapa
-Twich|Siaranku
-YouTobe|Kelir Kita
-TikTook|Klip Nada
-Diskord|Kakatua Chat
-Spotifly|Lagu Terbang
-Amazone|Gudang Penjuru
-Netflicks|Bioskop Lensa
-Mercedez-Bens|Arah Motor
-BMV|Kemudi Laut
-Audii|Pita Sirkuit
-Porshe|Spido Motor
-Ferrary|Jet Merah
-Lamborgini|Tempa Motor
-Teslla|Orbit Listrik
-Rolexx|Saku Mentari
-TAG Hauer|Pasir Waktu
-Louis Vuiton|Simpul Nusa
-Guci|Teratai Ungu
-Pradda|Ngengat Sutra
-Balenciagga|Kubus Hitam
-Masterkart|Kartu Meluncur
-Viza|Valuta Sayap''')
-GEAR=P('''Samsong Galaksi A06|Atomika A1
-Xiaome Redmo 14C|Silangtek Note 1
-Infinex Hot 50|Takbatas H1
-Realmee C67|Ragatek C1
-VIVOX Y28|Vantera Y1
-OPPX A60|Heksana H1
-Samsong Galaksi A16|Atomika A2
-Xiaome Redmo Note 13|Silangtek Note 2
-Infinex Note 40 Pro|Takbatas H2 Pro
-Realmee Narzo 70 Pro|Ragatek C2 Pro
-Samsong Galaksi A35|Atomika A3
-Xiaome Pocko X6|Silangtek X1
-Infinex GT 20 Pro|Takbatas Laga
-Samsong Galaksi A55|Atomika A4
-Xiaome Pocko X7 Pro|Silangtek X2 Pro
-Realmee GT 6T|Ragatek Laga Lite
-Xiaome Pocko F6|Silangtek Laga 1
-Xiaome Pocko F7 Pro|Silangtek Laga 2 Pro
-Realmee GT 6|Ragatek Laga
-OnePluss 12R|Tunggal R1
-Samsong Galaksi S24|Atomika Inti 1
-Xiaome 14T Pro|Silangtek Kamera Pro
-Appel iFon 15 Pro|Kristalis 1 Pro
-Appel iFon 16|Kristalis 2
-Samsong Galaksi S25|Atomika Inti 2
-Samsong Galaksi S25 Ultra|Atomika Inti 2 Puncak
-Xiaome 15 Ultra|Silangtek Puncak
-OnePluss 13|Tunggal 2
-Appel iFon 16 Pro|Kristalis 2 Pro
-Appel iFon 16 Pro Max|Kristalis 2 Besar
-Appel iFon 17|Kristalis 3
-Appel iFon 17 Pro|Kristalis 3 Pro
-Appel iFon 17 Pro Max|Kristalis 3 Besar
-ASUZ RAG Phone 8 Pro|Sayap Merah Laga 1
-RedMajic 9 Pro|Merapi Laga 1
-RedMajic 10 Pro|Merapi Laga 2
-ASUZ RAG Phone 9|Sayap Merah Laga 2
-ASUZ RAG Phone 9 Pro|Sayap Merah Laga 2 Pro
-RedMajic 11 Pro|Merapi Laga 3
-RedMajic 11S Pro|Merapi Laga 3S
-Robot Basic Earphone|Earphone Kabel Basic
-Vivann Gaming Earphone|Kelana Gaming Earphone
-Fantekz Scar|Fantara Satu
-JBX Kuantum 50|Dentum 50
-Logiteck G333|Klikjaya Earphone
-Razzer Hammerhead|Taring Earphone
-HyperZ Cloud Earbuds|Halilintek Earbuds
-SteelSeriez Tusq|Bidik Baja Earphone
-Soni INZONE Buds|Gelombang Earbuds
-Bozz QuietKomfort|Senyap Earbuds
-Memo CX07|Embun Cooler
-Flydigo B5|Sejuka Cooler
-BlekShark FunCooler|Hiu Malam Cooler
-RedMajic Cooler 5|Merapi Cooler
-ASUZ AeroActive Cooler|Sayap Merah Cooler
-BlekShark Magnetic Pro|Hiu Malam Magnet Pro
-RedMajic Cooler Elite|Merapi Cooler Elite
-Fantekz Gaming Chair|Fantara Gaming Chair
-Razzer Iskur|Taring Gaming Chair
-SekretLab Titan|Singgasana Gaming Chair
-Hermen Millar Gaming|Punggung Tegak Gaming''')
-TIM=P('''Altar Egon|Altar Bara
-Bigen Vitamin|Kapsul Petir
-Dewa Udin|Caping Langit
-Epos|Naskah Kuno
-Gik Pam|Kacamata Daun
-Napi|Rantai Putus
-Onik|Batu Kelam
-Roro Qon|Selendang Laut
-Jyva|Benih Embun
-Apel Baren|Apel Sayap
-Auro Pinoy|Fajar Luzon
-Onik Pinoy|Obsidian Surya
-Omeg|Kubah Api
-Tim Palkon Pinoy|Cakar Bintang
-Tim Cair Pinoy|Tinju Air
-TeEnCe|Tangga Merah
-Tuwis Min|Permen Kembar
-Al Kombo|Tiga Pukulan
-Bigen Upin|Kecambah Kembar
-Inpik|Tupai Kilat
-Roro Upin|Kipas Bintang
-Sela Mer|Celah Mentari
-Tim Peles|Toples Api
-Tim Rei|Sinar Pedang
-Tim Pamor|Keris Perak
-Mata Ipil|Mata Daun
-Gala Lejen|Bintang Jubah
-Gala Ponik|Galaksi Api
-Puro|Gapura Cahaya
-Siyu Sun|Mentari Pasir
-Tim Peles Kamboja|Toples Kamboja
-Tim Revez|Panah Balik
-Pigor Apek|Jantung Petir
-Abso Nol|Lingkar Es
-Eper Taman|Taman Abadi
-Ipil|Topeng Rubah
-King Dom|Benteng Kubah
-Wisip|Burung Bisik
-Tim Palkon Gurun|Elang Gurun
-Titen Arab|Raksasa Pasir
-Gikei|Kunci Baja
-Palkon Mian|Elang Bara
-Yango Gala|Jejak Bintang
-Bakon Tam|Celeng Merah
-King Gemer|Tongkat Arkade
-Auro Turki|Lampu Fajar
-Tim Sipirit|Roh Asap
-Pirtus|Sayap Bilah
-Drim Mak|Awan Mimpi''')
-# 33 logo yang digambar ulang: nama lama -> gambar dan warna, tiga lembar
-LEMBAR=[P('''Mie Gacuan|mangkuk mi yang meletus seperti gunung berapi kecil, merah dan kuning
-3Seconds|gantungan baju yang lengkungannya membentuk burung terbang, biru tua dan kuning
-CFCrispy|paha ayam goreng di dalam lingkaran remah keemasan, cokelat emas dan merah tua
-Roket Chicken|ayam jago memakai kacamata pilot kuno dan syal berkibar, putih, merah, dan cokelat
-Roti.OMG|roti sobek empuk berbentuk awan dengan sedikit uap, cokelat muda dan krem
-Haus Banget!|gelas minuman bening berisi potongan semangka segitiga, merah dan hijau
-XL Axiora|jembatan melengkung dengan titik sinyal bercahaya di atasnya, toska dan jingga
-Shopie|bakul anyaman bambu berisi satu bintang besar, kuning dan cokelat
-DANA+|koin bundar tebal dengan bintang timbul di tengah, emas dan hijau toska
-OVVO|celengan berbentuk kura-kura dengan koin masuk di punggungnya, hijau daun dan kuning
-Bank BCA+|menara jaga batu dengan pintu brankas bundar, abu perak dan merah tua
-Masterkart|kartu pembayaran polos beroda dua yang meluncur dengan garis angin, hijau zamrud dan kuning'''),
-P('''Red BULLZ|kepala komodo dengan lidah berbentuk kilat, hijau lumut dan jingga
-Monster Energi|tunas daun tropis tumbuh dari baterai, biru elektrik dan putih
-Koka-Kola|gelembung soda tersusun seperti sarang lebah, jingga dan ungu tua
-Spryte|buah lemon utuh dengan kelopak bunga mekar di sekelilingnya, kuning dan biru laut
-KFCrisp|ayam betina gemuk memakai caping anyaman, kuning dan cokelat tua
-Adibas|sepatu lari dengan sayap dari daun pisang, hijau dan jingga
-H&N|jarum jahit dengan benang yang merangkai bunga melati, emas dan hijau tua
-Logiteck|kursor panah yang tersusun dari potongan puzzle, jingga dan abu tua
-Razzer|dua taring harimau di atas tombol keyboard, kuning dan hitam
-Corssair|keping memori komputer yang satu sisinya bergerigi seperti gergaji, perak dan merah tua
-NVIDEA|kipas pendingin dengan bilah berbentuk kelopak bunga, merah bata dan perak
-Alienwear|planet bercincin dengan menara komputer kecil di atasnya, ungu dan biru es'''),
-P('''Goggle|kaca pembesar dengan rumah kampung kecil di dalam lensanya, ungu tua dan jingga
-Macrosoft|awan yang digenggam kunci inggris, biru laut dan putih
-Xboks|tongkat arkade yang kepalanya berbentuk buah kelapa, cokelat dan hijau
-YouTobe|layar pertunjukan wayang dengan siluet gunungan bercahaya, emas dan biru malam
-Diskord|dua burung kakaktua saling berhadapan di dalam satu balon obrolan, putih dan jingga
-BMV|kemudi kapal kayu dengan velg mobil di tengahnya, hijau tua dan perunggu
-Audii|lintasan balap berkelok seperti pita dengan bendera kotak-kotak kecil, hitam, putih, dan merah
-Rolexx|jam saku terbuka dengan matahari sebagai penunjuk waktunya, perunggu dan biru malam
-Pradda|ngengat dengan sayap dari lipatan kain sutra, hitam dan perak''')]
-if __name__=='__main__':
-    import json,subprocess,re
-    D=json.loads(subprocess.check_output(['node','-e','const D=new Function(require("fs").readFileSync("game/data.js","utf8")+";return DB")();console.log(JSON.stringify([D.spon.map(x=>x[1]),D.gear.map(x=>x[2])]))']))
-    assert[a for a,_ in SPONSOR]==D[0];assert all(a in D[1] for a,_ in GEAR),[a for a,_ in GEAR if a not in D[1]]
-    print('gear tetap:',[x for x in D[1] if x not in dict(GEAR)])
-    lg=open('game/logo.js').read();N=re.findall(r'"([^"]+)"',lg[:lg.index(']')]);assert all(a in N for a,_ in TIM),[a for a,_ in TIM if a not in N]
-    baru=[b for L in(SPONSOR,GEAR,TIM,GAME,TURNAMEN) for _,b in L];import collections
-    print('kembar',[k for k,v in collections.Counter(baru).items() if v>1],'bentrok tim lama',set(b for _,b in TIM)&set(N))
-    kata=collections.Counter(b.split()[0] for _,b in TIM[:9]);print('kata depan kembar',[k for k,v in kata.items() if v>1])
-    print('terpanjang',sorted(((len(b),b) for _,b in SPONSOR+TIM),reverse=True)[:4],sorted(((len(b),b) for _,b in GEAR),reverse=True)[:3],max(len(x) for x in D[1]))
-    print([len(x) for x in(GAME,TURNAMEN,SPONSOR,GEAR,TIM)],sum(map(len,LEMBAR)),all(a in dict(SPONSOR) for L in LEMBAR for a,_ in L))
+GAME=P('''PUBG Mobile|Royale Phone
+Mobile Legends|Moba Phone''')
+# nama panjang dulu, singkatan belakangan
+TURNAMEN=P('''PUBG Mobile World Cup|KMWC
+PUBG Mobile Global Open|KMGO
+PUBG Mobile Global Championship|KMGC
+IESF World Esports Championship|KESF
+Esports Nations Cup|Esport K Cup
+Kampus Chicken Night|Kampus Night Tour
+Nations Cup|K Cup
+SEA Games|Southeast Esport Fest
+Asian Games|Asia Esport Fest
+M-Series|K-Series
+MICC|KICC
+PMPL|KMPL
+PMNC|KMNC
+PMGO|KMGO
+PMWC|KMWC
+PMGC|KMGC
+IESF|KESF
+MPL|KML
+MDL|KDL
+MCT|KCT
+MSC|KSC
+MLBB|Moba
+PUBG|Royale''')
+SPONSOR=P('''Indomart|CartRush
+Alfamartt|Respawn Mart
+Kopi Kenanganmu|Clutch Coffee
+Janji Raga|Duo Brew
+Mixu|Chillcone
+Richeese Faktory|Cheezy Buff
+HokBento|Ninja Bowl
+Mie Gacuan|Crit Noodle
+J.KO|Donut Loop
+Es Teh Nusantara|Mana Tea
+Eigher|Summit Wear
+Erigoz|EZ Wear
+3Seconds|Combo Wear
+Bucheri|Black Baron
+CFCrispy|Crispy Boss
+Roket Chicken|Turbo Rooster
+Holand Bakery|Windmill Bake
+Roti.OMG|Cloud Bun
+Fore Kopi|Green Roast
+Haus Banget!|Melon Boost
+Telkomcell|Swirl Cell
+Indosatt|SkyDish Net
+XL Axiora|Ping Zero
+Smartfriend|Party Link
+Biznett|Hexfiber
+IndiHouse|HomePing
+Tokopedi|LootDrop
+Shopie|StarBasket
+Bliblu|GiftCart
+Travelo|Flypoint
+GoJekk|FastHelm
+Grabb|GoRoute
+DANA+|LevelPay
+OVVO|TurtleSave
+GoPey|QuickWallet
+Bank BCA+|Tower Bank
+Bank BRII|Pillar Bank
+Bank Mandira|Horizon Bank
+Pertamino|Turbine Fuel
+PLNX|Overcharge
+Samsong|Protonik
+Xiaome|Crosstek
+OPPX|Hexon
+VIVOX|Valkyr
+Realmee|Rovex
+Infinex|Everloop
+ASUZ|Scarlex
+Acerr|Trivex
+Lenova|Deltron
+Logiteck|Clickstorm
+Razzer|Fangtech
+SteelSeriez|Crosshair
+HyperZ|Zapcore
+Red BULLZ|Komodo Rage
+Monster Energi|Wild Charge
+Koka-Kola|Hive Cola
+Pepsii|Wave Soda
+Spryte|Lemon Burst
+KFCrisp|Chick Champ
+McDonals|Hotbowl
+Adibas|Leafrun
+Niko|Swiftwing
+Pumma|Nightcrow
+Uniklo|Mazewear
+H&N|Jasmine Stitch
+Appel|Crystalis
+Goggle|Finderly
+Macrosoft|Cloudwrench
+Intell|Corelith
+AMX|Arkon
+NVIDEA|Pixelbloom
+MSX|Tempest PC
+Alienwear|Orbit PC
+Corssair|Sawbyte
+Kingstone|Rampart
+Soni|Sonarix
+PlayStasion|Rhombus Play
+Xboks|Palmcade
+Twich|Livecaster
+YouTobe|Gunungan TV
+TikTook|Beatclip
+Diskord|Parrotalk
+Spotifly|Soundwing
+Amazone|Compass Cargo
+Netflicks|Reelscope
+Mercedez-Bens|Northstar Auto
+BMV|Helmdrive
+Audii|Circuit Auto
+Porshe|Revmeter
+Ferrary|Scarlet Jet
+Lamborgini|Anvil Motors
+Teslla|Halo Motors
+Rolexx|Sundial Watch
+TAG Hauer|Hourglass Co
+Louis Vuiton|Knotique
+Guci|Violet Lotus
+Pradda|Silkmoth
+Balenciagga|Black Cube
+Masterkart|Rapid Card
+Viza|Volare Pay''')
+GEAR=P('''Samsong Galaksi A06|Protonik A1
+Xiaome Redmo 14C|Crosstek Note 1
+Infinex Hot 50|Everloop H1
+Realmee C67|Rovex C1
+VIVOX Y28|Valkyr Y1
+OPPX A60|Hexon H1
+Samsong Galaksi A16|Protonik A2
+Xiaome Redmo Note 13|Crosstek Note 2
+Infinex Note 40 Pro|Everloop H2 Pro
+Realmee Narzo 70 Pro|Rovex C2 Pro
+Samsong Galaksi A35|Protonik A3
+Xiaome Pocko X6|Crosstek X1
+Infinex GT 20 Pro|Everloop Strike
+Samsong Galaksi A55|Protonik A4
+Xiaome Pocko X7 Pro|Crosstek X2 Pro
+Realmee GT 6T|Rovex Strike Lite
+Xiaome Pocko F6|Crosstek Strike 1
+Xiaome Pocko F7 Pro|Crosstek Strike 2 Pro
+Realmee GT 6|Rovex Strike
+OnePluss 12R|Monolith R1
+Samsong Galaksi S24|Protonik Prime 1
+Xiaome 14T Pro|Crosstek Vision Pro
+Appel iFon 15 Pro|Crystalis 1 Pro
+Appel iFon 16|Crystalis 2
+Samsong Galaksi S25|Protonik Prime 2
+Samsong Galaksi S25 Ultra|Protonik Prime 2 Ultra
+Xiaome 15 Ultra|Crosstek Ultra
+OnePluss 13|Monolith 2
+Appel iFon 16 Pro|Crystalis 2 Pro
+Appel iFon 16 Pro Max|Crystalis 2 Max
+Appel iFon 17|Crystalis 3
+Appel iFon 17 Pro|Crystalis 3 Pro
+Appel iFon 17 Pro Max|Crystalis 3 Max
+ASUZ RAG Phone 8 Pro|Scarlex Strike 1
+RedMajic 9 Pro|Magmax Strike 1
+RedMajic 10 Pro|Magmax Strike 2
+ASUZ RAG Phone 9|Scarlex Strike 2
+ASUZ RAG Phone 9 Pro|Scarlex Strike 2 Pro
+RedMajic 11 Pro|Magmax Strike 3
+RedMajic 11S Pro|Magmax Strike 3S
+Robot Basic Earphone|Basic Wired Earphone
+Vivann Gaming Earphone|Nomad Gaming Earphone
+Fantekz Scar|Phantomix One
+JBX Kuantum 50|Boomcore 50
+Logiteck G333|Clickstorm Earphone
+Razzer Hammerhead|Fangtech Earphone
+HyperZ Cloud Earbuds|Zapcore Earbuds
+SteelSeriez Tusq|Crosshair Earphone
+Soni INZONE Buds|Sonarix Earbuds
+Bozz QuietKomfort|Hushline Earbuds
+Memo CX07|Frostpad Cooler
+Flydigo B5|Airfin Cooler
+BlekShark FunCooler|Hammerfin Cooler
+RedMajic Cooler 5|Magmax Cooler
+ASUZ AeroActive Cooler|Scarlex Cooler
+BlekShark Magnetic Pro|Hammerfin Magnetic Pro
+RedMajic Cooler Elite|Magmax Cooler Elite
+Fantekz Gaming Chair|Phantomix Gaming Chair
+Razzer Iskur|Fangtech Gaming Chair
+SekretLab Titan|Thronex Gaming Chair
+Hermen Millar Gaming|Posturo Gaming''')
+TIM=P('''Altar Egon|Pyre Esports
+Bigen Vitamin|Volt Rush
+Dewa Udin|Guntur Esports
+Epos|Saga Prime
+Gik Pam|Nerd Reign
+Napi|Unchained
+Onik|Obsidian Five
+Roro Qon|Tidal Surge
+Jyva|Aqua Genesis
+Apel Baren|Crimson Core
+Auro Pinoy|Dawnbreakers
+Onik Pinoy|Black Eclipse
+Omeg|Firestorm
+Tim Palkon Pinoy|Starclaw
+Tim Cair Pinoy|Hydro Punch
+TeEnCe|Next Level
+Tuwis Min|Sugar Rush
+Al Kombo|Triple Strike
+Bigen Upin|Twin Gears
+Inpik|Thunder Tail
+Roro Upin|Star Duelist
+Sela Mer|Red Canyon
+Tim Peles|Bluefire
+Tim Rei|Lightblade
+Tim Pamor|Keris Elite
+Mata Ipil|Jungle Vision
+Gala Lejen|Star Monarch
+Gala Ponik|Cosmic Phoenix
+Puro|Gatekeepers
+Siyu Sun|Clutch Hour
+Tim Peles Kamboja|White Bloom
+Tim Revez|Comeback Kings
+Pigor Apek|Iron Pulse
+Abso Nol|Frostbite
+Eper Taman|Green Haven
+Ipil|Phantom Fox
+King Dom|Royal Rook
+Wisip|Silent Owl
+Tim Palkon Gurun|Desert Wings
+Titen Arab|Sand Colossus
+Gikei|Master Key
+Palkon Mian|Blaze Eagles
+Yango Gala|Golden Comet
+Bakon Tam|Savage Boars
+King Gemer|Arcade Crown
+Auro Turki|Magic Lantern
+Tim Sipirit|Masked Ghosts
+Pirtus|Steel Wing
+Drim Mak|Midnight Cloud''')

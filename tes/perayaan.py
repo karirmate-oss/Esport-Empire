@@ -29,6 +29,6 @@ with P() as p:
     ubah(f'const m=G.cup.sg.ms.find(m=>m.r===0&&(m.a.t===0||m.b.t===0)),o=m.a.t===0?m.b:m.a,x=G.cup.sg.ms.find(m=>m.r===0&&(m.a.t==={i}||m.b.t==={i})),y=x.a.t==={i}?x.a:x.b,z=o.t;y.t=z;o.t={i}')
     g.click('.rl [data-v=match]');f('lawan_rival');g.click('[data-a=play]');f('psywar');g.click('.psb [data-k=janji]');g.wait_for_timeout(300);print('draft dibuka',g.locator('#draft:not([hidden])').count(),SV()['psy'])
     # pemecatan
-    ubah('delete G.lv;G.cup=null;G.free=1;G.wk=24;delete G.kj;G.ow.py=20;G.ow.tg={k:"fin",t:"Masuk final MDL",h:1,u:1,d:24,m:1,ok:0}')
+    ubah('delete G.lv;G.cup=null;G.free=1;G.wk=24;delete G.kj;G.ow.py=20;G.ow.tg={k:"fin",t:"Masuk final KDL",h:1,u:1,d:24,m:1,ok:0}')
     g.click('.rl [data-v=home]');g.click('[data-a=pekan]');g.wait_for_timeout(300);f('dipecat');print('dipecat',g.inner_text('#mo h2'));g.click('#mo .go');f('klub_baru');g.reload();g.click('[data-a=cont]');g.locator('[data-a=ambil]').first.click();g.wait_for_timeout(200);G=SV();print('klub baru',G['name'],G['lalu'],G['ow'])
     print('error',e);b.close()

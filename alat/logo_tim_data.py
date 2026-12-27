@@ -1,57 +1,57 @@
 """Lambang tiap tim: nama -> gambar dan warna. Dipakai prompt_logo_tim.py dan pemotong gambarnya. Idenya diambil dari arti nama di game, bukan dari logo klub asli."""
 def D(t):return [tuple(x.strip() for x in l.split('|')) for l in t.strip().split('\n')]
-T1=D('''Altar Egon|altar batu dengan nyala api di atasnya, ungu tua dan jingga
-Bigen Vitamin|kapsul vitamin berotot dengan petir di tengah, merah dan putih
-Dewa Udin|awan bergulung dengan petir dan topi caping di atasnya, biru langit dan emas
-Epos|gulungan naskah kuno terbuka dengan pena bulu, biru laut dan krem
-Gik Pam|kacamata tebal dengan tiga daun tumbuh di atasnya, hijau dan hitam
-Napi|rantai putus yang membentuk lingkaran, jingga dan abu tua
-Onik|batu oniks hitam bersegi dengan garis pantulan, hitam dan hijau limau
-Roro Qon|selendang menari membentuk gelombang laut, hijau toska dan emas
-Jyva|benih bercahaya di dalam tetes air, biru muda dan putih
-Apel Baren|apel bersudut tajam dengan daun berbentuk sayap, merah dan hijau
-Auro Pinoy|fajar dengan pita cahaya melengkung, merah muda dan ungu
-Onik Pinoy|batu oniks bersegi dengan matahari kecil di belakangnya, hitam dan emas
-Omeg|kubah busur besar dengan bola api di tengah, merah bata dan putih
-Tim Palkon Pinoy|cakar elang mencengkeram bintang, biru dan kuning
-Tim Cair Pinoy|cipratan cairan berbentuk tinju, biru laut dan putih
-TeEnCe|tiga balok bertumpuk membentuk tangga naik, merah dan hitam
-Tuwis Min|dua permen terpilin saling melilit, merah muda dan toska
+T1=D('''Pyre Esports|altar batu dengan nyala api di atasnya, ungu tua dan jingga
+Volt Rush|kapsul vitamin berotot dengan petir di tengah, merah dan putih
+Guntur Esports|awan bergulung dengan petir dan topi caping di atasnya, biru langit dan emas
+Saga Prime|gulungan naskah kuno terbuka dengan pena bulu, biru laut dan krem
+Nerd Reign|kacamata tebal dengan tiga daun tumbuh di atasnya, hijau dan hitam
+Unchained|rantai putus yang membentuk lingkaran, jingga dan abu tua
+Obsidian Five|batu oniks hitam bersegi dengan garis pantulan, hitam dan hijau limau
+Tidal Surge|selendang menari membentuk gelombang laut, hijau toska dan emas
+Aqua Genesis|benih bercahaya di dalam tetes air, biru muda dan putih
+Crimson Core|apel bersudut tajam dengan daun berbentuk sayap, merah dan hijau
+Dawnbreakers|fajar dengan pita cahaya melengkung, merah muda dan ungu
+Black Eclipse|batu oniks bersegi dengan matahari kecil di belakangnya, hitam dan emas
+Firestorm|kubah busur besar dengan bola api di tengah, merah bata dan putih
+Starclaw|cakar elang mencengkeram bintang, biru dan kuning
+Hydro Punch|cipratan cairan berbentuk tinju, biru laut dan putih
+Next Level|tiga balok bertumpuk membentuk tangga naik, merah dan hitam
+Sugar Rush|dua permen terpilin saling melilit, merah muda dan toska
 Rajawali Kota|burung rajawali dengan sayap berbentuk gedung kota, jingga tua dan hitam
 Akademi Cendana|batang cendana bercabang di atas buku terbuka, hijau dan emas
 Veteran Senja|dua pedang bersilang di depan matahari terbenam, merah anggur dan jingga
-Al Kombo|tiga lingkaran pukulan beruntun dengan kepalan tangan, kuning dan hitam
-Bigen Upin|dua kecambah kembar di dalam roda gigi, hijau dan merah
-Inpik|tupai melompat sambil memegang petir, cokelat dan kuning
-Roro Upin|kipas tangan terbuka dengan dua bintang kembar, ungu dan emas
-Sela Mer|celah tebing dengan matahari merah di antaranya, merah dan abu tua
-Tim Peles|toples kaca berisi nyala api, biru dan jingga
-Tim Rei|sinar menyebar dari satu titik seperti pedang cahaya, putih dan biru tua
-Tim Pamor|bilah keris berlekuk dengan pola berkilau, perak dan merah tua
-Mata Ipil|mata tajam di dalam daun, hijau tua dan kuning
-Gala Lejen|bintang berjubah melambai, emas dan ungu
-Gala Ponik|burung api melingkar menyerupai galaksi, jingga dan biru malam
-Puro|gapura batu dengan cahaya di tengah, abu dan toska
-Siyu Sun|matahari tersenyum di balik jam pasir, kuning dan biru tua
-Tim Peles Kamboja|toples kaca berisi bunga kamboja, putih dan merah
-Tim Revez|dua anak panah berputar balik, ungu dan perak
-Pigor Apek|jantung mekanis berdenyut dengan petir, merah dan hijau limau
-Abso Nol|kristal es berbentuk lingkaran kosong, biru es dan biru tua
-Eper Taman|pohon rimbun yang selalu hijau di dalam gerbang taman, hijau dan putih
-Ipil|topeng rubah menyeringai, ungu dan hitam
-King Dom|benteng catur dengan kubah di puncaknya, biru dan emas
-Wisip|burung hantu berbisik dengan jari di paruh, abu dan toska
-Tim Palkon Gurun|sayap elang terbuka di atas bukit pasir, hijau tua dan emas
-Titen Arab|raksasa batu menahan bulan sabit, cokelat dan emas
-Gikei|kunci besar dengan gagang berbentuk roda gigi, merah dan perak
-Palkon Mian|kepala elang menoleh dengan bulu berbentuk api, jingga dan hijau
-Yango Gala|bola yang meninggalkan jejak bintang, kuning dan ungu
-Bakon Tam|babi hutan bertaring dengan ikat kepala, merah muda tua dan hitam
-King Gemer|tongkat joystick arkade klasik berkepala bulat dengan mahkota kecil di atasnya, kuning dan biru tua
-Auro Turki|cahaya fajar di belakang lampu minyak kuno, merah dan emas
-Tim Sipirit|roh bertopeng dengan ekor asap, putih dan biru abu
-Pirtus|sayap logam tunggal seperti bilah pisau, jingga dan abu tua
-Drim Mak|awan mimpi dengan bulan tidur di atasnya, biru muda dan ungu
+Triple Strike|tiga lingkaran pukulan beruntun dengan kepalan tangan, kuning dan hitam
+Twin Gears|dua kecambah kembar di dalam roda gigi, hijau dan merah
+Thunder Tail|tupai melompat sambil memegang petir, cokelat dan kuning
+Star Duelist|kipas tangan terbuka dengan dua bintang kembar, ungu dan emas
+Red Canyon|celah tebing dengan matahari merah di antaranya, merah dan abu tua
+Bluefire|toples kaca berisi nyala api, biru dan jingga
+Lightblade|sinar menyebar dari satu titik seperti pedang cahaya, putih dan biru tua
+Keris Elite|bilah keris berlekuk dengan pola berkilau, perak dan merah tua
+Jungle Vision|mata tajam di dalam daun, hijau tua dan kuning
+Star Monarch|bintang berjubah melambai, emas dan ungu
+Cosmic Phoenix|burung api melingkar menyerupai galaksi, jingga dan biru malam
+Gatekeepers|gapura batu dengan cahaya di tengah, abu dan toska
+Clutch Hour|matahari tersenyum di balik jam pasir, kuning dan biru tua
+White Bloom|toples kaca berisi bunga kamboja, putih dan merah
+Comeback Kings|dua anak panah berputar balik, ungu dan perak
+Iron Pulse|jantung mekanis berdenyut dengan petir, merah dan hijau limau
+Frostbite|kristal es berbentuk lingkaran kosong, biru es dan biru tua
+Green Haven|pohon rimbun yang selalu hijau di dalam gerbang taman, hijau dan putih
+Phantom Fox|topeng rubah menyeringai, ungu dan hitam
+Royal Rook|benteng catur dengan kubah di puncaknya, biru dan emas
+Silent Owl|burung hantu berbisik dengan jari di paruh, abu dan toska
+Desert Wings|sayap elang terbuka di atas bukit pasir, hijau tua dan emas
+Sand Colossus|raksasa batu menahan bulan sabit, cokelat dan emas
+Master Key|kunci besar dengan gagang berbentuk roda gigi, merah dan perak
+Blaze Eagles|kepala elang menoleh dengan bulu berbentuk api, jingga dan hijau
+Golden Comet|bola yang meninggalkan jejak bintang, kuning dan ungu
+Savage Boars|babi hutan bertaring dengan ikat kepala, merah muda tua dan hitam
+Arcade Crown|tongkat joystick arkade klasik berkepala bulat dengan mahkota kecil di atasnya, kuning dan biru tua
+Magic Lantern|cahaya fajar di belakang lampu minyak kuno, merah dan emas
+Masked Ghosts|roh bertopeng dengan ekor asap, putih dan biru abu
+Steel Wing|sayap logam tunggal seperti bilah pisau, jingga dan abu tua
+Midnight Cloud|awan mimpi dengan bulan tidur di atasnya, biru muda dan ungu
 Kobar Merah|obor menyala dengan api bercabang tiga, merah dan kuning
 Cairo Sphinx|singa berwajah topeng batu, emas dan biru tua
 Piramid Lima|lima segitiga bertingkat membentuk piramida, cokelat pasir dan merah
@@ -222,7 +222,7 @@ Sabit|sabit besar di depan bulan, perak dan ungu
 Inti Atom|inti menyala dengan tiga orbit, hijau limau dan biru tua''')
 T=T2
 GB=[('Tim Indonesia dan Filipina kelas atas',T1[:20]),('Tim Malaysia, Kamboja, Myanmar, Thailand',None),('Tim kelas atas negara lain',None),('Tim Indonesia dan Filipina kelas dua',T2[:20]),('Tim kelas dua Asia Tenggara dan Arab',T2[20:40]),('Tim kelas dua Mesir sampai Rusia',T2[40:60]),('Tim kelas dua Amerika, Brasil, Tiongkok, dan 10 cadangan',T2[60:]+C0),('Tim kampung lawan turnamen lokal',KP),('Pilihan logo saat mulai permainan baru',AW),('Cadangan AI bagian 1',C1),('Cadangan AI bagian 2',C2)]
-_mm=['Palkon Mian','Yango Gala','Bakon Tam','King Gemer']
+_mm=['Blaze Eagles','Golden Comet','Savage Boars','Arcade Crown']
 _r=T1[20:];GB[1]=(GB[1][0],_r[:16]+[x for x in _r if x[0] in _mm]);GB[2]=(GB[2][0],[x for x in _r[16:] if x[0] not in _mm])
 # logo yang gambarnya diganti lewat lembar pengganti 3x3, urutannya sama
-GANTI=['Awal 7', 'Awal 8', 'Awal 13', 'Awal 17', 'Awal 20', 'Cerberus', 'Davao Titans', 'King Gemer', 'Xian Terracotta']
+GANTI=['Awal 7', 'Awal 8', 'Awal 13', 'Awal 17', 'Awal 20', 'Cerberus', 'Davao Titans', 'Arcade Crown', 'Xian Terracotta']

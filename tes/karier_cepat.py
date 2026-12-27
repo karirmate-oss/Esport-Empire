@@ -58,7 +58,7 @@ with P() as p:
                 if x[2]!=t:nk[f'{t}->{x[2]}']+=1
                 eko[t].append((x[5],x[6],x[3]));t=x[2]
         nk['akhir '+str(t)]+=1
-    if r==0 or 1:print('kekuatan dunia ID akhir: MPL',o['rk'][0],'| MDL',o['rk'][1],'| amatir',o['rk'][2])
+    if r==0 or 1:print('kekuatan dunia ID akhir: KML',o['rk'][0],'| KDL',o['rk'][1],'| amatir',o['rk'][2])
     print('mode',MODE,'kasta awal',T0,'karier',N)
     for k,c in C.items():
         A=[m for m in MM if m['id']==k];print(f"  {k:4} ikut {c['ikut']:3} juara {c['juara']/c['ikut']:.0%} final {c['final']/c['ikut']:.0%} peringkat akhir rata2 {c['posisi']/c['ikut']:.1f} | menang match {sum(m['w']for m in A)/max(1,len(A)):.0%}, OVR {sum(m['a']for m in A)/max(1,len(A)):.0f} lawan {sum(m['b']for m in A)/max(1,len(A)):.0f}")

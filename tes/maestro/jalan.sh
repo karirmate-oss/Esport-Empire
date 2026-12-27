@@ -35,7 +35,7 @@ adb shell input tap 1467 1010
 sleep 4
 adb exec-out screencap -p > mae-61-live.png
 for i in $(seq 1 30); do sleep 5; adb exec-out screencap -p > mae-62-war$i.png; done
-# PUBG: persiapan lewat Maestro, lalu match difoto langsung
+# Royale: persiapan lewat Maestro, lalu match difoto langsung
 adb shell am force-stop id.esportsempire.game
 timeout 300 maestro test tes/maestro/06-pubg.yaml > maestro-06.txt 2>&1 || gagal=1
 tail -c 2000 maestro-06.txt

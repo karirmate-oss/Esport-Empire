@@ -27,15 +27,15 @@ with P() as p:
             if not q.count():break
             q.first.click()
         ok()
-    # 1. klub amatir bebas ikut semua kelas walau kuat; klub MDL hanya kelas kampus saat peringkatnya jatuh; klub MPL tidak ada
+    # 1. klub amatir bebas ikut semua kelas walau kuat; klub KDL hanya kelas kampus saat peringkatnya jatuh; klub KML tidak ada
     B={"Warkop","Piala RT","Pos Ronda","Konter","Pasar Malam","Warnet","Kafe Senja","Karang Taruna","Sablon","17-an","Ngabuburit"}
-    for nm,js in(('amatir',''),('amatir kuat','G.pl.forEach(p=>["mek","mak","lan","tf","kon"].forEach(k=>p[k]+=16));'),('MDL jatuh','G.tier=1;G.poin=0;'),('MDL atas','G.tier=1;G.poin=900;'),('MPL','G.tier=2;G.poin=0;')):
+    for nm,js in(('amatir',''),('amatir kuat','G.pl.forEach(p=>["mek","mak","lan","tf","kon"].forEach(k=>p[k]+=16));'),('KDL jatuh','G.tier=1;G.poin=0;'),('KDL atas','G.tier=1;G.poin=900;'),('KML','G.tier=2;G.poin=0;')):
         ada=set()
         for ul in range(5):
             muat(KJ+js+f'G.uang=500;G.lok=[];G.rmr=[];G.dn={{micc:1,mdl:1,mpl:1}};G.wk={1+ul*4}')
             for _ in range(3):
                 pekan(1);ok();ok();ada|={t['s'] for t in G()['lok']}
-        kecil=ada&B;salah=(not kecil) if nm[0]=='a' else bool(kecil) if nm=='MDL jatuh' else bool(ada)
+        kecil=ada&B;salah=(not kecil) if nm[0]=='a' else bool(kecil) if nm=='KDL jatuh' else bool(ada)
         print(nm,'muncul',sorted(ada),'SALAH' if salah else 'sesuai')
     muat(KJ+'G.poin=300;');assert G().get('poin')==0;g.click('.rl [data-v=liga]');g.click('[data-a=lv][data-v=r]');g.wait_for_timeout(100);g.screenshot(path=f'{O}/peringkat.png')
     # 2. pemain dilepas ke klub lain, tanpa cadangan
