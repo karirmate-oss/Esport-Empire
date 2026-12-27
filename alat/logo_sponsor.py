@@ -1,4 +1,4 @@
-"""Menggambar 33 logo sponsor pengganti langsung dari kode (vektor buatan sendiri), hasil ke game/s/<no>.webp. pakai: logo_sponsor.py [lembar_cek.png]"""
+"""Menggambar 35 logo sponsor pengganti langsung dari kode (vektor buatan sendiri), hasil ke game/s/<no>.webp. pakai: logo_sponsor.py [lembar_cek.png]"""
 import sys,io,math
 from PIL import Image
 from playwright.sync_api import sync_playwright as PW
@@ -47,8 +47,10 @@ L={
 88:l('M18 84C10 58 40 62 46 46 52 30 28 22 44 12 60 4 84 16 78 36 72 56 60 62 82 82',O,24)+l('M18 84C10 58 40 62 46 46 52 30 28 22 44 12 60 4 84 16 78 36 72 56 60 62 82 82','#d8322f',16)+l('M18 84C10 58 40 62 46 46 52 30 28 22 44 12 60 4 84 16 78 36 72 56 60 62 82 82','#fff',3)+p('M66 74H98V94H66Z','#fff',3)+q('M66 74h8v7h-8zM82 74h8v7h-8zM74 81h8v7h-8zM90 81h8v7h-8zM66 88h8v6h-8zM82 88h8v6h-8z',O),
 93:c(50,12,8,'#c98a45')+p('M44 16H56V26H44Z','#c98a45',3)+c(50,58,36,'#b8763a')+c(50,58,28,'#16264d',3)+q(star(24,12,50,58,12),'#ffb52e')+k(50,58,11,'#ffe08a')+l('M50 58V42M50 58 60 64',O,3.5),
 97:p('M50 44C38 14 14 8 4 18 6 40 20 54 44 54 26 58 20 74 30 86 42 84 48 72 50 60 52 72 58 84 70 86 80 74 74 58 56 54 80 54 94 40 96 18 86 8 62 14 50 44Z','#2a3038')+q('M44 46C34 28 22 20 12 22 16 36 26 46 44 46ZM56 46C66 28 78 20 88 22 84 36 74 46 56 46Z','#c9d3dc')+k(26,32,4.5,'#2a3038')+k(74,32,4.5,'#2a3038')+p('M46 34H54L53 74 50 80 47 74Z','#e8edf2',2.5)+l('M48 34 42 22M52 34 58 22','#c9d3dc',3),
+32:p('M4 94 30 40H70L96 94Z','#4b3a8c')+q('M46 90H54L53 78H47ZM47 72H53L52 62H48ZM48 57H52L51.500 48H48.500Z','#ffd23d')+l('M14 90 35 46M86 90 65 46','#8f7be0',4)+p('M50 58C34 40 28 32 28 23A22 22 0 0 1 72 23C72 32 66 40 50 58Z','#ff8a2e')+c(50,23,10,'#fff',3),
+81:p('M8 40H92V90H8Z','#1f4e8c')+G('rotate(-9 10 38)',p('M8 20H92V38H8Z','#ffd23d')+''.join(q(f'M{x} 22H{x+11}L{x+3} 36H{x-8}Z','#1c2733') for x in (22,44,66)))+p('M42 80A8 7 0 1 1 42 66V48L70 44V74A8 7 0 1 1 63 64V54L49 56V74A8 7 0 0 1 42 80Z','#fff',3),
 }
-assert len(L)==33
+assert len(L)==35
 if __name__=='__main__':
     with PW() as w:
         b=w.chromium.launch();g=b.new_page(viewport={'width':432,'height':432});I=[]

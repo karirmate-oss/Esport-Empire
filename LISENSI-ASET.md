@@ -4,6 +4,8 @@ Diperiksa 27 Desember 2026. Dokumen ini mencatat apa yang bisa dibuktikan dari i
 
 Status: **Beres** = asal jelas dan boleh dipakai. **Perlu bukti** = asal diketahui, bukti izinnya belum disimpan.
 
+Keterangan pemilik proyek (27 Desember 2026): semua gambar yang diberikan dibuat dengan AI, tidak ada yang diambil dari internet. Yang masih perlu disimpan: nama alat AI, jenis akunnya, dan syarat pemakaian komersialnya.
+
 ## Aset yang ikut masuk aplikasi
 
 | Aset | Lokasi | Asal | Status |
@@ -19,8 +21,8 @@ Status: **Beres** = asal jelas dan boleh dipakai. **Perlu bukti** = asal diketah
 | Arena, menara, monster, banner kill | `game/m/`, `game/k/` | Diberikan pemilik proyek, dipotong lewat `alat/` | Perlu bukti |
 | Pulau, bangunan, senjata, item PUBG | `game/b/`, sumber `aset/` | Diberikan pemilik proyek, sebagian dari `alat/prompt_divisi_br.py` | Perlu bukti |
 | Perlengkapan (79) dan ruang latihan (5) | `game/aset/` | Diberikan pemilik proyek | Perlu bukti |
-| Logo sponsor, 33 buah | `game/s/` | Digambar lewat kode di proyek ini, `alat/logo_sponsor.py` | Beres |
-| Logo sponsor, 67 buah | `game/s/` | Diberikan pemilik proyek | Perlu bukti |
+| Logo sponsor, 35 buah | `game/s/` | Digambar lewat kode di proyek ini, `alat/logo_sponsor.py` | Beres |
+| Logo sponsor, 65 buah | `game/s/` | Diberikan pemilik proyek | Perlu bukti |
 
 Aplikasi Android tidak memakai pustaka pihak ketiga. Alat Python di `alat/` dan `tes/` tidak ikut masuk aplikasi.
 
@@ -35,7 +37,7 @@ Sejak 0.1.63 semua nama game, turnamen, tim, sponsor, dan perlengkapan memakai n
 ## Sebelum terbit
 
 - [ ] Tulis alat pembuat gambar dan jenis akunnya untuk tiap kelompok "Perlu bukti", lalu simpan salinan syarat pemakaian komersialnya.
-- [ ] Pastikan tidak ada gambar yang diambil dari internet. Kalau ada, catat sumber dan lisensinya di sini atau ganti.
+- [x] Pastikan tidak ada gambar yang diambil dari internet. Kalau ada, catat sumber dan lisensinya di sini atau ganti.
 - [x] Ganti nama game, turnamen, tim, sponsor, dan perlengkapan.
 - [ ] Cek nama baru ke pangkalan data merek DJKI.
 - [ ] Minta orang yang paham hukum merek memeriksa hasil akhirnya.
