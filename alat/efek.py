@@ -1,7 +1,7 @@
 """Efek suara match dari rekaman CC0 (daftar dan sumber: LISENSI-ASET.md). Bunyi tombol dan menu tetap dari alat/suara.py.
 pakai: python3 alat/efek.py <folder berisi salinan sumber>"""
 import sys,os,glob,json,base64,subprocess,tempfile,numpy as np
-from scipy.signal import butter,sosfilt,resample
+from scipy.signal import butter,sosfilt,resample,fftconvolve
 A=sys.argv[1];SR=44100;W=tempfile.mkdtemp();_c={}
 def f1(p):
     q=[x for x in glob.glob(f'{A}/'+p,recursive=True)];assert q,p;return sorted(q)[0]
@@ -21,11 +21,14 @@ pita=butter(4,[350,9000],'band',fs=SR,output='sos')# kira-kira yang benar-benar 
 def rakit(*L,cepat=0,gerus=1.6):
     n=max(int(t*SR)+len(x) for x,t in L);o=np.zeros(n)
     for x,t in L:i=int(t*SR);o[i:i+len(x)]+=x
-    o=sr(o,45,'high');o=o-.7*sosfilt(butter(1,140,'low',fs=SR,output='sos'),o);o/=np.abs(o).max()
+    o=sr(o,45,'high');o=o-(.25 if cepat==1 else .7)*sosfilt(butter(1,140,'low',fs=SR,output='sos'),o)
+    if cepat==1:# jurus: lebih terang dan diberi ekor ruang, supaya bunyi saat war menyambung dan tidak putus-putus
+        o=o+.7*sosfilt(butter(1,3500,'high',fs=SR,output='sos'),o);m=int(.9*SR);e=np.random.default_rng(5).normal(size=m)*np.exp(-np.arange(m)/SR/.22);e=sosfilt(butter(2,[90,5200],'band',fs=SR,output='sos'),e);e/=np.sqrt((e**2).sum());b=fftconvolve(o,e);o=np.r_[o,np.zeros(m-1)]*1.;k=int(.02*SR);o[k:]+=.32*b[:-k];q=int(.3*SR);o[-q:]*=np.linspace(1,0,q)
+    o/=np.abs(o).max()
     o=np.tanh(o*gerus)# sedikit digerus: nada tengahnya muncul, jadi ledakan tetap terdengar di speaker kecil
     if cepat:# buang ancang-ancang supaya bunyi jatuh pas dengan gerakannya
         f=np.sqrt(np.convolve(sosfilt(pita,o)**2,np.ones(441)/441,'same'));k=max(0,int(np.argmax(f>f.max()*.5)-.03*SR));o=o[k:].copy();m=int(.012*SR);o[:m]*=np.linspace(0,1,m)
-    w=int(.12*SR);R=lambda y:np.sqrt(np.convolve(y*y,np.ones(w)/w,'same').max());o=o*min(.12/R(sosfilt(pita,o)),.3/R(o))
+    w=int(.12*SR);R=lambda y:np.sqrt(np.convolve(y*y,np.ones(w)/w,'same').max());o=o*min(.12/R(sosfilt(pita,o)),(.42 if cepat==1 else .3)/R(o))
     return np.where(np.abs(o)>.6,np.sign(o)*(.6+.34*np.tanh((np.abs(o)-.6)/.34)),o)
 C='s1/150-combat*/150*/';M=C+'01_combat_melee/';R=C+'02_combat_ranged/';X=C+'03_exp*/';S=C+'04_magic*/';G='side/gun/';N='s10/75-cc0*/*/bfh1_';H='s12/37-hits*/**/hit%02d.mp3.flac';Q='s11/impact/**/qubodupImpact%s.flac';B='s8/medieval-sound-effects-weapon-textures/**/';Z='s12/swishes*/**/swish-%d.wav'
 def senjata(dekat,jauh,d,g):# rekaman dekat diberi ekor dari rekaman jauh, seperti di lapangan terbuka
@@ -44,10 +47,10 @@ def efek():
     E['kilat']=[rakit(lap('s1/flash-bang*/*.wav',1,0,3.2,a=0.,pudar=.6))]
     E['molotov']=[rakit(lap(N+f'glass_breaking_0{i}.ogg',.8,0,.75),lap(S+f'Fire Spell Impact {j}*',1,.1,1.4,.15,pudar=.6),lap('s11/fire-crackling/fire-1.wav',.75,.3,2.3,a=.4,sp=1.05,pudar=.5)) for i,j in((3,3),(1,5))]
     E['asap']=[rakit(lap(Q%'Metal',.7,0,.2),lap('s3/compressed*/*0.ogg',1,.08,1.9,a=0.,lp=6500,pudar=.6))]
-    E['lempar']=[rakit(lap(Z%i,1,0,.4,.12),lap(S+f'Wind Spell Impact {j}_*',.35,.03,.35,.05,hp=400),cepat=1) for i,j in((3,3),(8,5))]
+    E['lempar']=[rakit(lap(Z%i,1,0,.4,.12),lap(S+f'Wind Spell Impact {j}_*',.35,.03,.35,.05,hp=400),cepat=2) for i,j in((3,3),(8,5))]
     E['knock']=[rakit(lap(M+'impact_punch_heavy_002*',1,0,.4),lap(Q%'Meat02',.6,.03,.4),lap(N+'falling_06.ogg',.22,.22,.4)),rakit(lap(M+'impact_punch_heavy_003*',1,0,.4),lap(Q%'Meat01',.6,.0,.45),lap(N+'falling_03.ogg',.2,.25,.4))]
     E['bangkit']=[rakit(lap('ken/50-rpg*/**/cloth1.ogg',1,0,.5,a=0.),lap('ken/50-rpg*/**/beltHandle1.ogg',.5,.25,.5,a=0.))]
-    E['zona']=[rakit(lap('s11/their-coming*/theircoming_0.ogg',1,0,2.8,a=9.,hp=180,lp=3500,pudar=.6),cepat=1,gerus=5)]
+    E['zona']=[rakit(lap('s11/their-coming*/theircoming_0.ogg',1,0,2.8,a=9.,hp=180,lp=3500,pudar=.6),cepat=2,gerus=5)]
     # ---- jurus Moba Phone menurut bendanya: potongan dimulai tepat sebelum hantamannya
     el=lambda n,ii,d=1.2,pra=.14,**k:[rakit(lap(S+f'{n} Spell Impact {i}_*',1,0,d,pra,pudar=.75,**k),cepat=1) for i in ii]
     E['j_api']=el('Fire',(1,3,5));E['j_es']=el('Ice',(2,4,5));E['j_air']=el('Water',(2,3,5));E['j_angin']=el('Wind',(1,3,5));E['j_batu']=el('Earth',(1,3,4));E['j_alam']=el('Plant',(1,2,5))
