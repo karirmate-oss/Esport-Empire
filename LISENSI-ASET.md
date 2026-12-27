@@ -30,6 +30,14 @@ Syarat yang berlaku: https://policies.google.com/terms (berlaku 30 Juli 2026). G
 
 Aplikasi Android tidak memakai pustaka pihak ketiga. Alat Python di `alat/` dan `tes/` tidak ikut masuk aplikasi.
 
+## Layar profil manajer
+
+| Berkas | Asal |
+|---|---|
+| `game/g/lemari.webp` | Rak disusun `alat/lemari.py`, tekstur kayunya dari gambar rancangan yang dikirim pemilik proyek (27 Desember 2026) |
+| `game/g/manajer.webp` | Foto manajer bawaan, dipotong dari gambar rancangan yang sama. Asal gambar belum dipastikan |
+| `game/barlow.woff2` | Barlow Condensed, SIL Open Font License 1.1, teks lisensi di `game/OFL-BarlowCondensed.txt` |
+
 ## Musik
 
 Semua berlisensi CC0 1.0: boleh dipakai di game komersial, boleh diubah, tidak wajib mencantumkan nama. Berkas diambil dari salinan `github.com/zuujis-cc0/opengameart-music-*`, dicatat 27 Desember 2026.
@@ -66,6 +74,7 @@ Sejak 0.1.63 semua nama game, turnamen, tim, sponsor, dan perlengkapan memakai n
 
 ## Sebelum terbit
 
+- [ ] Pastikan asal foto manajer bawaan (`game/g/manajer.webp`) dan bukan wajah orang asli.
 - [ ] Simpan bukti lisensi lima lagu dan sumber efek suara dari halaman aslinya.
 - [x] Tulis alat pembuat gambar dan jenis akunnya untuk tiap kelompok "Gemini".
 - [x] Pastikan tidak ada gambar yang diambil dari internet. Kalau ada, catat sumber dan lisensinya di sini atau ganti.
