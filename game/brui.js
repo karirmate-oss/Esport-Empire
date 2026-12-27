@@ -6,7 +6,7 @@ const $=q=>el.querySelector(q),es=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.char
 const K=.72,TP=46,HG=K*1000+TP,GD={},gd=n=>{if(!GD[n])(GD[n]=new Image).src=`m/${n}.webp`;return GD[n]};
 // foto atau logo dari svg menjadi gambar untuk canvas
 const FT=new Map,foto=v=>{if(!FT.has(v)){const h=v.match(/<image href="([^"]+)"/),i=new Image;i.src=h?h[1]:"data:image/svg+xml;utf8,"+encodeURIComponent(v.replace("<svg","<svg xmlns='http://www.w3.org/2000/svg' width='120' height='136'"));FT.set(v,{i,b:/scale\(-1/.test(v)})}return FT.get(v)};
-const WR=Array.from({length:16},(_,i)=>{let h=Math.round(i*137.5)%360;if(h>28&&h<66)h+=230;return`hsl(${h%360} 72% ${i%2?68:58}%)`}),RLN={igl:"IGL",frag:"Fragger",sup:"Support",sct:"Scout",snp:"Sniper"};
+const WR=Array.from({length:16},(_,i)=>{let h=Math.round(i*137.5)%360;if(h>28&&h<66)h+=230;return`hsl(${h%360} 72% ${i%2?68:58}%)`}),RLN={igl:"IGL",frag:"Fragger",sup:"Support",sct:"Scout",snp:"Sniper",rus:"Rusher"};
 const mm=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`,saya=()=>g.W.find(w=>w.me),warna=w=>w.me?"#ffd25e":WR[w.i];
 const tag=n=>{const p=n.split(" ");return p.length>1&&n.length>13?p[0].slice(0,9)+" "+p[1][0]:n.slice(0,13)};
 const start=q=>{o=q;g=BR.create(q.T,q.seed,q.mp);sp=1;jeda=false;acc=0;lt=0;al=1;ikut=true;fl=g.W.findIndex(w=>w.me);fp=-1;nq=[];nw=0;nn=0;fk="";slesai=false;cam={x:500,y:500,w:HG*1.04};stop();FT.clear();["pesawat","parasut","granat","asap","revive","medkit","gugur",g.mp+"/a"].forEach(im);["ld11","ld6"].forEach(gd);

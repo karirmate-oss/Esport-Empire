@@ -16,7 +16,7 @@ with P() as p:
     g=c.new_page();g.on('pageerror',lambda x:e.append((x.stack or str(x))[:400]));g.goto('file://'+B+'/g/index.html');g.evaluate('S=>{for(const k in S)localStorage[k]=S[k]}',S);g.reload();g.click('[data-a=cont]');print('baru',E('[G.pb.ev?.m,G.pb.ev?.n,wk(),G.pb.rk.length,G.pb.pl.map(p=>p.n).join()]'))
     g.wait_for_timeout(500);E('$("mo")?.remove();delete G.kj;S.dv="b";S.tab="home";draw()')
     g.wait_for_timeout(400);E('$("mo")?.remove()')
-    for t in('home','roster','match','liga'):g.click(f'.rl [data-v={t}]')
+    for t in('home','roster','match','liga','menu'):g.click(f'.rl [data-v={t}]')
     g.click('.rl [data-v=match]');g.click('[data-a=pbp]');g.click('[data-a=bmu]');g.wait_for_timeout(600);g.click('#b_ak');g.click('[data-b=tutup]')
     for _ in range(26):E('G.uang=90;G.ow.py=90;delete G.kj;diB(()=>G.pl.forEach(p=>p.kt=3));G.pl.forEach(p=>p.kt=3);maju();const l=G.pb.lok.findIndex(x=>x.kl);if(l>=0&&!G.pb.ev)X.pbd({v:l});$("mo")?.remove();draw()')
     print('setelah 26 pekan',E('[G.mus,wk(),G.pb.tg,G.pb.rk.length,[1,2,3].map(t=>anQ(t).length).join()]'),'error',e[:3])
