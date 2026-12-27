@@ -164,7 +164,7 @@ const tembak=(g,w,p,dt)=>{const R=g.R,W=g.W;p.cd-=dt;const sj=SJT[p.w];if(p.cd>0
  p.cd+=Math.max(.5,1/sj[3])*(p.sp&&p.diam?1.25:1);
  const n=Math.max(1,Math.round(sj[3]*Math.max(.5,1/sj[3]))),jr=d<sj[4]?1:cl(1-(d-sj[4])/(sj[5]-sj[4]),.06,1),ak=(d<16?p.cqb*.55+p.aim*.25+p.ref*.2:d>44?p.lrc*.55+p.aim*.25+p.acc*.2:p.aim*.6+p.acc*.4)/100,rcl=n>1&&d>14?.86+.28*p.rcl/100:1,gb=g.t-(b.gr||-9)<.6,gp=g.t-(p.gr||-9)<.6,tt=b.st==="k"?0:tutup(b,p),dh=tinggi(p)-tinggi(b),bb=b.buta>g.t?1.35:1,kg=!b.lih.has(p)?1.18:1;
  const pr=TL.kena*Math.pow(ak+.24,2.6)*(.42+.58*jr)*(1-tt*(1.14-p.acc/330))*(gp?.5+p.mov/330:1)*(gb?1-b.mov/420:1)*rcl*kond(g,w,p)*(.74+.26*p.hp/100)*(.8+w.kom/500)*(.72+.28*p.lt)*(dh>.4?1.12:dh<-.4?.92:1)*bb*kg;let hit=0;for(let i=0;i<n;i++)if(R()<pr)hit++;
- g.tm.push({t:g.t,x0:p.x,y0:p.y,h0:p.sp&&p.diam?p.sp:null,h1:b.sp&&b.diam?b.sp:null,x1:b.x+(R()-.5)*(hit?1:7),y1:b.y+(R()-.5)*(hit?1:7),w:w.i,h:hit});
+ g.tm.push({t:g.t,x0:p.x,y0:p.y,h0:p.sp&&p.diam?p.sp:null,h1:b.sp&&b.diam?b.sp:null,x1:b.x+(R()-.5)*(hit?1:7),y1:b.y+(R()-.5)*(hit?1:7),w:w.i,h:hit,sj:sj[1]});
  if(hit){const kp=R()<.05+p.acc/100*.13;luka(g,b,o,Math.min(sj[1]==="sr"||sj[1]==="sg"?112:72,sj[2]*hit*(kp?1.7:1)),p,w,sj[0])}};
 // ---- satu langkah
 const TL={kena:.325};

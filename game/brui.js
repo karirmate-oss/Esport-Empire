@@ -18,9 +18,18 @@ const klik=e=>{const b=e.target.closest("[data-b],[data-t],[data-p]");if(!b)retu
  if(k==="ikut")ikut=!ikut;else if(k==="jeda")jeda=!jeda;else if(k.startsWith("sp")){sp=+k.slice(2);jeda=false}else if(k==="akhir"){for(let i=0;i<20000&&!g.over;i++)BR.step(g,BR.LK);akhir()}else if(k==="tutup"){const h=BR.hasil(g),f=o.end;stop();f?.(h,g)}else if(k==="lagi"){const f=o.lagi;stop();f?.()}if(el)panel()};
 // tempo: pelan saat tim yang ditonton sedang bertempur, lebih cepat saat berjalan dan menjarah
 const tempo=()=>{const w=target();return w&&w.st==="darat"&&(g.t-w.tb<6||w.P.some(p=>p.st==="k"))?1.5:g.t<75?6:4.2};let tp=4;
-const langkah=()=>{for(const w of g.W)for(const p of w.P){p.qx=p.x;p.qy=p.y}BR.step(g,BR.LK);while(nn<g.nt.length)nq.push(g.nt[nn++])};
+const langkah=()=>{for(const w of g.W)for(const p of w.P){p.qx=p.x;p.qy=p.y}BR.step(g,BR.LK);while(nn<g.nt.length)nq.push(g.nt[nn++]);bunyi()};
+// bunyi match: tembakan dan ledakan terdengar menurut jaraknya dari kamera
+const BSJ={ar:"ar",lm:"ar",sm:"smg",dm:"dmr",sr:"snp",sg:"sg",ps:"pistol"},dgr=(k,x,y,v=1,r)=>{const l=Math.min(230,cam.w),dx=(x-cam.x)/(l*.5),dy=(y-cam.y)/(l*.3),q=Math.hypot(dx,dy),n=performance.now();if(q>2.6)return;const j=Math.max(0,Math.min(1,(q-.9)/1.7));
+ // jatah bunyi: yang dekat sampai 5 per detik, yang jauh 2 per detik, supaya perang ramai tetap enak didengar
+ jtB=Math.min(5,jtB+(n-tB)*.0055);tB=n;if(j>.25){if(n-tJ<500)return;tJ=n}if(jtB<1&&k!=="granat")return;jtB=Math.max(0,jtB-1);Snd.play(k,{p:dx*.7,v:v*(1-j*.85)*(cam.w>400?.5:1)*(sp>3?.5:sp>1?.75:1),jauh:j*.9,r})};let jtB=5,tB=0,tJ=0;
+let zf=0,pnB=0;
+const bunyi=()=>{for(const s of g.tm)if(!s.b_){s.b_=1;dgr(BSJ[s.sj]||"ar",s.x0,s.y0,1)}for(const e of g.ef)if(!e.b_){e.b_=1;const k={lempar:"lempar",ledak:"granat",kilat:"kilat",api:"molotov",asap:"asap"}[e.j];if(k)dgr(k,e.x0??e.x,e.y0??e.y,e.bs?.8:1)}
+ const w=target();if(w?.P)for(const p of w.P){if(p.b_&&p.b_!==p.st&&w===g.W[tfB]){if(p.st==="k"||p.st==="d")Snd.play("knock",{r:p.st==="d"?.8:1});else if(p.b_==="k"&&p.st==="h")Snd.play("bangkit")}p.b_=p.st}tfB=w?w.i:-1;
+ if(g.fz!==zf){zf=g.fz;if(zf)Snd.play("zona")}};let tfB=-1;
+const suasanaB=d=>{const w=target();if(!w)return;const hot=g.t-w.tb<7||w.P.some(p=>p.st==="k");pnB+=((hot?1:g.z>=4?.45:0)-pnB)*Math.min(1,d*(hot?1.6:.4));Snd.panas(pnB<.05?0:pnB);const L=w.st==="pesawat"?["pesawat",.3]:w.st==="terjun"?["angin",.34]:["angin",.12];Snd.suasana(L[0],L[1])};
 const loop=t=>{raf=requestAnimationFrame(loop);if(!el)return;const d=Math.min(.1,(t-(lt||t))/1000);lt=t;if(!slesai&&!jeda){tp+=(tempo()-tp)*Math.min(1,d*2.5);acc+=d*sp*tp;let n=0;while(acc>=BR.LK&&n++<24){acc-=BR.LK;langkah();if(g.over)break}al=Math.min(1,acc/BR.LK);if(g.over)akhir()}
- pt+=d;if(pt>.25){pt=0;panel()}kabarin(d);kamera(jeda?0:d);gambar()};
+ pt+=d;if(pt>.25){pt=0;panel()}kabarin(d);kamera(jeda?0:d);suasanaB(d);gambar()};
 // tim yang ditonton. Kalau tim pilihan sudah habis, pindah ke tim lain dan bertahan di sana: tidak loncat-loncat walau banyak tim sedang war
 const target=()=>{const w=g.W[fl];if(w&&!w.pos||w?.pos===1)return w;const c=g.W[tfl],L=g.W.filter(x=>!x.pos);if(c&&(!c.pos||c.pos===1)){if(g.t-c.tb<14||performance.now()-tT<8000)return c;if(!L.some(x=>x!==c&&g.t-x.tb<4))return c}const n=L.sort((a,b)=>(g.t-a.tb)-(g.t-b.tb)||b.kill-a.kill)[0]||w||g.W[0];tfl=n.i;tT=performance.now();return n},
  px=p=>(p.qx??p.x)+(p.x-(p.qx??p.x))*al,py=p=>(p.qy??p.y)+(p.y-(p.qy??p.y))*al;
@@ -34,7 +43,7 @@ const kamera=d=>{const w=target(),J=(p,a,b)=>Math.hypot(p.x-a,p.y-b);let x=500,y
  const k=1-Math.exp(-d*(kn[0]==="t"&&kn[1]!=="e"?1.9:2.6));cam.x+=(gol.x-cam.x)*k;cam.y+=(gol.y-cam.y)*k;cam.w+=(gol.w-cam.w)*k;dt=d};
 // kabar besar di tengah atas
 const NTF={pertama:n=>["Kill pertama",n.a],dua:n=>["Double kill",n.a],tiga:n=>["Triple kill",n.a],clutch:n=>[`Clutch 1 lawan ${n.n}`,n.a],tim:n=>["Tim habis",`${g.W[n.w].n}, posisi ${n.pos}`],zona:()=>["Zona akhir","Lingkaran makin sempit"],juara:n=>["Juara match",g.W[n.w].n]},PNT={juara:9,clutch:8,tiga:7,pertama:6,zona:5,dua:4,tim:3};
-const kabarin=d=>{nw-=d;if(nw>0||!nq.length)return;nq=nq.filter(n=>g.t-n.t<(n.j==="tim"||n.j==="dua"?14:45));nq.sort((a,b)=>PNT[b.j]-PNT[a.j]);const n=nq.shift(),e=$("#b_nt");if(!n)return;const[a,b]=NTF[n.j](n);nw=n.j==="tim"||n.j==="dua"?1.7:2.5;e.innerHTML=`<div class="n_${n.j}" ${n.w!=null?`style="--w:${warna(g.W[n.w])}"`:""}><b>${a}</b><span>${es(b)}</span></div>`;if(PNT[n.j]>5)Snd.play("coin")};
+const kabarin=d=>{nw-=d;if(nw>0||!nq.length)return;nq=nq.filter(n=>g.t-n.t<(n.j==="tim"||n.j==="dua"?14:45));nq.sort((a,b)=>PNT[b.j]-PNT[a.j]);const n=nq.shift(),e=$("#b_nt");if(!n)return;const[a,b]=NTF[n.j](n);nw=n.j==="tim"||n.j==="dua"?1.7:2.5;e.innerHTML=`<div class="n_${n.j}" ${n.w!=null?`style="--w:${warna(g.W[n.w])}"`:""}><b>${a}</b><span>${es(b)}</span></div>`;if(PNT[n.j]>5)if(PNT[n.j]>5)Snd.play("obj",{v:.7})};
 const elips=(x,y,r)=>cx.ellipse(x,y,Math.max(.1,r),Math.max(.1,r*K),0,0,Math.PI*2);
 // kepala bulat berdiri di tanah: foto, warna tim, darah
 const kepala=(x,y,r,w,f,o)=>{const D=cv._d,Y=y-r*(o.k?.62:1.18);cx.globalAlpha=o.a??1;cx.fillStyle="#04080caa";cx.beginPath();cx.ellipse(x,y,r*.9,r*.36,0,0,7);cx.fill();cx.strokeStyle=w;cx.lineWidth=1.4*D;cx.beginPath();cx.ellipse(x,y,r*.82,r*.32,0,0,7);cx.stroke();if(!o.k){cx.fillStyle=w;cx.beginPath();cx.moveTo(x-r*.36,Y+r*.95);cx.lineTo(x+r*.36,Y+r*.95);cx.lineTo(x,Y+r*1.34);cx.fill()}

@@ -9,7 +9,8 @@ Cara main: buka `game/index.html` di browser. Tidak perlu proses build.
 |---|---|
 | `game/app.js` | Klub, kalender, keuangan, menu |
 | `game/comp.js` | Format turnamen |
-| `game/match.js` | Draft, live match, hasil, suara |
+| `game/match.js` | Draft, live match, hasil |
+| `game/suara.js`, `game/suara/` | Musik per layar dan efek suara. Dibuat lewat `alat/musik.py` dan `alat/suara.py` |
 | `game/jurus.js` | Efek visual jurus 122 hero saat war, hanya tampilan |
 | `game/motif.js` | Bentuk gambar untuk efek jurus |
 | `game/sim.js` | Simulasi 5 lawan 5 |

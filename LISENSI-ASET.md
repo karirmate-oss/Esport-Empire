@@ -13,7 +13,8 @@ Syarat yang berlaku: https://policies.google.com/terms (berlaku 30 Juli 2026). G
 | Aset | Lokasi | Asal | Status |
 |---|---|---|---|
 | Font Plus Jakarta Sans | `game/font.woff2` | The Plus Jakarta Sans Project Authors, SIL Open Font License 1.1 | Beres. Teks lisensi di `game/OFL-PlusJakartaSans.txt` dan wajib tetap ikut di aplikasi |
-| Suara | `game/match.js` (`Snd`) | Dibuat langsung oleh kode, tanpa file rekaman | Beres |
+| Musik, 9 berkas | `game/suara/` (menu, royale, draft, moba, moba2, perang, perang2, juara, kalah) | Lagu CC0 dari OpenGameArt, dipotong lewat `alat/musik.py`. Rincian di bagian Musik | Beres |
+| Efek suara dan suasana | `game/suara/efek.js`, `game/suara/l_*.js` | Dibuat dari nol oleh `alat/suara.py`, tanpa rekaman | Beres |
 | Ikon garis dan efek jurus | `game/app.js`, `game/motif.js`, `game/jurus.js` | Digambar lewat kode di proyek ini. Tidak ada yang sama dengan pustaka Material Design Icons, Lucide, atau Bootstrap Icons | Beres |
 | Ikon aplikasi | `android/app/src/main/res/` | Gambar vektor di proyek ini | Beres |
 | Hero (122 ikon, 122 kartu) | `game/h/`, sumber `hero-asli/` | Dibuat pemilik proyek dari prompt di `dokumen/` | Gemini |
@@ -28,6 +29,22 @@ Syarat yang berlaku: https://policies.google.com/terms (berlaku 30 Juli 2026). G
 
 Aplikasi Android tidak memakai pustaka pihak ketiga. Alat Python di `alat/` dan `tes/` tidak ikut masuk aplikasi.
 
+## Musik
+
+Semua berlisensi CC0 1.0: boleh dipakai di game komersial, boleh diubah, tidak wajib mencantumkan nama. Berkas diambil dari salinan `github.com/zuujis-cc0/opengameart-music-*`, dicatat 27 Desember 2026.
+
+| Dipakai untuk | Judul | Pembuat | Halaman | Lisensi CC0 terlihat di |
+|---|---|---|---|---|
+| Menu | Chill lofi inspired [loop edit] | omfgdude, disunting qubodup | opengameart.org/content/chill-lofi-inspired-loop-edit | hasil pencarian halaman asli, salinan GitHub |
+| Menu Royale Phone | Net Infiltration | vitalezzz | opengameart.org/content/net-infiltration | salinan GitHub |
+| Draft | Tense Future Loop | gmason | opengameart.org/content/tense-future-loop | salinan GitHub, catatan dua proyek lain |
+| Match Moba Phone, tenang dan war | Singularity | vitalezzz | opengameart.org/content/singularity-0 | hasil pencarian halaman asli, salinan GitHub |
+| Match Royale Phone, tenang dan war | Gravity Turn | vitalezzz | opengameart.org/content/gravity-turn | salinan GitHub, catatan dua proyek lain |
+| Juara | Victory Fanfare Short | cynicmusic | opengameart.org/content/victory-fanfare-short | hasil pencarian halaman asli, salinan GitHub |
+| Kalah | Lose Game Short Music Clip | Robin Lamb | opengameart.org/content/lose-game-short-music-clip | salinan GitHub |
+
+Sebelum terbit, buka ketujuh halaman itu dan simpan tangkapan layar bagian "License(s)" sebagai bukti.
+
 ## Nama
 
 Sejak 0.1.63 semua nama game, turnamen, tim, sponsor, dan perlengkapan memakai nama karangan (`alat/nama_baru.py`). Yang masih perlu diperhatikan:
@@ -38,6 +55,7 @@ Sejak 0.1.63 semua nama game, turnamen, tim, sponsor, dan perlengkapan memakai n
 
 ## Sebelum terbit
 
+- [ ] Simpan bukti lisensi tujuh lagu dari halaman aslinya.
 - [x] Tulis alat pembuat gambar dan jenis akunnya untuk tiap kelompok "Gemini".
 - [x] Pastikan tidak ada gambar yang diambil dari internet. Kalau ada, catat sumber dan lisensinya di sini atau ganti.
 - [x] Ganti nama game, turnamen, tim, sponsor, dan perlengkapan.
