@@ -53,8 +53,7 @@ Semua dicatat CC0 di salinan GitHub tempat berkasnya diambil: `github.com/blkpan
 - Pedang, panah: rekaman pedang di sidekick-sounds, medieval-sound-effects-weapon-textures
 - Ledakan: chunky-explosion, explosions-4, explosion-somewhere-far, flash-bang-sound
 - Molotov, smoke: 75-cc0-breaking-falling-hit-sfx, fire-crackling, compressed-gas-leak-sfx
-- Lord dan Turtle: cc0-deep-monster-roar. Tanda mulai dan objektif: their-coming-generic-horn-sound
-- Penonton: cheers-0, applause-in-a-large-hall-or-church, crowd-shoutingspeaking-ambience
+- Tanda mulai dan objektif: their-coming-generic-horn-sound
 - Pesawat, angin: joessoundcollection2022, wind-whoosh-loop. Bangkit: 50-rpg-sound-effects (Kenney)
 
 ## Nama

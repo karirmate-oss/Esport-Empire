@@ -68,11 +68,9 @@ def efek():
     E['pukul']=[rakit(lap(M+f'impact_punch_medium_00{i}*',1,0,.3),lap('side/sword/clash/'+c,.22,0,.25),cepat=1) for i,c in((0,'seax-katana*2.flac'),(1,'sabre-katana*2.flac'),(3,'spear-katana*1.flac'),(4,'seax-norse*2.flac'))]
     E['menara']=[rakit(lap(R+f'HeavyShot_0{i}*',1,0,.6),lap(R+f'ZapLauncher_0{i}*',.45,0,.8),cepat=1) for i in(1,2)]
     E['kill']=[rakit(lap(M+'Impact_01*',1,0,.24),lap(X+'BlastImpact_02*',.9,0,.7),lap('side/sword/clash/norse-sword-katana*1.flac',.45,0,1.,pudar=.8),cepat=1)]
-    E['naga']=[rakit(lap('s9/cc0-deep*/*.wav',1,0,3.4,.35,pudar=.6))];E['kura']=[rakit(lap('s9/cc0-deep*/*.wav',.7,0,2.2,.3,sp=1.3,pudar=.6),lap(S+'Earth Spell Impact 5_*',.9,0,1.4,.4))]
     E['runtuh']=[rakit(lap('s11/chunky*/*.mp3',.9,0,2.6,pudar=.8),lap(N+'rock_breaking_01.ogg',.5,.1,1.1),lap(N+'rock_falling_01.ogg',.4,.5,.9),lap(N+'rock_falling_03.ogg',.35,.95,.85))]
     E['sasaran']=[rakit(lap('s11/their-coming*/theircoming3_0.ogg',1,0,2.,a=0.,pudar=.7),lap(X+'low_frequency_explosion_001*',.6,0,1.,.05))]
     E['mulai']=[rakit(lap('s11/their-coming*/theircoming3_0.ogg',1,0,2.8,a=0.,pudar=.5),lap(X+'explosion_crunch_004*',.5,0,1.5))]
-    ap='s10/applause-in*/*.wav';E['sorak']=[rakit(lap('s8/cheers-0/*.ogg',1,0,1.7,a=.2,pudar=.6),lap(ap,.45,0,2.2,a=20.,pudar=.8))];E['gempar']=[rakit(lap('s8/cheers-0/*.ogg',1,0,1.7,a=.2),lap('s8/cheers-0/*.ogg',.8,.5,1.9,a=.2,sp=.92),lap(ap,.8,0,3.6,a=32.,pudar=.7))]
     return E
 def putar(p,a,d,s=.8,lp=0,rata=0):# suasana yang berulang mulus
     y=baca(p);i=int(a*SR);n=int(d*SR);x=int(s*SR);z=y[i:i+n+x].copy()
@@ -93,6 +91,6 @@ if __name__=='__main__':
         P[k]=[]
         for x in V:m=int(.004*SR);x[-m:]*=np.linspace(1,0,m);g=np.zeros(int(.06*SR));P[k].append([round(t,4),round(len(x)/SR,4)]);L+=[x,g];t+=(len(x)+len(g))/SR
     simpan('efek',np.concatenate(L),'96k',peta=P)
-    simpan('l_arena',putar('s9/crowd-shouting*/*.ogg',3,12,1.5,lp=3000),'56k',putar=1);simpan('l_pesawat',putar('s9/joes*/plane.wav',.5,4.8,.9,rata=1),'56k',putar=1);simpan('l_angin',putar('s10/wind-whoosh*/*.ogg',0.,5.1,.8,rata=1),'56k',putar=1)
+    simpan('l_pesawat',putar('s9/joes*/plane.wav',.5,4.8,.9,rata=1),'56k',putar=1);simpan('l_angin',putar('s10/wind-whoosh*/*.ogg',0.,5.1,.8,rata=1),'56k',putar=1)
     if len(sys.argv)>2:# contoh bunyi satu per satu untuk didengar
         import pickle;pickle.dump({k:v for k,v in E.items()},open(sys.argv[2],'wb'))
