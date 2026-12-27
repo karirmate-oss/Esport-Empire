@@ -34,7 +34,9 @@ Aplikasi Android tidak memakai pustaka pihak ketiga. Alat Python di `alat/` dan 
 
 | Berkas | Asal |
 |---|---|
-| `game/g/lemari.webp` | Rak disusun `alat/lemari.py`, tekstur kayunya dari gambar rancangan yang dikirim pemilik proyek (27 Desember 2026) |
+| `game/g/lemari.webp`, `panggung.webp`, `tiang.webp`, `panji_*.webp`, `tr_km*.webp` | Model 3D dibuat sendiri dengan Blender lewat `alat/profil3d.py`. Tekstur kayu lemari dari gambar rancangan yang dikirim pemilik proyek (27 Desember 2026) |
+| `game/g/pfb_*.webp`, `pfh_*.webp` | Latar dan kepala kartu, dibuat `alat/profil_aset.py` |
+| `game/g/pfs_*.webp` | Potongan tangkapan layar game sendiri |
 | `game/g/manajer.webp` | Foto manajer bawaan, dipotong dari gambar rancangan yang sama. Asal gambar belum dipastikan |
 | `game/barlow.woff2` | Barlow Condensed, SIL Open Font License 1.1, teks lisensi di `game/OFL-BarlowCondensed.txt` |
 
