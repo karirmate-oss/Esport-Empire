@@ -151,17 +151,3 @@ def efek():
     E['sorak']=riuh(2.4,70)*np.interp(T(2.4),(0,.12,.7,2.4),(0,1,.75,0));E['gempar']=campur((riuh(3.6,110)*np.interp(T(3.6),(0,.1,1.4,3.6),(0,1.2,.9,0)),0,1),(hp(ds(int(3.2*SR)),2200)*np.interp(T(3.2),(0,.3,1.6,3.2),(0,.16,.12,0)),.1,1))
     return E
 # suara latar berputar: penonton arena, mesin pesawat, angin pulau
-def latar(k):
-    d=6.;n=int(d*SR);x=int(.8*SR);t=np.arange(n+x)/SR
-    if k=='arena':y=riuh(d+.8,90)*.5
-    elif k=='pesawat':y=np.tanh(sum(np.sin(TAU*f*t+i)*a for i,(f,a) in enumerate(((58,.7),(116,.45),(174,.22),(87,.3))))*(1+.18*np.sin(TAU*14.5*t))+lp(ds(n+x),700)*1.2)*.6
-    else:y=bp(ds(n+x),160,900,1)*(1+.5*np.sin(TAU*t/d)+.3*np.sin(TAU*2*t/d+1))*.6
-    r=np.linspace(0,1,x);y[:x]=y[:x]*np.sqrt(r)+y[n:]*np.sqrt(1-r);return y[:n]
-if __name__=='__main__':
-    # semua efek dijadikan satu berkas, dipotong menurut waktu
-    P={};L=[];t=0.
-    for k,x in efek().items():
-        x=np.asarray(x,float);x=x/np.abs(x).max()*.86;m=int(.004*SR);x[-m:]*=np.linspace(1,0,m);P[k]=[round(t,4),round(len(x)/SR,4)];g=np.zeros(int(.09*SR));L+=[x,g];t+=(len(x)+len(g))/SR
-    simpan('efek',np.concatenate(L),'88k',peta=P)
-    for k in('arena','pesawat','angin'):x=latar(k);simpan('l_'+k,x/np.abs(x).max()*.7,'56k',putar=1)
-    print(UK,sum(UK.values()),'KB')

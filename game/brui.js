@@ -21,11 +21,11 @@ const tempo=()=>{const w=target();return w&&w.st==="darat"&&(g.t-w.tb<6||w.P.som
 const langkah=()=>{for(const w of g.W)for(const p of w.P){p.qx=p.x;p.qy=p.y}BR.step(g,BR.LK);while(nn<g.nt.length)nq.push(g.nt[nn++]);bunyi()};
 // bunyi match: tembakan dan ledakan terdengar menurut jaraknya dari kamera
 const PSTI={granat:1,kilat:1,molotov:1,asap:1},BSJ={ar:"ar",lm:"ar",sm:"smg",dm:"dmr",sr:"snp",sg:"sg",ps:"pistol"},dgr=(k,x,y,v=1,r)=>{const l=Math.min(230,cam.w),dx=(x-cam.x)/(l*.5),dy=(y-cam.y)/(l*.3),q=Math.hypot(dx,dy),n=performance.now();if(q>2.6)return;const j=Math.max(0,Math.min(1,(q-.9)/1.7));
- // jatah bunyi: yang dekat sampai 5 per detik, yang jauh 2 per detik, supaya perang ramai tetap enak didengar
- jtB=Math.min(5,jtB+(n-tB)*.0055);tB=n;if(j>.25&&!PSTI[k]){if(n-tJ<500)return;tJ=n}if(jtB<1&&!PSTI[k])return;jtB=Math.max(0,jtB-1);Snd.play(k,{p:dx*.7,v:v*(1-j*.85)*(cam.w>400?.5:1)*(sp>3?.5:sp>1?.75:1),jauh:j*.9,r})};let jtB=5,tB=0,tJ=0;
+ // jatah bunyi: yang dekat sampai 9 per detik, yang jauh 2 per detik, supaya perang ramai tetap enak didengar
+ jtB=Math.min(8,jtB+(n-tB)*.009);tB=n;if(j>.25&&!PSTI[k]){if(n-tJ<500)return;tJ=n}if(jtB<1&&!PSTI[k])return;jtB=Math.max(0,jtB-1);Snd.play(k,{p:dx*.7,v:v*(1-j*.85)*(cam.w>400?.5:1)*(sp>3?.5:sp>1?.75:1),jauh:j*.9,r})};let jtB=8,tB=0,tJ=0;
 let zf=0;
 const bunyi=()=>{for(const s of g.tm)if(!s.b_){s.b_=1;dgr(BSJ[s.sj]||"ar",s.x0,s.y0,1)}for(const e of g.ef)if(!e.b_){e.b_=1;const k={lempar:"lempar",ledak:"granat",kilat:"kilat",api:"molotov",asap:"asap"}[e.j];if(k)dgr(k,e.x0??e.x,e.y0??e.y,e.bs?.8:1)}
- const w=target();if(w?.P)for(const p of w.P){if(p.b_&&p.b_!==p.st&&w===g.W[tfB]){if(p.st==="k"||p.st==="d")Snd.play("knock",{r:p.st==="d"?.8:1});else if(p.b_==="k"&&p.st==="h")Snd.play("bangkit")}p.b_=p.st}tfB=w?w.i:-1;
+ const w=target();if(w?.P)for(const p of w.P){if(p.b_&&p.b_!==p.st&&w===g.W[tfB]){if(p.st==="k"||p.st==="d")Snd.play("knock",{r:p.st==="d"?.9:1});else if(p.b_==="k"&&p.st==="h")Snd.play("bangkit")}p.b_=p.st}tfB=w?w.i:-1;
  if(g.fz!==zf){zf=g.fz;if(zf)Snd.play("zona")}};let tfB=-1;
 const suasanaB=d=>{const w=target();if(!w)return;const L=w.st==="pesawat"?["pesawat",.3]:w.st==="terjun"?["angin",.34]:["angin",.12];Snd.suasana(L[0],L[1])};
 const loop=t=>{raf=requestAnimationFrame(loop);if(!el)return;const d=Math.min(.1,(t-(lt||t))/1000);lt=t;if(!slesai&&!jeda){tp+=(tempo()-tp)*Math.min(1,d*2.5);acc+=d*sp*tp;let n=0;while(acc>=BR.LK&&n++<24){acc-=BR.LK;langkah();if(g.over)break}al=Math.min(1,acc/BR.LK);if(g.over)akhir()}

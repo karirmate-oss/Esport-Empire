@@ -14,7 +14,8 @@ Syarat yang berlaku: https://policies.google.com/terms (berlaku 30 Juli 2026). G
 |---|---|---|---|
 | Font Plus Jakarta Sans | `game/font.woff2` | The Plus Jakarta Sans Project Authors, SIL Open Font License 1.1 | Beres. Teks lisensi di `game/OFL-PlusJakartaSans.txt` dan wajib tetap ikut di aplikasi |
 | Musik, 5 berkas | `game/suara/` (menu, royale, draft, juara, kalah) | Lagu CC0 dari OpenGameArt, dipotong lewat `alat/musik.py`. Rincian di bagian Musik | Beres |
-| Efek suara dan suasana | `game/suara/efek.js`, `game/suara/l_*.js` | Dibuat dari nol oleh `alat/suara.py`, tanpa rekaman | Beres |
+| Efek suara match dan suasana | `game/suara/efek.js`, `game/suara/l_*.js` | Rekaman dan efek CC0, dirakit lewat `alat/efek.py`. Rincian di bagian Efek suara | Beres |
+| Bunyi tombol (klik, pilih, ban, detik, koin, putus) | `game/suara/efek.js` | Dibuat dari nol oleh `alat/suara.py` | Beres |
 | Ikon garis dan efek jurus | `game/app.js`, `game/motif.js`, `game/jurus.js` | Digambar lewat kode di proyek ini. Tidak ada yang sama dengan pustaka Material Design Icons, Lucide, atau Bootstrap Icons | Beres |
 | Ikon aplikasi | `android/app/src/main/res/` | Gambar vektor di proyek ini | Beres |
 | Hero (122 ikon, 122 kartu) | `game/h/`, sumber `hero-asli/` | Dibuat pemilik proyek dari prompt di `dokumen/` | Gemini |
@@ -43,6 +44,19 @@ Semua berlisensi CC0 1.0: boleh dipakai di game komersial, boleh diubah, tidak w
 
 Sebelum terbit, buka kelima halaman itu dan simpan tangkapan layar bagian "License(s)" sebagai bukti.
 
+## Efek suara
+
+Semua dicatat CC0 di salinan GitHub tempat berkasnya diambil: `github.com/blkpanfa/sidekick-sounds` (senjata dan pedang) dan `github.com/zuujis-cc0/opengameart-sound-effect-*` serta `opengameart-kenney-sound-effect`. Halaman aslinya ada di opengameart.org/content/ diikuti nama di bawah. Dicatat 27 Desember 2026, halaman asli belum dibuka satu per satu.
+
+- Tembakan: the-free-firearm-sound-library (Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney)
+- Jurus, hantaman, ultimate, turret: 150-combat-sound-effects, 3-dark-magic-spells, impact, swishes-sound-pack
+- Pedang, panah: rekaman pedang di sidekick-sounds, medieval-sound-effects-weapon-textures
+- Ledakan: chunky-explosion, explosions-4, explosion-somewhere-far, flash-bang-sound
+- Molotov, smoke: 75-cc0-breaking-falling-hit-sfx, fire-crackling, compressed-gas-leak-sfx
+- Lord dan Turtle: cc0-deep-monster-roar. Tanda mulai dan objektif: their-coming-generic-horn-sound
+- Penonton: cheers-0, applause-in-a-large-hall-or-church, crowd-shoutingspeaking-ambience
+- Pesawat, angin: joessoundcollection2022, wind-whoosh-loop. Bangkit: 50-rpg-sound-effects (Kenney)
+
 ## Nama
 
 Sejak 0.1.63 semua nama game, turnamen, tim, sponsor, dan perlengkapan memakai nama karangan (`alat/nama_baru.py`). Yang masih perlu diperhatikan:
@@ -53,7 +67,7 @@ Sejak 0.1.63 semua nama game, turnamen, tim, sponsor, dan perlengkapan memakai n
 
 ## Sebelum terbit
 
-- [ ] Simpan bukti lisensi lima lagu dari halaman aslinya.
+- [ ] Simpan bukti lisensi lima lagu dan sumber efek suara dari halaman aslinya.
 - [x] Tulis alat pembuat gambar dan jenis akunnya untuk tiap kelompok "Gemini".
 - [x] Pastikan tidak ada gambar yang diambil dari internet. Kalau ada, catat sumber dan lisensinya di sini atau ganti.
 - [x] Ganti nama game, turnamen, tim, sponsor, dan perlengkapan.

@@ -1,14 +1,14 @@
-// Suara dan musik. Musik: lagu CC0 yang diolah alat/musik.py. Efek dan suasana: dibuat dari nol oleh alat/suara.py. Sumber ada di LISENSI-ASET.md.
+// Suara dan musik. Musik: lagu CC0 yang diolah alat/musik.py. Efek dan suasana: rekaman CC0 yang diolah alat/efek.py; bunyi tombol dari alat/suara.py. Sumber ada di LISENSI-ASET.md.
 // Snd.play(nama) untuk efek, Suara.latar(nama) untuk musik.
 const Suara=(()=>{
 const baca=(k,d)=>{try{return localStorage.getItem(k)??d}catch{return d}},catat=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 let efekOn=baca("ee-suara","1")!=="0",musikOn=baca("ee-musik","1")!=="0",A=null,bM,bE,bL,bJ,mati=false;
 const B={},minta={},NM={click:"klik",pick:"pilih",tick:"detik",start:"mulai",obj:"sasaran",coin:"koin"};
 // jeda paling pendek antar bunyi yang sama (detik) dan volumenya
-const JD={klik:.04,pukul:.11,tebas:.09,ledakan:.1,sihir:.1,terjang:.1,setrum:.12,pulih:.2,perisai:.2,amuk:.25,pamungkas:.18,menara:.3,kill:.25,sorak:2.5,gempar:5,ar:.05,smg:.05,dmr:.08,snp:.12,sg:.12,pistol:.07,granat:.1,kilat:.1,molotov:.15,asap:.2,lempar:.12,knock:.15,zona:3},
- VL={klik:.32,pilih:.5,ban:.6,detik:.4,mulai:.6,kill:.7,sasaran:.7,runtuh:.8,koin:.5,putus:.6,tebas:.3,ledakan:.42,sihir:.34,terjang:.32,setrum:.32,pulih:.34,perisai:.34,amuk:.38,pamungkas:.55,pukul:.16,menara:.3,naga:.7,kura:.6,ar:.34,smg:.3,dmr:.4,snp:.55,sg:.5,pistol:.3,granat:.7,kilat:.6,molotov:.5,asap:.36,lempar:.3,knock:.55,bangkit:.5,zona:.45,sorak:.4,gempar:.6};
+const JD={klik:.04,pukul:.16,pulih:.3,perisai:.25,pamungkas:.35,menara:.35,kill:.3,sorak:3,gempar:5,ar:.09,smg:.075,dmr:.12,snp:.2,sg:.2,pistol:.1,granat:.12,kilat:.3,molotov:.3,asap:.4,lempar:.2,knock:.2,zona:3},
+ VL={klik:.3,pilih:.45,ban:.55,detik:.4,koin:.45,putus:.5,mulai:.75,kill:.62,sasaran:.7,runtuh:.8,pukul:.2,menara:.3,naga:.85,kura:.7,sorak:.34,gempar:.5,pulih:.36,perisai:.4,pamungkas:.62,ar:.5,smg:.42,dmr:.55,snp:.7,sg:.62,pistol:.42,granat:.95,kilat:.75,molotov:.8,asap:.5,lempar:.22,knock:.5,bangkit:.3,zona:.4};
 // volume seluruh efek terhadap musik
-const VE=.72;let keluar=null;
+const VE=1;let keluar=null;
 const siap=()=>{if(A)return A;const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;A=new C({latencyHint:"interactive"});const k=A.createDynamicsCompressor();k.threshold.value=-12;k.ratio.value=5;k.attack.value=.004;k.release.value=.18;k.connect(A.destination);keluar=k;const g=v=>{const n=A.createGain();n.gain.value=v;n.connect(k);return n};bM=g(musikOn?1:0);bE=g(efekOn?VE:0);bL=g(efekOn?1:0);bJ=g(1);muat("efek");return A};
 // berkas dimuat sebagai skrip supaya jalan juga saat game dibuka langsung dari folder
 const muat=k=>minta[k]??=new Promise((ok,no)=>{const s=document.createElement("script");s.src=`suara/${k}.js`;minta["_"+k]=ok;s.onerror=()=>{delete minta[k];no()};s.onload=()=>s.remove();document.head.append(s)});
@@ -16,8 +16,8 @@ const isi=async(k,m,b)=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;
  // musik dibuka pada 32 kHz supaya hemat memori
  const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;let d;try{d=await new O(1,1,k==="efek"?44100:32000).decodeAudioData(u.buffer)}catch{return}B[k]={...m,d};minta["_"+k]?.(B[k])};
 const lepas=k=>{if(k==="efek")return;delete B[k];delete minta[k];delete minta["_"+k]};
-let akhir={},hidup=0;
-const play=(k,o={})=>{if(k==="win"||k==="juara")return tiup("juara",k==="win"?.8:1);if(k==="lose")return tiup("kalah",.9);k=NM[k]||k;if(!efekOn||document.hidden||mati)return;try{if(!siap())return;if(A.state==="suspended")A.resume();const e=B.efek,p=e?.peta[k];if(!p)return;const t=A.currentTime;if(t-(akhir[k]??-9)<(JD[k]||.03)||hidup>=18&&!["kill","sasaran","runtuh","granat","pamungkas"].includes(k))return;akhir[k]=t;const s=A.createBufferSource(),g=A.createGain();s.buffer=e.d;s.playbackRate.value=(o.r||1)*(o.tetap?1:.95+Math.random()*.1);g.gain.value=(VL[k]??.5)*(o.v??1);let u=g;if(o.jauh){const f=A.createBiquadFilter();f.type="lowpass";f.frequency.value=Math.max(420,5200*(1-o.jauh));g.connect(f);u=f}if(o.p&&A.createStereoPanner){const n=A.createStereoPanner();n.pan.value=Math.max(-.85,Math.min(.85,o.p));u.connect(n);u=n}s.connect(g);u.connect(bE);hidup++;s.onended=()=>{hidup--;s.disconnect();u.disconnect()};s.start(t+(o.t||0),p[0]+.02*0,p[1])}catch{}};
+let akhir={},urut={},hidup=0;
+const play=(k,o={})=>{if(k==="win"||k==="juara")return tiup("juara",k==="win"?.8:1);if(k==="lose")return tiup("kalah",.9);k=NM[k]||k;if(!efekOn||document.hidden||mati)return;try{if(!siap())return;if(A.state==="suspended")A.resume();const e=B.efek,V=e&&(o.jauh>.3&&e.peta[k+"_j"]||e.peta[k]);if(!V)return;let n0=Math.floor(Math.random()*V.length);if(V.length>1&&n0===urut[k])n0=(n0+1)%V.length;const p=V[n0];const t=A.currentTime;if(t-(akhir[k]??-9)<(JD[k]||.03)||hidup>=18&&!["kill","sasaran","runtuh","granat","pamungkas"].includes(k))return;akhir[k]=t;urut[k]=n0;const s=A.createBufferSource(),g=A.createGain();s.buffer=e.d;s.playbackRate.value=(o.r||1)*(o.tetap?1:.97+Math.random()*.06);g.gain.value=(VL[k]??.44)*(o.v??1);let u=g;if(o.jauh){const f=A.createBiquadFilter();f.type="lowpass";f.frequency.value=Math.max(700,9000*(1-o.jauh));g.connect(f);u=f}if(o.p&&A.createStereoPanner){const n=A.createStereoPanner();n.pan.value=Math.max(-.85,Math.min(.85,o.p));u.connect(n);u=n}s.connect(g);u.connect(bE);hidup++;s.onended=()=>{hidup--;s.disconnect();u.disconnect()};s.start(t+(o.t||0),p[0]+.02*0,p[1])}catch{}};
 // ---- musik latar: hanya di luar match. Satu lagu aktif, berganti dengan silang halus. latar("") = tanpa musik ----
 const KR={menu:.6,royale:.64,draft:.5};let mk=null,kini=null;
 const padam=(x,d=1.1)=>{if(!x)return;const t=A.currentTime;x.g.gain.cancelScheduledValues(t);x.g.gain.setValueAtTime(x.g.gain.value,t);x.g.gain.linearRampToValueAtTime(0,t+d);setTimeout(()=>{try{x.s.stop();x.s.disconnect()}catch{}x.g.disconnect();if(kini?.k!==x.k)lepas(x.k)},d*1000+80)};
