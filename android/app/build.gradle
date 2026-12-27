@@ -1,6 +1,6 @@
 plugins { id 'com.android.application' }
 
-def nomor = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+def nomor = (System.getenv('NO') ?: System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
 
 android {
     namespace 'id.esportsempire.game'
