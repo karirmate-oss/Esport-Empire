@@ -7,12 +7,12 @@ AD={"terbang":"g.ef.some(e=>e.j===\"lempar\"&&e.k===\"m\"&&g.t-e.t>.6&&e.w===w.i
 with P() as p:
     b=p.chromium.launch();g=b.new_page(viewport={'width':W,'height':H});e=[];g.on('pageerror',lambda x:e.append((x.stack or str(x))[:400]));g.on('console',lambda m:e.append(m.text[:300])if m.type=='error'else 0);g.goto('file://'+os.path.abspath('game/index.html'))
     for q in('new','rec','fill','begin'):g.click(f'[data-a={q}]')
-    g.click('.pkl.cb');g.click('[data-a=pbc]');g.wait_for_timeout(300);g.screenshot(path=f'{O}/ad_{W}_0siap.png');g.click('[data-a=bmu]');g.wait_for_timeout(500);g.screenshot(path=f'{O}/ad_{W}_1pesawat.png');g.click('[data-b=jeda]')
+    g.click('.pkl.cb');g.click('[data-a=pbc]');g.wait_for_timeout(300);g.screenshot(path=f'{O}/ad_{W}_0siap.png');g.click('[data-a=bmu]');g.wait_for_timeout(500);g.screenshot(path=f'{O}/ad_{W}_1pesawat.png');g.evaluate('()=>BrUI._jd(true)')
     for n,k in AD.items():
         r=g.evaluate(JS,k)
         for _ in range(4):
             if r:break
-            g.click('#b_ak');g.click('[data-b=lagi]');g.click('[data-a=bmu]');g.click('[data-b=jeda]');r=g.evaluate(JS,k)
+            g.click('#b_ak');g.click('[data-b=lagi]');g.click('[data-a=bmu]');g.evaluate('()=>BrUI._jd(true)');r=g.evaluate(JS,k)
         if not r:print(n,'tidak ditemukan');continue
         g.click(f'#b_ls [data-t="{r[0]}"]');g.evaluate('()=>BrUI._cam()');g.wait_for_timeout(700);g.screenshot(path=f'{O}/ad_{W}_{n}.png')
     g.click('#b_ak');g.wait_for_timeout(500);g.screenshot(path=f'{O}/ad_{W}_9hasil.png');print(W,'error',e[:3]);b.close()

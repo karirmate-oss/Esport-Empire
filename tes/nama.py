@@ -13,5 +13,5 @@ with P() as p:
     while g.locator('#mo').count():g.click('#mo .go')
     x=g.evaluate(f'()=>JSON.parse(localStorage["{K}"])');print(x['name'],x['pl'][0]['n'],{k:v for k,v in x['pl'][0]['ms'].items() if v in(88,77,66,55,44)},x['lv'])
     g.click('.rl [data-v=menu]');g.click('[data-a=sub][data-v=hero]');g.click('[data-a=hl][data-v="0"]')
-    for n in('Lupa-Lupa','Pakito','Mistar','Jahit','Jamus'):g.click(f'[data-a=hx][data-v="{n}"] >> nth=0');g.wait_for_timeout(60)
+    for n in('Luxara','Jettan','Rhaevan','Kaelan','Varnok'):g.click(f'[data-a=hx][data-v="{n}"] >> nth=0');g.wait_for_timeout(60)
     g.screenshot(path='/tmp/nama.png');print('gambar gagal',h,[i for i in g.evaluate('()=>[...document.images].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.src)')],'error',e)
