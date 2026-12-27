@@ -1120,6 +1120,194 @@ input{background:var(--p2)!important;color:var(--k);border-color:var(--ln)}input
   flex:0 0 auto;white-space:nowrap
 }
 #mg .sh .cx1 .cxd .cxl>b{line-height:1.2}
+
+/* Layout terukur: setiap kartu memiliki tinggi intrinsik, bukan tinggi
+   paksa yang memotong teks atau tombol. Scroller hanya pada panel isi. */
+#mg .sh .jl2:not(.jlb) > .jlw {
+  grid-template-rows: none !important;
+  grid-auto-rows: max-content;
+  align-content: start;
+  align-items: stretch;
+  padding: 1px 4px 4px 1px;
+  scrollbar-width: thin;
+  scrollbar-color: #6f879b #172839;
+}
+#mg .sh .jl2:not(.jlb) .jlw > div {
+  min-width: 0;
+  min-height: min-content;
+  gap: 5px;
+  overflow-wrap: anywhere;
+}
+#mg .sh .jl2:not(.jlb) .jlw > div > * {
+  flex-shrink: 0;
+}
+#mg .sh .jl2:not(.jlb) .jlw > div > p {
+  flex: 1 0 auto;
+}
+#mg .sh .jl2:not(.jlb) .jlw > div > .br {
+  height: 5px;
+  margin-top: 2px;
+}
+#mg .sh .jl2:not(.jlb) .jlw > div > small {
+  line-height: 1.25;
+}
+#mg .sh .jl2:not(.jlb) .jlw > div > .go {
+  height: auto;
+  min-height: 38px;
+  margin-top: 2px;
+  white-space: normal;
+}
+#mg .sh .jl2:not(.jlb) > .jlc > div {
+  scrollbar-width: thin;
+  scrollbar-color: #6f879b #172839;
+}
+#mg .sh .jl2:not(.jlb) > .jlc > div > p {
+  flex: 0 0 auto;
+}
+
+/* Hero: setiap chip tampil utuh; panjang daftar menentukan tinggi baris.
+   Panel detail dapat digulir secara vertikal, tanpa geser mendatar. */
+#mg .sh .cx1 .cxd {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: #6f879b #172839;
+}
+#mg .sh .cx1 .cxd .cxl {
+  grid-template-columns: 65px minmax(0,1fr);
+  align-items: start;
+  gap: 7px 6px;
+}
+#mg .sh .cx1 .cxd .cxl > b {
+  padding-top: 5px;
+  overflow-wrap: anywhere;
+}
+#mg .sh .cx1 .cxd .cxl > div {
+  flex-wrap: wrap;
+  overflow: visible;
+  padding: 0;
+  gap: 4px;
+}
+#mg .sh .cx1 .cxd .cxl > div > button {
+  flex: 0 1 auto;
+  max-width: 100%;
+  min-width: 0;
+  height: auto;
+  min-height: 27px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+  line-height: 1.15;
+  padding: 2px 6px 2px 2px;
+}
+#mg .sh .cx1 .cxd .cxl > div > button .im {
+  flex: 0 0 22px;
+}
+#mg .sh .cx1 .cxd .cxt > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Liga: semua delapan kolom tetap tersedia, dengan lebar terukur.
+   Nama dan status boleh dua baris; seluruh konten bisa digulir ke bawah. */
+#mg .sh .lgm,
+#mg .sh .stw,
+#mg .sh .stw > .sc2,
+#mg .sh .stw > .rnd {
+  min-width: 0;
+  min-height: 0;
+}
+#mg .sh .stw {
+  grid-template-columns: minmax(0, 2.05fr) minmax(0, 1fr);
+}
+#mg .sh .stw > .sc2 {
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #6f879b #172839;
+}
+#mg .sh .stw .klm {
+  table-layout: fixed;
+  width: 100%;
+}
+#mg .sh .stw .klm :is(th,td) {
+  display: table-cell;
+  box-sizing: border-box;
+  text-align: center;
+  padding: 3px 2px !important;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  line-height: 1.2;
+  vertical-align: middle;
+}
+#mg .sh .stw .klm :is(th,td):nth-child(1) {width: 5%}
+#mg .sh .stw .klm :is(th,td):nth-child(2) {width: 31%; text-align: left}
+#mg .sh .stw .klm :is(th,td):nth-child(3) {width: 10%}
+#mg .sh .stw .klm :is(th,td):nth-child(4) {width: 6%}
+#mg .sh .stw .klm :is(th,td):nth-child(5) {width: 6%}
+#mg .sh .stw .klm :is(th,td):nth-child(6) {width: 11%}
+#mg .sh .stw .klm :is(th,td):nth-child(7) {width: 10%}
+#mg .sh .stw .klm :is(th,td):nth-child(8) {width: 21%}
+#mg .sh .stw .klm th {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#mg .sh .stw .klm td:nth-child(2) .who {
+  min-width: 0;
+  gap: 4px;
+  white-space: normal;
+}
+#mg .sh .stw .klm td:nth-child(2) .who > :is(svg,img) {
+  width: 16px !important;
+  height: 18px !important;
+  object-fit: contain;
+  flex: 0 0 16px;
+}
+#mg .sh .stw .klm td:nth-child(2) .who > b {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#mg .sh .stw .klm td:last-child .pil {
+  display: inline-block;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 3px 5px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.12;
+  font-size: 10.5px;
+}
+#mg .sh .stw > .rnd > div {
+  grid-template-columns: minmax(0,1fr) 24px minmax(0,1fr);
+  align-items: center;
+  gap: 4px;
+  padding: 6px 0;
+}
+#mg .sh .stw > .rnd > div > span {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+#mg .sh .lgm .lgs {
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+#mg .sh .lgm .lgs button {
+  flex: 0 0 auto;
+  padding: 0 8px;
+}
+#mg .sh .lg aside > .go {
+  height: auto;
+  min-height: 40px;
+  white-space: normal;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
 </style></head><body><main id="st">
 <section id="mg"></section>
 <section id="draft" hidden>
