@@ -1,0 +1,9 @@
+{"size": "2400x1080", "panel": "road", "errors": []}
+{"size": "2400x1080", "panel": "hero", "errors": []}
+2400x1080: 122 hero dicek
+{"size": "2400x1080", "panel": "liga", "errors": []}
+{"size": "1920x1080", "panel": "road", "errors": []}
+{"size": "1920x1080", "panel": "hero", "errors": []}
+1920x1080: 122 hero dicek
+{"size": "1920x1080", "panel": "liga", "errors": []}
+LULUS: roadmap, semua relasi hero dan klasemen KDL di 20:9 dan 16:9.
