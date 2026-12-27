@@ -1,7 +1,7 @@
 # Esports Empire
 
 Game manajemen klub esports, mode landscape. Mulai dari turnamen warkop/RT sampai juara M-Series.
-Divisi Mobile Legends terbuka. Honor of Kings, PUBG Mobile, dan Free Fire masih terkunci.
+Divisi Mobile Legends terbuka sejak awal, divisi PUBG Mobile bisa dibuka dari halaman Pusat klub. Honor of Kings dan Free Fire masih terkunci.
 
 Cara main: buka `game/index.html` di browser. Tidak perlu proses build.
 
@@ -11,10 +11,12 @@ Cara main: buka `game/index.html` di browser. Tidak perlu proses build.
 | `game/comp.js` | Format turnamen |
 | `game/match.js` | Draft, live match, hasil, suara |
 | `game/jurus.js` | Efek visual jurus 122 hero saat war, hanya tampilan |
+| `game/motif.js` | Bentuk gambar untuk efek jurus |
 | `game/sim.js` | Simulasi 5 lawan 5 |
 | `game/sys.js` | Data hero, counter, peluang menang |
+| `game/br.js`, `game/brui.js`, `game/medan.js` | Match PUBG Mobile: mesin, tampilan, medan |
 | `game/h/` | Ikon dan kartu hero |
-| `hero-asli/` | Hasil potongan gambar hero |
+| `hero-asli/` | Hasil potongan gambar hero, nama file memakai nama lama |
 | `android/` | Aplikasi Android (pembungkus offline dari `game/`) |
 | `tes/dunia.py`, `tes/rencana.js` | Uji dunia klub 40 musim dan keadilan rencana main |
 | `tes/pembinaan.py` | Uji ratusan pemain muda: apakah pembinaan menentukan hasil |
@@ -25,7 +27,9 @@ Cara main: buka `game/index.html` di browser. Tidak perlu proses build.
 APK dibuat otomatis oleh GitHub Actions setiap ada perubahan, hasilnya di halaman Releases.
 `android/uji.keystore` hanya untuk versi uji. Rilis Play Store harus memakai kunci lain yang tidak disimpan di repo.
 
-Belum ada: gambar 6 hero EXP dari Lembar 2 (Badak, Pakito, Lupa-Lupa, Mistar, Jahit, Jamus), sementara memakai lambang.
+Gambar hero lengkap: 122 hero, masing-masing punya ikon dan kartu di `game/h/`.
+
+Asal dan lisensi aset, serta hal yang harus dibereskan sebelum terbit di Play Store: [LISENSI-ASET.md](LISENSI-ASET.md).
 
 ## AI pertandingan
 Tiap pemain memutuskan sendiri (`putuskan` di `game/sim.js`): farming, hutan, objektif, cek semak, menyergap, gank, bantu, atau dorong. Nilai tiap pilihan bergantung pada role, makro, HP, level, ult, jarak, dan apa yang terlihat (vision dan semak). Kekompakan menentukan seberapa cepat panggilan tim diikuti. Level, gold, dan barang memengaruhi damage dan HP; skill 1-2 dan ultimate punya cooldown dan bisa meleset sesuai mekanik.
@@ -51,3 +55,4 @@ Battle royale: mesin `game/br.js`, tampilan `game/brui.js`, medan `game/medan.js
 Negosiasi bertahap ada di `game/app.js` bagian "negosiasi bertahap" (`G.tf`). Uji: `tes/nego_layar.py <folder>`, `tes/batas_transfer.py`.
 Regenerasi (umur, pensiun, angkatan baru, bursa antarklub) ada di bagian "regenerasi" `game/app.js`. Uji: `tes/regenerasi.py [musim]`, `tes/pensiun_layar.py <folder>`.
 Divisi PUBG: `G.pb`, dijalankan lewat `diB()` (menukar isi `G`) di bagian "divisi PUBG Mobile" `game/app.js`. Uji: `tes/pubg_layar.py <folder>`, `tes/pubg_karier.py <karier> <musim>`.
+Liga PUBG: 6 region, masing-masing 104 tim (24 PMPL, 32 PMNC, 48 Community), dan turnamen dunia PMGO, PMWC, PMGC. Uji: `tes/liga_pubg.py <folder> <musim> <OVR naik>`, `tes/menu_pubg.py <folder>`, `tes/simpanan_pubg.py <folder game lama>`.
