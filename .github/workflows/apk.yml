@@ -19,7 +19,7 @@ jobs:
         with: { gradle-version: '8.13' }
       # lanjut dari APK lokal terakhir (0.1.64), supaya versi GitHub selalu bisa dipasang di atasnya
       - name: Nomor versi
-        run: echo "NO=$((GITHUB_RUN_NUMBER + 35))" >> "$GITHUB_ENV"
+        run: echo "NO=$((GITHUB_RUN_NUMBER + 36))" >> "$GITHUB_ENV"
       - name: Periksa katalog efek
         run: node alat/katalog_cek.js
       - name: Build
