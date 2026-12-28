@@ -14,5 +14,5 @@ with P() as p:
             g.wait_for_timeout(500)
             if "Lawan" in g.inner_text("#b_tm small"):g.wait_for_timeout(500);s("duel");break
         g.click('[data-b=ikut]');g.wait_for_timeout(1500);s('peta');g.click('[data-b=ikut]')
-        g.evaluate('()=>BrUI._jd(true)');t=g.inner_text('#b_w');g.wait_for_timeout(600);assert t==g.inner_text('#b_w'),'jeda tidak berhenti';g.click('[data-b=sp8]');g.click('#b_sq [data-p="0"]');g.click('#b_ls [data-t="5"]')
+        g.evaluate('()=>BrUI._jd(true)');g.wait_for_timeout(400);t=g.inner_text('#b_w');g.wait_for_timeout(600);assert t==g.inner_text('#b_w'),'jeda tidak berhenti';g.click('[data-b=sp8]');g.click('#b_sq [data-p="0"]');g.click('#b_ls [data-t="5"]')
         g.wait_for_timeout(12000);s('tengah');g.click('#b_ak');s('hasil');g.click('[data-b=tutup]');s('kembali');print(W,'error',e[:3]);g.close()

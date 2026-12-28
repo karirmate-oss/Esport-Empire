@@ -36,7 +36,8 @@ Aplikasi Android tidak memakai pustaka pihak ketiga. Alat Python di `alat/` dan 
 |---|---|
 | `game/g/lemari.webp`, `panggung.webp`, `tiang.webp`, `panji_*.webp`, `tr_km*.webp` | Model 3D dibuat sendiri dengan Blender lewat `alat/profil3d.py`. Tekstur kayu lemari dari gambar rancangan yang dikirim pemilik proyek (27 Desember 2026) |
 | `game/g/pfb_*.webp`, `pfh_*.webp` | Latar dan kepala kartu, dibuat `alat/profil_aset.py` |
-| `game/m/arena_neon.webp`, `game/m/fx*.webp`, `game/b/fx*.webp`, `game/b/*_x/`, `game/g/pms_*.webp` | Skin match, dari empat gambar kiriman pemilik proyek (28 Desember 2026), diolah `alat/skin_moba.py`, `skin_royale.py`, `skin_efek.py` |
+| `game/m/arena_neon.webp`, `game/m/fx*.webp`, `game/b/fx8.webp`, `game/g/pms_*.webp` | Skin match, dari gambar kiriman pemilik proyek (28 Desember 2026), diolah `alat/skin_moba.py`, `skin_efek.py` |
+| `game/b/*_x/`, `game/b/x_*.webp`, `aset/alien/` | Skin Royale Alien Invasion. Bangunan, tumbuhan, dan kendaraan dimodelkan sendiri dengan Blender (`alat/alien3d.py`); tanah dan air dibuat `alat/alien_map.py`; menara melilit dipotong dari gambar map alien kiriman pemilik proyek |
 | `game/g/pfs_*.webp` | Potongan tangkapan layar game sendiri |
 | `game/g/manajer.webp` | Foto manajer bawaan, dipotong dari gambar rancangan yang sama. Asal gambar belum dipastikan |
 | `game/barlow.woff2` | Barlow Condensed, SIL Open Font License 1.1, teks lisensi di `game/OFL-BarlowCondensed.txt` |
