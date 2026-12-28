@@ -10,7 +10,7 @@ with P() as p:
     def hp(w=915,h=412):
         c=b.new_context(viewport={'width':w,'height':h},device_scale_factor=1.5);g=c.new_page();g.on('pageerror',lambda x:E.append(str(x)[:300]));g.set_default_timeout(12000);g.goto(U);return g
     isi=lambda g,**k:[g.fill(f'[data-ak={a}]',v) for a,v in k.items()];gal=lambda g:g.locator('.mskg').first.inner_text();f=lambda g,n:g.screenshot(path=f'{O}/a_{n}.png')
-    def kirim(g,t=2600):g.click('[data-a=akk]');g.wait_for_timeout(t)
+    def kirim(g,t=2600,enter=0):(g.press('[data-ak=p]','Enter') if enter else g.click('[data-kirim]'));g.wait_for_timeout(t)
     A=lambda g:g.evaluate('()=>JSON.parse(localStorage.ee_akun||"null")');nm=lambda g:g.evaluate(f'()=>JSON.parse(localStorage["{K}"]||"null")?.name')
     g=hp();cek('wajib masuk dulu',g.locator('.mskb').count()==1 and not g.locator('[data-a=new]').count());f(g,'masuk')
     g.click('[data-a=akm][data-v=daftar]');isi(g,n='ab',p='rahasia12',p2='rahasia12');kirim(g,200);cek('username pendek',"4 sampai" in gal(g),gal(g))
@@ -19,7 +19,7 @@ with P() as p:
     for q in('[data-a=new]','[data-a=rec]','[data-a=fill]','[data-a=begin]'):g.click(q)
     g.evaluate('()=>{localStorage.ee_beli=JSON.stringify({moba:1,rc3:1})}');sk=lambda x:(x.evaluate('()=>Akun._uji.sinkron()'),x.wait_for_timeout(700));sk(g);cek('karier terkirim',A(g)['ver']>=2,A(g)['ver'])
     # HP kedua
-    h=hp(740,340);isi(h,n=N.lower(),p='salah-besar');kirim(h);cek('password salah ditolak','salah' in gal(h));f(h,'masuk_kecil');isi(h,p='rahasia-12');kirim(h,3500);cek('HP kedua dapat karier',nm(h)==nm(g),nm(h));cek('pembelian ikut',h.evaluate('()=>localStorage.ee_beli')=='{"moba":1,"rc3":1}');cek('tombol lanjutkan ada',h.locator('[data-a=cont]').count()==1)
+    h=hp(740,340);isi(h,n=N.lower(),p='salah-besar');kirim(h,enter=1);cek('password salah ditolak','salah' in gal(h));f(h,'masuk_kecil');isi(h,p='rahasia-12');kirim(h,3500);cek('HP kedua dapat karier',nm(h)==nm(g),nm(h));cek('pembelian ikut',h.evaluate('()=>localStorage.ee_beli')=='{"moba":1,"rc3":1}');cek('tombol lanjutkan ada',h.locator('[data-a=cont]').count()==1)
     ub=lambda x,u:x.evaluate(f'()=>{{const G=JSON.parse(localStorage["{K}"]);{u};localStorage["{K}"]=JSON.stringify(G)}}')
     ub(h,'G.mus=5');sk(h);ub(g,'G.mus=2');g.evaluate('()=>{Akun._uji.sinkron(1)}');g.wait_for_timeout(900);cek('bentrok ditanya',g.locator('#mo h2').inner_text()=='Ada dua karier');f(g,'bentrok');g.locator('#mo button',has_text='akun').click();g.wait_for_timeout(2500);cek('pilih karier akun',g.evaluate(f'()=>JSON.parse(localStorage["{K}"]).mus')==5)
     # tanpa internet tetap main, lalu tersambung lagi

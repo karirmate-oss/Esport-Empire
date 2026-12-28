@@ -1173,6 +1173,8 @@ Object.assign(X,Akun.aksi);
 // karier, gambar kustom, pembelian, dan pilihan skin ikut akun
 Akun.siap({kunci:[KEY,GKEY,BKEY,PMKEY],cadangan:[KEB],es,modal,draw:()=>draw(),ada:()=>!!localStorage.getItem(KEY),main:()=>Match.playing()||BrUI.playing(),sela:()=>!!$("mo"),berhenti:()=>{SWB=1},masuk:()=>{S.v="title"},layar:v=>{S.v=v},ringkas:()=>{const g=G||load();return g?`${g.name}, musim ${g.mus} pekan ${Math.floor(g.wk||1)}`:"Belum ada karier"}});
 const boot=d=>{if(Akun.perlu())S.v="akun";if(d?.S){S=d.S;G=d.G?upg(d.G):null;if(G&&S.v==="shell"&&G.lv)S.tab="match"}draw()},hot=window.claude?.hot;hot?.snapshot?.(()=>({S,G}));hot?.ready?hot.ready(boot):boot(hot?.data);
+// keyboard HP menutup separuh layar mendatar: kotak yang berisi kolom isian dinaikkan sampai kolomnya terlihat
+{let kt=null;const lepas=()=>{if(kt){kt.style.translate="";kt=null}};mg.addEventListener("focusin",e=>{const t=e.target;if(!t.matches("input:not([type=file]):not([type=range]):not([type=checkbox])")||!matchMedia("(pointer:coarse)").matches)return;lepas();const b=t.closest(".mskb,[role=dialog],.mkc .fm");if(!b)return;const r=t.getBoundingClientRect(),z=mg.getBoundingClientRect(),k=(t.offsetHeight/r.height)||1,n=(r.top-z.top)*k-34;if(n>0){kt=b;b.style.translate=`0 ${-Math.round(n)}px`}});mg.addEventListener("focusout",e=>{if(!e.relatedTarget)lepas()})}
 // musik mengikuti layar yang sedang dibuka
 const lagu=()=>{const lh=i=>{const e=$(i);return e&&!e.hidden};if(BrUI.playing()||lh("live"))return"";if(lh("draft"))return"draft";if(lh("end"))return"menu";return G&&S.v==="shell"&&S.dv==="b"?"royale":"menu"};
 setInterval(()=>{const k=lagu();Snd.latar(k);if(k)Snd.suasana("",0)},300);Snd.latar("menu");Snd.bangun();

@@ -29,7 +29,7 @@ sh("settings put secure immersive_mode_confirmations confirmed")
 print(adb("install", "-r", sys.argv[1], t=180).stdout.decode()); sh("logcat -c"); sh("settings put global hide_error_dialogs 1"); time.sleep(40)  # beri waktu emulator tenang dulu
 # halaman masuk dan jalur ke server: username yang tidak ada harus dijawab server. Tidak ada akun yang dibuat
 sh(f"am start -W -n {PK}/.MainActivity"); time.sleep(4); cari("Lupa password", 90); foto("masuk")
-tekan("Username"); sh("input text tidak_ada_x"); time.sleep(1); sh("input keyevent 61"); time.sleep(1); sh("input text salah12345"); time.sleep(1); sh("input keyevent 66"); time.sleep(3); foto("masuk-ditolak")
+tekan("Username"); sh("input text tidak_ada_x"); time.sleep(1); sh("input keyevent 61"); time.sleep(1); sh("input text salah12345"); time.sleep(1); foto("masuk-keyboard"); sh("input keyevent 66"); time.sleep(3); foto("masuk-ditolak")
 sh("input keyevent 111"); cari("Username atau password salah", 30); print("server akun menjawab lewat aplikasi: OK"); sh(f"am force-stop {PK}"); time.sleep(1)
 buka(); cari("Karier baru", 90); foto("judul")
 tekan("Karier baru"); foto("klub")
