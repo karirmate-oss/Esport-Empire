@@ -10,6 +10,8 @@ Cara main: buka `game/index.html` di browser. Tidak perlu proses build.
 | `game/app.js` | Klub, kalender, keuangan, menu |
 | `game/comp.js` | Format turnamen |
 | `game/match.js` | Draft, live match, hasil |
+| `game/akun.js`, `server/` | Akun pemain dan karier yang ikut akun. Server Cloudflare Worker + D1, diuji dengan `server/tes.py` dan `tes/akun.py` |
+| `game/katalog.js` | Daftar skin match dan recall, lihat `EFEK.md` |
 | `game/suara.js`, `game/suara/` | Musik per layar dan efek suara. Dibuat lewat `alat/musik.py`, `alat/efek.py`, dan `alat/suara.py` |
 | `game/jurus.js` | Efek visual jurus 122 hero saat war, hanya tampilan |
 | `game/motif.js` | Bentuk gambar untuk efek jurus |
