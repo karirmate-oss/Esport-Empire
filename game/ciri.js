@@ -132,26 +132,29 @@ const DSR=[...Object.keys(Jurus.G).map(k=>"j_"+k),...Object.keys(Ajian.E).flatMa
   const[t,a]=b;ada.add("a"+t+"_"+a);uT[t]++;uU[a]++;dT[k+t]=(dT[k+t]||0)+1;dU[k+a]=(dU[k+a]||0)+1;uM[J.m+"_"+a]=(uM[J.m+"_"+a]||0)+1;let n=0;for(const x of h)n=n*31+x.charCodeAt(0)>>>0;P[i]={k,ke,t,a,s:(n+i*5+gy*3)%ASL.length,l:(n*7+i*3+gy*5>>>1)%LNT.length,d,n:n%997}}}}
 for(const gy of[0,1])for(const k in GT[gy]){const q=PB[gy][k.slice(0,-1)][+k.at(-1)];[q.t,q.a,q.k,q.ke]=GT[gy][k]}
 // gy 0 efek standar, 1 skin. w = warna [utama, terang, gelap, warna benda]
-const gambar=(cx,f,q,gy,w)=>{const p=PB[gy][f.h]?.[f.i];if(!p)return;c=cx;[A,B,D,W]=w;m=Jurus.ada(f.h)[f.i].m;nn=!!gy;v0=p.n+f.i*7;S=(f.i===2?.84:.58)*ram;const x=p.d?f.x:f.X,y=(p.d?f.y:f.Y)+4,ak=Q((1-q)*4.5),o=f.o,hx=o?.vx!=null&&!o.dead?o.vx:f.x,hy=o?.vx!=null&&!o.dead?o.vy:f.y;c.save();c.lineCap=c.lineJoin="round";
+const gambar=(cx,f,q,gy,w)=>{const p=(PQ||PB[gy])[f.h]?.[f.i];if(!p)return;c=cx;[A,B,D,W]=w;m=Jurus.ada(f.h)[f.i].m;nn=!!gy;v0=p.n+f.i*7;S=(f.i===2?.84:.58)*ram;const x=p.d?f.x:f.X,y=(p.d?f.y:f.Y)+4,ak=Q((1-q)*4.5),o=f.o,hx=o?.vx!=null&&!o.dead?o.vx:f.x,hy=o?.vx!=null&&!o.dead?o.vy:f.y;c.save();c.lineCap=c.lineJoin="round";
  const b=Q((q-.12)/.88);if(b>0)al(ak*Q(b*8)*.92,()=>TNH[p.t](x,y,(f.i===2?38:25)*ram,b));
  if(q<.42)al(Q((.42-q)*5),()=>ASL[p.s](hx,hy-4,f.i===2?13:10.5,q/.42));
  if(!p.d&&q<.46){const dx=f.X-hx,dy=f.Y-hy,l=Math.hypot(dx,dy)||1;if(l>16)al(Q((.46-q)*6),()=>LNT[p.l](t=>[hx+dx*t,hy+dy*t],[-dy/l,dx/l],Q(q/.24),Q((q-.14)/.32)))}
  c.restore()};
 // adegan benda digambar setelah efek dasar
-const atas=(cx,f,q,gy,w)=>{const p=PB[gy][f.h]?.[f.i];if(!p||q<.14)return;c=cx;[A,B,D,W]=w;m=Jurus.ada(f.h)[f.i].m;nn=!!gy;v0=p.n+f.i*7;S=(f.i===2?.84:.58)*ram;const x=p.d?f.x:f.X,y=(p.d?f.y:f.Y)-11,b=(q-.14)/.86;c.save();c.lineCap=c.lineJoin="round";al(Q((1-q)*4.5)*Q(b*9)*(ram<1&&f.i<2?.66:1),()=>UDR[p.a](x,y,b));c.restore()};
+const atas=(cx,f,q,gy,w)=>{const p=(PQ||PB[gy])[f.h]?.[f.i];if(!p||q<.14)return;c=cx;[A,B,D,W]=w;m=Jurus.ada(f.h)[f.i].m;nn=!!gy;v0=p.n+f.i*7;S=(f.i===2?.84:.58)*ram;const x=p.d?f.x:f.X,y=(p.d?f.y:f.Y)-11,b=(q-.14)/.86;c.save();c.lineCap=c.lineJoin="round";al(Q((1-q)*4.5)*Q(b*9)*(ram<1&&f.i<2?.66:1),()=>UDR[p.a](x,y,b));c.restore()};
 // gambar lengkap satu jurus: lantai, jejak, dan tanda di bawah, efek dasar, lalu adegan benda di atas
-const WN={};for(const h in Jurus.T){const[,,,x]=Ajian.WT[h];WN[h]=["#9a5cff",x,"#1d1140",["#a06cff","#f3ecff","#2a1760"]]}
+let TM=null,PQ=null;const TMS={};// per tema: warna tiap hero, nada dan arah gradasi, dan pembagian lapisan
+const temaH=id=>{const K=KTE.tema(id===1?"moba":id);if(TMS[K.kunci])return TMS[K.kunci];const o={K,wn:{},nada:{},pb:PB[1]};let n=0;for(const h in Jurus.T){o.wn[h]=[K.wn[0],Ajian.WT[h][3],K.wn[1],K.wn[2]];o.nada[h]=[K.nada[n%K.nada.length],n*2.4];n++}
+ // geser: hero memakai susunan bentuk hero lain, supaya dua skin tidak sekadar beda warna
+ if(K.geser){o.pb={};for(const i of[0,1,2])for(const d of[true,false]){const L=Object.keys(Jurus.T).filter(h=>!!PB[1][h][i].d===d);const n=L.length;L.forEach((h,k)=>{const q=PB[1][n>1?L[(k+1+(K.geser-1)%(n-1))%n]:h][i];(o.pb[h]??=[])[i]=n>1?{...q}:{...q,t:(q.t+K.geser)%TNH.length,a:(q.a+K.geser)%UDR.length}})}for(const k in K.tukar){const q=o.pb[k.slice(0,-1)]?.[+k.at(-1)];if(q)[q.t,q.a]=K.tukar[k]}}return TMS[K.kunci]=o};
 // n: banyaknya jurus yang sedang tampil. Saat war ramai semuanya sedikit mengecil dan skill biasa meredup supaya hero tetap kelihatan
 // gerak dasar standar dipakai juga oleh skin, tetapi seluruh isian dan garisnya diubah menjadi neon: isian tembus pandang, tepi menyala
 const PC=CanvasRenderingContext2D.prototype,neon=(cx,fn)=>{const garis=()=>{const o=cx.globalAlpha,w=cx.lineWidth,m=cx.globalCompositeOperation;cx.globalAlpha=o*.36;cx.lineWidth=w*2.4+1.6;cx.globalCompositeOperation="lighter";PC.stroke.call(cx);cx.globalCompositeOperation=m;cx.globalAlpha=o;cx.lineWidth=w;PC.stroke.call(cx)};
  cx.stroke=()=>garis();cx.fill=(...a)=>{const k=cx.fillStyle;if(typeof k!=="string"){PC.fill.apply(cx,a);return}const o=cx.globalAlpha,s=cx.strokeStyle,w=cx.lineWidth;cx.globalAlpha=o*.3;PC.fill.apply(cx,a);cx.globalAlpha=o;cx.strokeStyle=k;cx.lineWidth=1.3;garis();cx.strokeStyle=s;cx.lineWidth=w};try{fn()}finally{delete cx.stroke;delete cx.fill}};
-// warna skin Rimba Neon: gradasi toska ke ungu ke magenta seperti gambar acuannya. Tiap hero mendapat susunan nada dan arah gradasi sendiri
-const TEMA=[["#19e6ff","#8f35ff","#ff4be6"],["#1ff5cf","#8a2fff","#e04bff"],["#19e6ff","#b02fff","#ff4fd0"],["#22d8ff","#7f38ff","#ff58dc"],["#35ffd9","#9c2fff","#ff58d0"],["#19e6ff","#a63cff","#f04bff"]],TMH={};{let n=0;for(const h in Jurus.T){TMH[h]=[TEMA[n%TEMA.length],n*2.4];n++}}
+// warna skin datang dari katalog.js. Tiap hero mendapat susunan nada dan arah gradasi sendiri
+const TMH=temaH(1).nada;
 // aura tebal di tanah: toska di tengah, ungu di luar. Bukan cahaya tambahan, supaya tetap ungu di atas map yang kebiruan
 const UJI={aura:true},aura=(cx,x,y,r,a,t)=>{if(!UJI.aura||a<=0||r<=0)return;const o=cx.globalAlpha,G=cx.createRadialGradient(x,y,0,x,y,r);G.addColorStop(0,t[0]+"b0");G.addColorStop(.38,t[1]+"b8");G.addColorStop(.7,t[1]+"66");G.addColorStop(1,t[1]+"00");cx.globalAlpha=o*Q(a);cx.fillStyle=G;cx.save();cx.translate(0,y*.38);cx.scale(1,.62);cx.fillRect(x-r,y-r,r*2,r*2);cx.restore();cx.globalAlpha=o};
 let kv=null,kc=null;
 // jurus dilukis di kanvas sementara, seluruhnya diberi gradasi tema, baru ditempel bersama pendarnya
-const bungkus=(cx,f,q,fn)=>{const[t,ar]=TMH[f.h],u=f.i===2,m=cx.getTransform(),o=f.o,hx=o?.vx!=null&&!o.dead?o.vx:f.x,hy=o?.vx!=null&&!o.dead?o.vy:f.y,d=PB[1][f.h][f.i].d,X=d?f.x:f.X,Y=d?f.y:f.Y,x0=Math.min(hx,X,f.x)-105,x1=Math.max(hx,X,f.x)+105,y0=Math.min(hy,Y)-125,y1=Math.max(hy,Y)+70,w=x1-x0,h=y1-y0,k=Math.min(m.a||1,620/w,620/h),W0=Math.ceil(w*k),H0=Math.ceil(h*k);
+const bungkus=(cx,f,q,fn)=>{const[t,ar]=TM.nada[f.h],u=f.i===2,m=cx.getTransform(),o=f.o,hx=o?.vx!=null&&!o.dead?o.vx:f.x,hy=o?.vx!=null&&!o.dead?o.vy:f.y,d=PQ[f.h][f.i].d,X=d?f.x:f.X,Y=d?f.y:f.Y,x0=Math.min(hx,X,f.x)-105,x1=Math.max(hx,X,f.x)+105,y0=Math.min(hy,Y)-125,y1=Math.max(hy,Y)+70,w=x1-x0,h=y1-y0,k=Math.min(m.a||1,620/w,620/h),W0=Math.ceil(w*k),H0=Math.ceil(h*k);
  if(!kv){kv=document.createElement("canvas");kc=kv.getContext("2d")}if(kv.width<W0||kv.height<H0){kv.width=Math.max(kv.width,W0);kv.height=Math.max(kv.height,H0)}kc.setTransform(1,0,0,1,0,0);kc.globalCompositeOperation="source-over";kc.globalAlpha=1;kc.clearRect(0,0,W0+2,H0+2);kc.save();kc.setTransform(k,0,0,k,-x0*k,-y0*k);fn(kc);kc.restore();
  kc.setTransform(k,0,0,k,-x0*k,-y0*k);kc.globalCompositeOperation="source-atop";const r=u?74:56,a=ar+q*1.6,cy=Y-22,G=kc.createLinearGradient(X-cos(a)*r,cy-sin(a)*r,X+cos(a)*r,cy+sin(a)*r);G.addColorStop(0,t[0]);G.addColorStop(.24,t[1]);G.addColorStop(.68,t[1]);G.addColorStop(1,t[2]);kc.globalAlpha=.76;kc.fillStyle=G;kc.fillRect(x0,y0,w,h);kc.globalAlpha=1;kc.globalCompositeOperation="source-over";
  const z=(u?1.3:1)*ram,p=Q(q*7)*Q((1-q)*3.2);aura(cx,X,Y+2,56*z,p*.68,t);if(!d)aura(cx,hx,hy+2,40*z,Math.min(.6,(.55-q)*2),t);
@@ -159,7 +162,8 @@ const bungkus=(cx,f,q,fn)=>{const[t,ar]=TMH[f.h],u=f.i===2,m=cx.getTransform(),o
  // kepingan kotak digital
  for(let i=0;i<(u?16:9);i++){const v=ac(i+3),b=(q*1.25+ac(i+17))%1,an=i*2.4+ar,l=(14+v*34)*z*(.4+b),s=(1.6+ac(i+31)*2.8)*(1-b*.6);cx.globalAlpha=A0*p*Q((1-b)*2);cx.fillStyle=t[i%3];cx.fillRect(X+cos(an)*l-s/2,Y+sin(an)*l*.5-b*46*z-s/2,s,s)}cx.globalAlpha=A0};
 const UKR=[1,.78,1.22,.9,1.12,.7];
-const lukis=(cx,f,q,gy,sprite,n=1)=>{const p=PB[gy][f.h]?.[f.i];if(!p)return;ram=n>5?.74:n>3?.86:1;const w0=Jurus.WH[f.h],J=Jurus.ada(f.h)[f.i],w=gy?WN[f.h]:[...w0,w0],nm=p.k.slice(2),e=NMD(p.k),s=UKR[(p.ke-1)%UKR.length]*ram;const isi_=cx=>{gambar(cx,f,q,gy,w);cx.save();cx.globalAlpha*=gy?(e==="pilar"?.5:.7):.82;
- const st=()=>Jurus.inti(cx,f,q,nm,J.k===nm?J.n:2+p.ke%4,(p.n+f.i*7)%6,gy?[w[0],w[1],w[2]]:w0,J.m,(f.i===2?1.2:.9)*s);if(p.k[0]==="j")gy?neon(cx,st):st();else Ajian.inti(cx,f,q,e,RGM[e]?+nm.at(-1):p.ke-1+f.i,gy?[w[0],"#f3ecff",w[2],w[1],w[3]]:[...w0,w0[1],w0],J.m,(f.i===2?1.15:.76)*s,gy?(i,X,Y,W_,a=1,r=0,z)=>sprite?.(i,X,Y,W_,a,r,z,cx):null);
+// gy: 0 standar, 1 Rimba Neon, atau id skin dari katalog
+const lukis=(cx,f,q,gy,sprite,n=1)=>{TM=gy?temaH(gy):null;PQ=gy?TM.pb:PB[0];gy=gy?1:0;const p=(PQ||PB[gy])[f.h]?.[f.i];if(!p)return;ram=n>5?.74:n>3?.86:1;const w0=Jurus.WH[f.h],J=Jurus.ada(f.h)[f.i],w=gy?TM.wn[f.h]:[...w0,w0],nm=p.k.slice(2),e=NMD(p.k),s=UKR[(p.ke-1)%UKR.length]*ram;const isi_=cx=>{gambar(cx,f,q,gy,w);cx.save();cx.globalAlpha*=gy?(e==="pilar"?.5:.7):.82;
+ const st=()=>Jurus.inti(cx,f,q,nm,J.k===nm?J.n:2+p.ke%4,(p.n+f.i*7)%6,gy?[w[0],w[1],w[2]]:w0,J.m,(f.i===2?1.2:.9)*s);if(p.k[0]==="j")gy?neon(cx,st):st();else Ajian.inti(cx,f,q,e,RGM[e]?+nm.at(-1):p.ke-1+f.i,gy?[w[0],TM.K.terang,w[2],w[1],w[3]]:[...w0,w0[1],w0],J.m,(f.i===2?1.15:.76)*s,gy?(i,X,Y,W_,a=1,r=0,z)=>sprite?.(i,X,Y,W_,a,r,z,cx):null);
  cx.restore();atas(cx,f,q,gy,w)};v0=p.n+f.i*7;gy?bungkus(cx,f,q,isi_):isi_(cx)};
-return{lukis,UJI,TMH,DSR,ISELF,GT,PB,TNH,UDR,ASL,LNT,gambar,atas}})();
+return{lukis,UJI,TMH,temaH,DSR,ISELF,GT,PB,TNH,UDR,ASL,LNT,gambar,atas}})();
