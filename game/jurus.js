@@ -207,8 +207,6 @@ const JNS=["luka","sebar","gerak","ikat","tarik","perisai","sembuh","buff","hila
 const jenis=h=>[...DK[h]];
 // lama tampil tiap jurus dalam detik: ultimate lebih lama daripada skill biasa
 const lama=(h,i)=>i===2?1.3:.9;
-// warna efek saat tim memakai skin match
-const SKW=[["#35d6ff","#eafcff","#2a2f7a"],["#a86bff","#f3eaff","#27307c"],["#5aa8ff","#e8fbff","#3b2a80"]];
-const gambar=(cx,f,q)=>{const j=urai[f.h]?.[f.i];if(!j)return;c=cx;WR=WH[f.h];if(f.sk)WR=SKW[(j.v+f.i)%3];[A,B,D]=WR;MM=j.m;V=j.v;S=f.i===2?1.25:.95;c.lineCap="round";c.lineJoin="round";G[j.k](f,q,j.n)};
+const gambar=(cx,f,q)=>{const j=urai[f.h]?.[f.i];if(!j)return;c=cx;WR=WH[f.h];[A,B,D]=WR;MM=j.m;V=j.v;S=f.i===2?1.25:.95;c.lineCap="round";c.lineJoin="round";G[j.k](f,q,j.n)};
 return{T,G,WH,ada,jenis,lama,gambar}})();
 if(typeof module!=="undefined")module.exports=Jurus;
