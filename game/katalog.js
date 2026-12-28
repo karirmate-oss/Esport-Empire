@@ -13,15 +13,15 @@ const SKIN=[
 ];
 // recall: skin = bawaan skin itu (tidak dijual terpisah), h = harga kalau dijual sendiri.
 // bentuk 0..6 memakai salah satu gerak yang sudah ada, atau gambar:(alat)=>{} untuk gerak baru. benda: yang melayang di atas kepala (motif.js)
-// warna boleh dikosongkan: recall ikut warna skin efek yang sedang dipakai
+// warna boleh dikosongkan: recall ikut warna skin efek yang sedang dipakai. hias: korona, petir, salju, daun, bara, atau bulu (sayap)
 const RECALL=[
 {id:0,n:"Menara Data",skin:"moba",bentuk:0,benda:"bintang"},
-{id:1,n:"Gerhana",h:9000,bentuk:1,benda:"bulan"},
-{id:2,n:"Segel Ganda",h:9000,bentuk:2,benda:"kompas"},
-{id:3,n:"Pusaran",h:9000,bentuk:3,benda:"cincin"},
-{id:4,n:"Taman Kristal",h:9000,bentuk:4,benda:"giok"},
-{id:5,n:"Limas Laser",h:9000,bentuk:5,benda:"palusidang"},
-{id:6,n:"Gerbang Langit",h:9000,bentuk:6,benda:"mahkota"}
+{id:1,n:"Gerhana",h:9000,bentuk:1,benda:"bulan",warna:["#ffd27a","#ff7a1a","#ffb648"],hias:"korona"},
+{id:2,n:"Segel Ganda",h:9000,bentuk:2,benda:"kompas",warna:["#8fd4ff","#2468ff","#7db4ff"],hias:"petir"},
+{id:3,n:"Pusaran",h:9000,bentuk:3,benda:"cincin",warna:["#f2fdff","#7fdcf0","#ffffff"],hias:"salju"},
+{id:4,n:"Taman Kristal",h:9000,bentuk:4,benda:"giok",warna:["#dcff8a","#22c86e","#9dffb8"],hias:"daun"},
+{id:5,n:"Limas Laser",h:9000,bentuk:5,benda:"palusidang",warna:["#ffb27a","#ff2436","#ff6a4a"],hias:"bara"},
+{id:6,n:"Gerbang Langit",h:9000,bentuk:6,benda:"mahkota",warna:["#fff6cf","#f3c22c","#fff0a0"],hias:"bulu"}
 ];
 // ---- dari sini ke bawah mesin katalog, tidak perlu diubah saat menambah efek
 const ang=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),hx=a=>"#"+a.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,"0")).join(""),mix=(a,b,k)=>{const p=ang(a),q=ang(b);return hx(p.map((v,i)=>v+(q[i]-v)*k))},rgb=h=>ang(h).join(",");

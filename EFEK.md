@@ -27,7 +27,8 @@ Semua didaftarkan di `game/katalog.js`. Sesudah paket ditulis, Store, Mix, pembe
 
 - `id` angka baru, jangan pernah dipakai ulang atau diganti: pembelian pemain tersimpan dengan angka ini.
 - `bentuk` 0 sampai 6 memakai gerak yang sudah ada, atau `gambar(alat){}` untuk gerak baru.
-- `benda`: nama benda di `motif.js`. `warna`: kosongkan supaya ikut skin yang dipakai.
+- `hias`: korona, petir, salju, daun, bara, atau bulu (sayap). Boleh kosong.
+- `benda`: nama benda di `motif.js`. `warna`: tiga warna khas recall, atau kosongkan supaya ikut skin yang dipakai.
 
 ## Periksa
 
