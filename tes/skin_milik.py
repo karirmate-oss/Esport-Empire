@@ -4,7 +4,7 @@ import sys,os
 src=open('tes/kill_layar.py').read().split('with P() as p:')[0].replace('O=sys.argv[1]','O="/tmp/skt"');exec(src)
 HOOK='''(()=>{window.N={spr:0,peta:0,aj:{}};const d=CanvasRenderingContext2D.prototype.drawImage,cek=m=>m.__s??=/\\/(m|b)\\/fx\\d\\.webp/.test(m.src||'')?1:/arena_neon|_x\\//.test(m.src||'')?2:0;
 CanvasRenderingContext2D.prototype.drawImage=function(m,...a){const k=cek(m);if(k===1||m.__sk)N.spr++;if(k===2)N.peta++;if(k===1&&this.canvas&&!this.canvas.isConnected)this.canvas.__sk=1;return d.call(this,m,...a)}})()'''
-WR='''()=>{const o=Ajian.gambar;Ajian.gambar=(c,f,...a)=>{const k=f.o.s?'musuh':'kita';N.aj[k]=(N.aj[k]||0)+1;return o(c,f,...a)}}'''
+WR='''()=>{const o=Ciri.lukis;Ciri.lukis=(c,f,q,gy,...a)=>{if(gy){const k=f.o.s?'musuh':'kita';N.aj[k]=(N.aj[k]||0)+1}return o(c,f,q,gy,...a)}}'''
 WRA='''()=>{const me=BrUI._g().W.findIndex(w=>w.me),h=w=>{if(w<0)return;const k=w===me?'kita':'musuh';N.aj[k]=(N.aj[k]||0)+1},a=ALN.tambah,b=ALN.asap,c=ALN.api;ALN.tambah=e=>{h(e.w);a(e)};ALN.asap=(...x)=>{h(x[8]);b(...x)};ALN.api=(...x)=>{h(x[8]);c(...x)}}'''
 NOL='()=>{N.spr=0;N.peta=0;N.aj={}}'
 KASUS=[('belum beli',{},{}),('beli Moba saja',{'moba':1},{}),('beli Royale saja',{'royale':1},{}),('beli dua, dilepas',{'moba':1,'royale':1},{'moba':0,'royale':0}),('Elite',{'moba':1,'royale':1,'elite':1},{}),('Premium',{'arsip':1,'kustom':1,'iklan':1,'premium':1},{})]
@@ -28,10 +28,14 @@ with P() as p:
     def lapor(n,ok,z):
         global salah;salah+=not ok;print('OK  ' if ok else 'SALAH',n,z,flush=True)
     M=sys.argv[1]
-    for n,bl,pk in KASUS:
+    for n,bl,pk in KASUS[int(os.environ.get("A","0")):int(os.environ.get("Z","9"))]:
         pakai=bl.get(M)==1 and pk.get(M,1)==1
         if M=='moba':
-            g,e=buka_(bl,pk);draft(g);g.evaluate(WR);g.evaluate(NOL);g.click('[data-s="2"]');main(g,40 if not pakai else 75);z=g.evaluate('()=>N')
+            g,e=buka_(bl,pk);draft(g);g.evaluate(WR);g.evaluate(NOL);g.click('[data-s="4"]');main(g,40)
+            for _ in range(30):
+                if not pakai or g.evaluate('()=>N.aj.kita>40'):break
+                main(g,10)
+            z=g.evaluate('()=>N')
             lapor(n,(z['spr']>0 and z['peta']>0 and not z['aj'].get('musuh') and z['aj'].get('kita',0)>0) if pakai else z['spr']==z['peta']==0 and not z['aj'],z)
             if pakai and n=='Elite':
                 # semua pemain sendiri disingkirkan: kalau masih ada gambar skin, berarti milik musuh

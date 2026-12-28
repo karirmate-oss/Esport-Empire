@@ -208,5 +208,7 @@ const jenis=h=>[...DK[h]];
 // lama tampil tiap jurus dalam detik: ultimate lebih lama daripada skill biasa
 const lama=(h,i)=>i===2?1.3:.9;
 const gambar=(cx,f,q)=>{const j=urai[f.h]?.[f.i];if(!j)return;c=cx;WR=WH[f.h];[A,B,D]=WR;MM=j.m;V=j.v;S=f.i===2?1.25:.95;c.lineCap="round";c.lineJoin="round";G[j.k](f,q,j.n)};
-return{T,G,WH,ada,jenis,lama,gambar}})();
+// gerak dasar k dengan benda, warna, dan ukuran bebas, dipakai ciri.js
+const inti=(cx,f,q,k,n,v,w,m,s)=>{c=cx;WR=w;[A,B,D]=w;MM=m;V=v;S=s;c.lineCap="round";c.lineJoin="round";G[k](f,q,n)};
+return{T,G,WH,ada,jenis,lama,gambar,inti}})();
 if(typeof module!=="undefined")module.exports=Jurus;

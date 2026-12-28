@@ -15,7 +15,7 @@ const D=[
 ["Gardaka","Assassin","F",-.4,"burst",["Pentung Kilat","Patroli","Ronda Malam"],["Avelis","Lyrisse","Brasson"],1],
 ["Locken","Fighter","F",.2,"shield",["Tebas Kunci","Gerbang","Gembok Rapat"],["Vespra","Orban","Cirra"],1],
 ["Vexin","Assassin","F",-.2,"dash",["Gigit","Menghilang","Senyum Terakhir"],["Gantara","Pyrella","Timbrak","Rulessa"],1],
-["Veyra","Assassin","F",.3,"burst",["Jarum Menit","Putar Balik","Detik Nol"],["Nairu","Avelis","Reagena","Moyan","Nyflora","Gustar","Sigella","Lyrafyr","Archivon","Astranea"],1],
+["Veyra","Assassin","F",.3,"burst",["Jarum Menit","Putar Waktu","Detik Nol"],["Nairu","Avelis","Reagena","Moyan","Nyflora","Gustar","Sigella","Lyrafyr","Archivon","Astranea"],1],
 ["Ragawira","Assassin","M",0,"aoe",["Bilah Wayang","Bayangan","Pagelaran Terakhir"],["Borelia","Sablier","Nivaro"],1],
 ["Surania","Fighter","F",.4,"rage",["Cakram Fajar","Lompat Terik","Matahari Kembar"],["Ignarro","Gantara","Jagran"],1],
 ["Nalindra","Mage","M",-.3,"burst",["Duri","Sisik Pelindung","Duri Emas"],["Orlienne","Inkwren","Ferrik"],2],
