@@ -81,7 +81,7 @@ const ND=["#2fd2ff","#35ecd6","#5b93ff","#9a6dff","#d06cff"],hx=h=>[1,3,5].map(i
 const SNDR=new Set(["tameng","sembuh","lari","cincinB","sayap"]);
 // ---- recall: lantai, energi yang naik mengelilingi hero, dan benda melayang di atas kepala.
 // dp 0: bagian di belakang hero, dp 1: bagian di depannya. p 0..1 kemajuan, t detik, R jari-jari wajah hero
-const RCN=7,rcV=h=>Object.keys(Jurus.T).indexOf(h)%RCN;
+const RCN=7;
 const busur=(x,y,r,w,k,dp,s=.34,a0=0,a1=PI)=>{c.lineWidth=w;c.strokeStyle=k;c.beginPath();c.ellipse(x,y,r,r*s,0,(dp?0:PI)+a0,(dp?0:PI)+a1);c.stroke()};
 const cincin=(x,y,r,dp,w=2.4)=>{al(.35,()=>busur(x,y,r,w*2.6,A,dp));busur(x,y,r,w,A,dp);busur(x,y,r,w*.4,B,dp)};
 // pita yang melilit ke atas: hanya bagian yang sesuai lapisannya
@@ -102,7 +102,8 @@ const RCL=[
 (x,y,R,p,t,dp,H0)=>{const P=[0,1,2,3].map(i=>{const a=t*1.1+i*1.571;return[x+cos(a)*R*1.75,y-R*.35+sin(a)*R*.6+sin(t*3+i)*R*.12,sin(a)]}),X=x,Y=y-H0*.8;P.forEach((q,i)=>{const n=P[(i+1)%4];if((q[2]+n[2]>0)===!!dp){al(.16,()=>{c.fillStyle=A;c.beginPath();c.moveTo(X,Y);c.lineTo(q[0],q[1]);c.lineTo(n[0],n[1]);c.fill()});ln(1.3,A,q[0],q[1],n[0],n[1])}if((q[2]>0)===!!dp){nl(1.2,q[0],q[1],X,Y);const s=R*.27;pg(D,q[0]-s,q[1],q[0],q[1]-s*.7,q[0]+s,q[1],q[0],q[1]+s*.7);el(H,q[0],q[1],R*.09,1);const z=(t*1.3+i*.25)%1;el(B,q[0]+(X-q[0])*z,q[1]+(Y-q[1])*z,R*.09,1)}});cincin(x,y,R*1.35,dp,1.8)},
 // gerbang langit: portal terbuka di atas dan menarik hero ke dalamnya
 (x,y,R,p,t,dp,H0)=>{const Y=y-H0*.93,k=.55+.45*Q(p*2.5);if(!dp){sp?.(8,x,Y,R*3.5*k,1);const G=c.createLinearGradient(0,Y,0,y);G.addColorStop(0,A+"b0");G.addColorStop(1,A+"18");c.fillStyle=G;c.beginPath();c.moveTo(x-R*.85*k,Y+R*.3);c.lineTo(x+R*.85*k,Y+R*.3);c.lineTo(x+R*1.5,y);c.ellipse(x,y,R*1.5,R*.5,0,0,PI);c.closePath();c.fill()}else for(let i=0;i<10;i++){const z=(t*.8+ac(i))%1,a=i*2.4+t;al(sin(z*PI)*1.3,()=>{const s=R*.17;c.fillStyle=i%3?B:H;c.fillRect(x+cos(a)*R*(1.4-z*.8)-s/2,y-z*H0*.86,s,s*1.8)})}cincin(x,y,R*1.5,dp)}];
-const recall=(cx,h,x,y,R,p,t,dp,sprite)=>{if(!WT[h])return;c=cx;[A,B,D,H,W]=WT[h];m=RS[h][2].m;V=rcV(h);S=R/13;sp=sprite;const H0=R*4.7,o=Q(p*14);c.save();c.lineCap=c.lineJoin="round";c.globalAlpha=o;
+// v bentuk recall 0..6, dipilih pemain
+const recall=(cx,h,v,x,y,R,p,t,dp,sprite)=>{if(!WT[h])return;c=cx;[A,B,D,H,W]=WT[h];m=RS[h][2].m;V=v;S=R/13;sp=sprite;const H0=R*4.7,o=Q(p*14);c.save();c.lineCap=c.lineJoin="round";c.globalAlpha=o;
  if(!dp){g(x,y,R*2,.5);const r=R*2.05;al(.8,()=>{for(let i=0;i<28;i++){const a=i*TP/28+t*.6,k=i/28<p?1:0;c.lineWidth=k?1.1:.7;c.strokeStyle=k?B:A+"77";c.beginPath();c.moveTo(x+cos(a)*r,y+sin(a)*r*.36);c.lineTo(x+cos(a)*r*1.1,y+sin(a)*r*1.1*.36);c.stroke()}})}
  RCL[V](x,y,R,p,t,dp,H0);
  // benda khas hero melayang di atas kepala, di dalam mahkota cahaya
@@ -110,7 +111,7 @@ const recall=(cx,h,x,y,R,p,t,dp,sprite)=>{if(!WT[h])return;c=cx;[A,B,D,H,W]=WT[h
   if(p>.8){const q=(p-.8)/.2;tiang(x,y,R*(1.5-q*.6),H0*1.25,q*.9);g(x,y-R*1.1,R*2.4*q,q)}}
  c.restore()};
 // tiba di markas: tiang cahaya turun lalu pecah menjadi kepingan
-const tiba=(cx,h,x,y,R,q,sprite)=>{if(!WT[h]||q<0||q>=1)return;c=cx;[A,B,D,H,W]=WT[h];V=rcV(h);S=R/13;sp=sprite;c.save();c.lineCap="round";tiang(x,y,R*1.3*(1-q),R*6,(1-q)*1.1);for(let i=0;i<2;i++)cn(x,y,R*(1+O(q)*(1.6+i*.8)),(1-q)*3,i?B:A,.36);keping(x,y-R*.6,q,R*3,14);c.restore()};
+const tiba=(cx,h,x,y,R,q,sprite)=>{if(!WT[h]||q<0||q>=1)return;c=cx;[A,B,D,H,W]=WT[h];V=0;S=R/13;sp=sprite;c.save();c.lineCap="round";tiang(x,y,R*1.3*(1-q),R*6,(1-q)*1.1);for(let i=0;i<2;i++)cn(x,y,R*(1+O(q)*(1.6+i*.8)),(1-q)*3,i?B:A,.36);keping(x,y-R*.6,q,R*3,14);c.restore()};
 const gambar=(cx,f,q,sprite)=>{const r=RS[f.h]?.[f.i];if(!r)return;c=cx;[A,B,D,H,W]=WT[f.h];m=r.m;V=r.v;S=f.i===2?1.18:.74;sp=sprite;c.save();c.lineCap=c.lineJoin="round";const x=SNDR.has(r.e)?f.x:f.X,y=SNDR.has(r.e)?f.y+7:f.Y+3;lantai(x,y,q,(f.i===2?46:30));E[r.e](f,q);keping(x,y-4,Q((q-.12)/.88),44*S,f.i===2?14:7);c.restore()};
-return{E,RS,BU,WT,RCN,rcV,gambar,recall,tiba}})();
+return{E,RS,BU,WT,RCN,gambar,recall,tiba}})();
 if(typeof module!=="undefined")module.exports=Ajian;
