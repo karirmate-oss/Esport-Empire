@@ -27,6 +27,10 @@ def buka(): print(sh(f"am start -W -n {PK}/.MainActivity --ez uji true 2>&1")); 
 
 sh("settings put secure immersive_mode_confirmations confirmed")
 print(adb("install", "-r", sys.argv[1], t=180).stdout.decode()); sh("logcat -c"); sh("settings put global hide_error_dialogs 1"); time.sleep(40)  # beri waktu emulator tenang dulu
+# halaman masuk dan jalur ke server: username yang tidak ada harus dijawab server. Tidak ada akun yang dibuat
+sh(f"am start -W -n {PK}/.MainActivity"); time.sleep(4); cari("Lupa password", 90); foto("masuk")
+tekan("Username"); sh("input text tidak_ada_x"); time.sleep(1); sh("input keyevent 61"); time.sleep(1); sh("input text salah12345"); time.sleep(1); sh("input keyevent 66"); time.sleep(3); foto("masuk-ditolak")
+sh("input keyevent 111"); cari("Username atau password salah", 30); print("server akun menjawab lewat aplikasi: OK"); sh(f"am force-stop {PK}"); time.sleep(1)
 buka(); cari("Karier baru", 90); foto("judul")
 tekan("Karier baru"); foto("klub")
 tekan("Lanjut pilih pemain"); tekan("Pilih otomatis"); foto("rekrut")
@@ -40,6 +44,7 @@ tekan("Lanjutkan"); cari("Aman"); foto("setelah-ditutup"); print("simpanan tetap
 tekan("Aman"); time.sleep(1); foto("target-dipilih"); print("target pemilik dipilih: OK")
 tekan("Klub"); time.sleep(3); foto("menu"); tekan("Identitas klub"); time.sleep(3); foto("identitas"); cari("Logo klub")
 # pemilih gambar bawaan Android harus terbuka saat tombol Upload ditekan
+tekan("Upload"); cari("Butuh Customization Pack"); tekan("Lihat di Store"); tekan("Rp19.000"); tekan("Beli (uji)"); time.sleep(1); foto("store-fitur"); sh("input keyevent 4"); time.sleep(1.5); cari("Logo klub"); print("beli Customization Pack (uji): OK")
 tekan("Upload"); time.sleep(5); foto("pemilih-gambar"); ak = sh("dumpsys activity activities | grep -E 'ResumedActivity|topResumed' | head -3"); print("pemilih gambar:", ak.strip()[:200])
 if PK in ak.split("\n")[0]: sys.exit("Pemilih gambar tidak terbuka")
 sh("input keyevent 4"); time.sleep(3); cari("Logo klub"); print("kembali dari pemilih gambar: OK")
