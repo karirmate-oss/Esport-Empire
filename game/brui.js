@@ -87,7 +87,6 @@ const gambar=()=>{const W=cv.width,H=cv.height,D=cv._d,z=H/cam.w,obj=BR.objek(g.
  // menembak dari dalam dan atap: sasaran dan penembak memakai tempat yang tergambar
  Q.sort((a,b)=>a[0]-b[0]).forEach(q=>{if(q[1])return q[1]();const p=q[2],w=q[3],x=q[5],y=q[6],r=w.i===fl?R*1.1:R,k=p.st==="k",d=q[7];if(q[8]){cx.strokeStyle=q[4];cx.globalAlpha=.55;cx.lineWidth=1.2*D;cx.setLineDash([2*D,2.5*D]);cx.beginPath();cx.moveTo(x,y);cx.lineTo(x,y+q[8]);cx.stroke();cx.setLineDash([]);cx.globalAlpha=1}
   if(w.i===fl&&fp===p.i){cx.strokeStyle="#fff";cx.lineWidth=1.6*D;cx.beginPath();cx.ellipse(x,y,r*1.25,r*.5,0,0,7);cx.stroke()}
-  if(w.fx){const z=r*(2.7+Math.sin(g.t*2.4+p.i)*.12);cx.save();cx.globalCompositeOperation="lighter";const G=cx.createRadialGradient(x,y,r*.5,x,y,z*.62);G.addColorStop(0,"#35e6f000");G.addColorStop(.62,"#35e6f0c0");G.addColorStop(.8,"#b05cffb0");G.addColorStop(1,"#b05cff00");cx.translate(0,y*.6);cx.scale(1,.4);cx.fillStyle=G;cx.beginPath();cx.arc(x,y,z*.62,0,7);cx.fill();cx.restore()}
   kepala(x,y,r,q[4],foto(o.face(p.pl||p)),{hp:p.hp,k,rv:k&&p.dit?Math.min(1,p.rv/10):0});
   const cy=y-r*1.18,bg=(i,u,v,s)=>{cx.fillStyle="#0b1720";cx.beginPath();cx.arc(u,v,s*.72,0,7);cx.fill();cx.strokeStyle=q[4];cx.lineWidth=D;cx.stroke();typeof i==="string"?siap(im(i))&&cx.drawImage(im(i),u-s/2,v-s/2,s,s):i(u,v,s/2)};
   if(!k){if(d==="dalam")bg(IKN.rumah,x+r*.86,cy+r*.62,r*.72);else if(q[8])bg(IKN.atap,x+r*.86,cy+r*.62,r*.72);else if(d&&d!=="bukit")bg(IKN.lindung,x+r*.86,cy+r*.62,r*.72);
