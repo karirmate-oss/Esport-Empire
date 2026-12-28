@@ -7,10 +7,12 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Base64;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.RenderProcessGoneDetail;
@@ -23,14 +25,16 @@ import android.widget.FrameLayout;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.OutputStream;
 
 /** Menjalankan game dari assets. Aplikasi ini tidak punya izin internet. */
 public class MainActivity extends Activity {
     // Alamat lokal tetap: simpanan game terikat ke alamat ini, jadi jangan diganti.
     private static final String ASAL = "https://game.esportsempire.invalid/";
-    private static final int PILIH_GAMBAR = 7;
+    private static final int PILIH_GAMBAR = 7, SIMPAN_GAMBAR = 8;
     private WebView web;
     private ValueCallback<Uri[]> tunggu;
+    private byte[] ekspor;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -75,6 +79,7 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(true); // gambar yang dipilih pemain dibaca lewat content://
         web.setWebViewClient(new Klien());
         web.setWebChromeClient(new Pemilih());
+        web.addJavascriptInterface(new Jembatan(), "EE");
         web.loadUrl(ASAL + "index.html");
 
         if (Build.VERSION.SDK_INT >= 33) {
@@ -135,10 +140,39 @@ public class MainActivity extends Activity {
     @SuppressWarnings("deprecation")
     protected void onActivityResult(int kode, int hasil, Intent data) {
         super.onActivityResult(kode, hasil, data);
+        if (kode == SIMPAN_GAMBAR) {
+            Uri t = hasil == RESULT_OK && data != null ? data.getData() : null;
+            if (t != null && ekspor != null) {
+                try (OutputStream o = getContentResolver().openOutputStream(t)) {
+                    if (o != null) o.write(ekspor);
+                } catch (IOException e) {
+                    android.widget.Toast.makeText(this, "Gambar gagal disimpan", android.widget.Toast.LENGTH_SHORT).show();
+                }
+            }
+            ekspor = null;
+            return;
+        }
         if (kode != PILIH_GAMBAR || tunggu == null) return;
         Uri u = hasil == RESULT_OK && data != null ? data.getData() : null;
         tunggu.onReceiveValue(u == null ? null : new Uri[]{u});
         tunggu = null;
+    }
+
+    /** Dipanggil game untuk menyimpan gambar buatan pemain. Lokasinya dipilih pemain sendiri. */
+    private class Jembatan {
+        @JavascriptInterface
+        public void simpan(String nama, String b64) {
+            byte[] isi = Base64.decode(b64, Base64.DEFAULT);
+            runOnUiThread(() -> {
+                ekspor = isi;
+                try {
+                    startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                            .setType("image/png").putExtra(Intent.EXTRA_TITLE, nama), SIMPAN_GAMBAR);
+                } catch (ActivityNotFoundException e) {
+                    ekspor = null;
+                }
+            });
+        }
     }
 
     private static String jenis(String f) {
