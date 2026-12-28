@@ -76,8 +76,8 @@ TG={kubah:"tameng",pulih:"sembuh",dash:"lari",jalan:"lari",aura:"tameng",ikat:"r
 const BU={};for(const k in UN)for(const x of UN[k].split(" "))BU[x]=k;
 // dibagi berurutan supaya merata. V memberi ragam jumlah dan susunan, dan pasangan (efek, ragam, benda) tidak pernah kembar
 const RS={};{const hit={},pakai={},ada=new Set;for(const h in Jurus.T){const J=Jurus.ada(h),dl=new Set;RS[h]=[];for(const i of[2,0,1]){const{k,m}=J[i],u=BU[m]||"logam",L=US[u];let e=TG[k];if(e==="tameng"&&i===2&&k==="aura"||e==="rantai4"&&i===2&&V===-1||e&&dl.has(e))e=null;if(!e){const C=[...L].filter(x=>!dl.has(x));C.sort((a,b)=>(pakai[a]||0)-(pakai[b]||0));e=C[0]||L[0]}dl.add(e);pakai[e]=(pakai[e]||0)+1;let v=hit[e]=(hit[e]??-1)+1;while(ada.has(e+v%15+m))v++;ada.add(e+v%15+m);RS[h][i]={e,v:v%15,m}}}}
-// warna tema: sepuluh nada neon dibagi per hero, warna asli hero hanya jadi aksen dan warna bendanya
-const ND=["#2fd2ff","#ff62d2","#35ecc0","#8a6bff","#a6f86a","#4f8dff","#d26cff","#58ffa0","#8fdcff","#ff7fa8"],hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),cmp=(a,b,k)=>"#"+hx(a).map((v,i)=>Math.round(v*(1-k)+hx(b)[i]*k).toString(16).padStart(2,"0")).join(""),WT={};{let n=0;for(const h in Jurus.T){const w=Jurus.WH[h][0],a=ND[n++%ND.length];WT[h]=[a,"#eafbff",cmp(a,"#12123c",.72),cmp(w,"#ffffff",.12),[cmp(w,a,.38),"#eafbff",cmp(a,"#12123c",.6)]]}}
+// warna tema: lima nada toska sampai ungu dibagi per hero, warna asli hero hanya jadi aksen dan warna bendanya
+const ND=["#2fd2ff","#35ecd6","#5b93ff","#9a6dff","#d06cff"],hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),cmp=(a,b,k)=>"#"+hx(a).map((v,i)=>Math.round(v*(1-k)+hx(b)[i]*k).toString(16).padStart(2,"0")).join(""),WT={};{let n=0;for(const h in Jurus.T){const w=Jurus.WH[h][0],a=ND[n++%ND.length];WT[h]=[a,"#eafbff",cmp(a,"#12123c",.72),cmp(w,"#ffffff",.12),[cmp(w,a,.38),"#eafbff",cmp(a,"#12123c",.6)]]}}
 const SNDR=new Set(["tameng","sembuh","lari","cincinB","sayap"]);
 // ---- recall: lantai, energi yang naik mengelilingi hero, dan benda melayang di atas kepala.
 // dp 0: bagian di belakang hero, dp 1: bagian di depannya. p 0..1 kemajuan, t detik, R jari-jari wajah hero

@@ -10,7 +10,7 @@ window.FT=(h,i,gy,ganti)=>{const p=Ciri.PB[gy][h][i];if(ganti){[p.t,p.a,p.k,p.ke
 def fitur(b):
     D=np.frombuffer(base64.b64decode(b),np.uint8).reshape(50,180,3).astype(np.float32)-np.array([28,42,34],np.float32);D=cv2.GaussianBlur(D,(0,0),.7);s=np.abs(D).max(2);return D.ravel()/(np.linalg.norm(D)+1e-6),s.ravel()/(np.linalg.norm(s)+1e-6)
 with P() as p:
-    b=p.chromium.launch(args=['--allow-file-access-from-files']);g=b.new_page();g.on('pageerror',lambda e:print('ERR',e));open('/tmp/ciri.html','w').write(f'<script>GB="{G}"</script>'+HT);g.goto('file:///tmp/ciri.html');g.evaluate(JS.replace('getImageData','getImageData'));g.wait_for_timeout(700);nT,nU=g.evaluate('()=>[Ciri.TNH.length,Ciri.UDR.length]');GT=[{},{}];lama=g.evaluate('()=>Ciri.GT');GT=[dict(lama[0]),dict(lama[1])]
+    b=p.chromium.launch(args=['--allow-file-access-from-files']);g=b.new_page();g.on('pageerror',lambda e:print('ERR',e));open('/tmp/ciri.html','w').write(f'<script>GB="{G}"</script>'+HT);g.goto('file:///tmp/ciri.html');g.evaluate(JS.replace('getImageData','getImageData'));g.wait_for_timeout(700);nT,nU=g.evaluate('()=>[(Ciri.UJI.aura=false,Ciri.TNH.length),Ciri.UDR.length]');GT=[{},{}];lama=g.evaluate('()=>Ciri.GT');GT=[dict(lama[0]),dict(lama[1])]
     for gy in(0,1):
         L=g.evaluate('gy=>SM(gy)',gy);n=len(L);F=[fitur(x[2]) for x in L];C=np.array([f[0] for f in F]);S=np.array([f[1] for f in F]);ta=[(x[3],x[4]) for x in L];kk=[x[5] for x in L];ke=[x[6] for x in L];DS,SF=g.evaluate('()=>[Ciri.DSR.filter(x=>!Ciri.ISELF.includes(x)&&x!=="j_putar"),Ciri.ISELF]');sama=np.array([[a[0]==b_[0] for b_ in L] for a in L])
         def nilai(c,s,i):# seberapa mirip: 0 kalau di bawah batas
