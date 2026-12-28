@@ -23,7 +23,7 @@ def cari(teks, tunggu=40):
     sys.exit(f"Tidak ketemu: {teks}")
 def tekan(teks):
     a, b, c, d = cari(teks); sh(f"input tap {(a+c)//2} {(b+d)//2}"); time.sleep(1.5); print("tekan", teks)
-def buka(): print(sh(f"am start -W -n {PK}/.MainActivity 2>&1")); time.sleep(4)
+def buka(): print(sh(f"am start -W -n {PK}/.MainActivity --ez uji true 2>&1")); time.sleep(4)
 
 sh("settings put secure immersive_mode_confirmations confirmed")
 print(adb("install", "-r", sys.argv[1], t=180).stdout.decode()); sh("logcat -c"); sh("settings put global hide_error_dialogs 1"); time.sleep(40)  # beri waktu emulator tenang dulu

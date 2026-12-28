@@ -27,10 +27,11 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 
-/** Menjalankan game dari assets. Aplikasi ini tidak punya izin internet. */
+/** Menjalankan game dari assets. Internet hanya dipakai untuk server akun; alamat lain ditolak. */
 public class MainActivity extends Activity {
     // Alamat lokal tetap: simpanan game terikat ke alamat ini, jadi jangan diganti.
     private static final String ASAL = "https://game.esportsempire.invalid/";
+    private static final String SERVER = "https://esports-empire.ilhamramdhani763-dc9.workers.dev/";
     private static final int PILIH_GAMBAR = 7, SIMPAN_GAMBAR = 8;
     private WebView web;
     private ValueCallback<Uri[]> tunggu;
@@ -80,7 +81,8 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new Klien());
         web.setWebChromeClient(new Pemilih());
         web.addJavascriptInterface(new Jembatan(), "EE");
-        web.loadUrl(ASAL + "index.html");
+        // uji: dipakai tes emulator supaya tidak membuat akun sungguhan. Tidak memberi akses ke server.
+        web.loadUrl(ASAL + "index.html" + (getIntent().getBooleanExtra("uji", false) ? "?uji=1" : ""));
 
         if (Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(0, this::kembali);
@@ -93,6 +95,7 @@ public class MainActivity extends Activity {
         public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
             String u = r.getUrl().toString();
             String jalur = r.getUrl().getPath();
+            if (u.startsWith(SERVER)) return null; // diteruskan ke jaringan
             if (u.startsWith(ASAL) && jalur != null) {
                 try {
                     String f = jalur.substring(1);

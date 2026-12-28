@@ -2,7 +2,7 @@
 import re
 from playwright.sync_api import Page
 _k=Page.click
-KSB=("kas","sponsor","klub","pemilik","fasilitas","trofi","riwayat")
+KSB=("kas","sponsor","klub","inv","pemilik","fasilitas","trofi","riwayat")
 def _click(self,sel,**a):
     m=re.search(r"\[data-a=sub\]\[data-v=\"?(\w+)",sel)
     if m and m[1] in KSB and not self.locator("#mo").count():
