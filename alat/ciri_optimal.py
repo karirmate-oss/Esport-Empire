@@ -14,7 +14,7 @@ with P() as p:
     for gy in(0,1):
         L=g.evaluate('gy=>SM(gy)',gy);n=len(L);F=[fitur(x[2]) for x in L];C=np.array([f[0] for f in F]);S=np.array([f[1] for f in F]);ta=[(x[3],x[4]) for x in L];kk=[x[5] for x in L];ke=[x[6] for x in L];DS,SF=g.evaluate('()=>[Ciri.DSR.filter(x=>!Ciri.ISELF.includes(x)&&x!=="j_putar"),Ciri.ISELF]');sama=np.array([[a[0]==b_[0] for b_ in L] for a in L])
         def nilai(c,s,i):# seberapa mirip: 0 kalau di bawah batas
-            v=np.minimum((C@c-.70)/.05,(S@s-.78)/.04);v[sama[i]]=-9;return v
+            v=np.minimum((C@c-.80)/.05,(S@s-.84)/.04);v[sama[i]]=-9;return v
         M=np.array([nilai(C[i],S[i],i) for i in range(n)]);aw=(M>1).sum()//2;it=0
         while not CEK and time.time()-T0<LM*(1 if gy else .4):
             i,j_=np.unravel_index(np.argmax(M),M.shape);i=int(random.choice((i,j_)))

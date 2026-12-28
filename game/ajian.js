@@ -2,14 +2,14 @@
 // gambarnya digambar sendiri dengan kode. Tiap hero memakai warna dan bendanya sendiri, dibagi menurut unsur bendanya.
 const Ajian=(()=>{
 const PI=Math.PI,TP=PI*2,cos=Math.cos,sin=Math.sin,Q=v=>v<0?0:v>1?1:v,O=v=>1-(1-v)*(1-v),I=v=>v*v,GP=.46;
-let c,A,B,D,H,S,m,W,V,sp;
+let c,A,B,D,H,S,m,W,V,sp,pdt=false;// pdt: gaya padat biasa untuk efek tanpa skin
 const ac=i=>{const x=sin(i*127.1+V*31.7)*43758.5;return x-Math.floor(x)};
-const CH={},g=(x,y,r,a=1,w=A)=>{if(r<1||a<=0)return;let o=CH[w];if(!o){o=CH[w]=document.createElement("canvas");o.width=o.height=64;const k=o.getContext("2d"),z=k.createRadialGradient(32,32,0,32,32,32);z.addColorStop(0,"#ffffffee");z.addColorStop(.22,w+"dd");z.addColorStop(.6,w+"44");z.addColorStop(1,w+"00");k.fillStyle=z;k.fillRect(0,0,64,64)}const l=c.globalAlpha,p=c.globalCompositeOperation;c.globalAlpha=l*Q(a);c.globalCompositeOperation="lighter";c.drawImage(o,x-r,y-r,r*2,r*2);c.globalAlpha=l;c.globalCompositeOperation=p};
+const CH={},g=(x,y,r,a=1,w=A)=>{if(r<1||a<=0)return;let o=CH[w];if(!o){o=CH[w]=document.createElement("canvas");o.width=o.height=64;const k=o.getContext("2d"),z=k.createRadialGradient(32,32,0,32,32,32);z.addColorStop(0,"#ffffffee");z.addColorStop(.22,w+"dd");z.addColorStop(.6,w+"44");z.addColorStop(1,w+"00");k.fillStyle=z;k.fillRect(0,0,64,64)}const l=c.globalAlpha,p=c.globalCompositeOperation;c.globalAlpha=l*Q(a)*(pdt?.4:1);c.globalCompositeOperation="lighter";c.drawImage(o,x-r,y-r,r*2,r*2);c.globalAlpha=l;c.globalCompositeOperation=p};
 const al=(a,fn)=>{if(a<=0)return;const o=c.globalAlpha;c.globalAlpha=o*Q(a);fn();c.globalAlpha=o};
 const ln=(w,k,...p)=>{c.lineWidth=w;c.strokeStyle=k;c.beginPath();for(let i=0;i<p.length;i+=2)i?c.lineTo(p[i],p[i+1]):c.moveTo(p[i],p[i+1]);c.stroke()};
-const nl=(w,...p)=>{al(.4,()=>ln(w*2.6,A,...p));ln(w*1.2,A,...p);ln(w*.5,B,...p)};
-const tepi=()=>{const o=c.globalAlpha,l=c.lineWidth;c.strokeStyle=A;c.lineWidth=2.6;c.globalAlpha=o*.35;c.stroke();c.globalAlpha=o;c.strokeStyle=B;c.lineWidth=.9;c.stroke();c.lineWidth=l};
-const isi=(k,t)=>{const o=c.globalAlpha;c.globalAlpha=o*(k===B?.85:t);c.fillStyle=k;c.fill();c.globalAlpha=o};
+const nl=(w,...p)=>{pdt?ln(w*2,D,...p):al(.4,()=>ln(w*2.6,A,...p));ln(w*1.2,A,...p);ln(w*.5,B,...p)};
+const tepi=()=>{if(pdt){const l=c.lineWidth;c.strokeStyle=D;c.lineWidth=1.1;c.stroke();c.lineWidth=l;return}const o=c.globalAlpha,l=c.lineWidth;c.strokeStyle=A;c.lineWidth=2.6;c.globalAlpha=o*.35;c.stroke();c.globalAlpha=o;c.strokeStyle=B;c.lineWidth=.9;c.stroke();c.lineWidth=l};
+const isi=(k,t)=>{const o=c.globalAlpha;c.globalAlpha=o*(pdt?1:k===B?.85:t);c.fillStyle=k;c.fill();c.globalAlpha=o};
 const pg=(k,...p)=>{c.beginPath();for(let i=0;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.closePath();isi(k,.5);if(k!==B)tepi()};
 const el=(k,x,y,r,s=GP,rot=0)=>{if(r<=0)return;c.beginPath();c.ellipse(x,y,r,r*s,rot,0,7);if(r<4||k[1]==='0'||k===B){c.fillStyle=k;c.fill();return}isi(k,.42);if(r<24)tepi()};
 const cn=(x,y,r,w,k=A,s=GP)=>{if(r<=0||w<=0)return;c.lineWidth=w;c.strokeStyle=k;c.beginPath();c.ellipse(x,y,r,r*s,0,0,7);c.stroke()};
@@ -116,6 +116,6 @@ const tiba=(cx,h,x,y,R,q,sprite)=>{if(!WT[h]||q<0||q>=1)return;c=cx;[A,B,D,H,W]=
 const asal=(f,q,jauh)=>{const o=f.o,x=o.vx!=null&&!o.dead?o.vx:f.x,y=o.vx!=null&&!o.dead?o.vy:f.y,b=f.i===2?1.3:1,p=Q(1-q/.75);if(p>0){g(x,y,24*b*(1+sin(q*30)*.06),p*.75);for(let i=0;i<3;i++){c.lineWidth=2.2;c.strokeStyle=i%2?B:A;al(p,()=>{c.beginPath();c.arc(x,y,(16.5+i*1.6)*b,q*9+i*2.1,q*9+i*2.1+1.25);c.stroke()})}}if(!jauh)return;const u=Q(q/.2),e=Q((q-.1)/.32);if(e<1){const X=x+(f.X-x)*u,Y=y+(f.Y-y)*u,x0=x+(f.X-x)*e,y0=y+(f.Y-y)*e;al(1-e*.6,()=>{nl(2.6*b,x0,y0,X,Y);g(X,Y,11*b,.9);for(let i=1;i<5;i++){const k=i/5;c.fillStyle=i%2?B:H;const s=2.4*b;c.fillRect(x0+(X-x0)*k-s/2+sin(i*4+q*40)*3,y0+(Y-y0)*k-s/2+cos(i*3+q*40)*3,s,s)}})}};
 const gambar=(cx,f,q,sprite)=>{const r=RS[f.h]?.[f.i];if(!r)return;c=cx;[A,B,D,H,W]=WT[f.h];m=r.m;V=r.v;S=f.i===2?1.18:.74;sp=sprite;c.save();c.lineCap=c.lineJoin="round";c.globalAlpha*=r.e==="pilar"?.42:.62;E[r.e](f,q);c.restore()};
 // efek dasar e dengan ragam, warna, dan ukuran bebas, dipakai ciri.js
-const inti=(cx,f,q,e,v,w,m0,s,sprite)=>{c=cx;[A,B,D,H,W]=w;m=m0;V=v;S=s;sp=sprite;c.save();c.lineCap=c.lineJoin="round";E[e](f,q);c.restore()};
+const inti=(cx,f,q,e,v,w,m0,s,sprite)=>{c=cx;[A,B,D,H,W]=w;m=m0;V=v;S=s;sp=sprite;pdt=!sprite;c.save();c.lineCap=c.lineJoin="round";E[e](f,q);c.restore();pdt=false};
 return{E,RS,BU,US,inti,WT,RCN,gambar,recall,tiba}})();
 if(typeof module!=="undefined")module.exports=Ajian;

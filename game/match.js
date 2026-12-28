@@ -120,7 +120,7 @@ const bunyiJ=(h,i)=>{const J=Jurus.ada(HR[h.id])?.[i],n=performance.now(),p=pnX(
 const efek=d=>{for(const h of g.H){if(h.dead||h.vx==null||g.t<4){h._h=null;h._c=h.cast;continue}
   if(h._c!==h.cast){h._c=h.cast;if(h.cast>0){pasangJ(h,2);bunyiJ(h,2)}}
   // skill 1 dan 2 digambar saat benar-benar dipakai di simulasi
-  for(const k of[0,1]){const b=k?h.b2:h.b1,n=k?"_b2":"_b1";if(h[n]===undefined)h[n]=b;if(h[n]!==b){h[n]=b;bunyiJ(h,k);if(HALUS)pasangJ(h,k)}}
+  for(const k of[0,1]){const b=k?h.b2:h.b1,n=k?"_b2":"_b1";if(h[n]===undefined)h[n]=b;if(h[n]!==b){h[n]=b;bunyiJ(h,k);if(HALUS||SK.fx[h.s])pasangJ(h,k)}}
   if(h._h!=null&&spd<4){const q=h._h-h.hp;if(q>0){h._d=(h._d||0)+q;if(q>h.max*.012){h._s=ck;if(h.tg?.role||q>h.max*.03)Snd.play("pukul",{p:pnX(h.vx),v:cam.z>1.2?1:.7,r:.93+Math.random()*.14})}}else if(-q>h.max*.1&&-q<h.max*.4)fx.push({k:"angka",x:h.vx,y:h.vy-14,t:ck,l:.9,c:"#8df0b4",s:10,n:"+"+Math.round(-q*2.3)});h._t=(h._t||0)+d;if(h._t>.42){if(h._d>16){const b=h._d>h.max*.13;fx.push({k:"angka",x:h.vx+(Math.random()-.5)*16,y:h.vy-12,t:ck,l:b?.95:.7,c:b?"#ffd76a":"#fff",s:b?12.5:8.5,n:Math.round(h._d*2.3)})}h._d=0;h._t=0}}h._h=h.hp}
  fx=fx.filter(f=>ck-f.t<f.l).slice(-180)};
 const garis=(...p)=>{c.beginPath();for(let i=0;i<p.length;i+=2)i?c.lineTo(p[i],p[i+1]):c.moveTo(p[i],p[i+1]);c.stroke()};

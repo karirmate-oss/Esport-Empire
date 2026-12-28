@@ -1332,6 +1332,10 @@ input{background:var(--p2)!important;color:var(--k);border-color:var(--ln)}input
 #live #tc .rnt{border:1px solid #ffffff2b!important;border-radius:10px!important;flex-direction:column;gap:1px;line-height:1.1}#live #tc .rnt+.rnt+button{border-radius:10px!important;border:1px solid #ffffff2b!important}
 @media(max-width:760px){#live .ct{gap:4px!important;padding:4px 3px 6px!important}#live #tc button,#live #sp button{font-size:11.5px!important;padding:0 2px!important}#live #tc .kbt{min-width:0!important;padding:0 7px!important;font-size:11px!important}#live #tc .kbt i{padding:1px 4px}#live #tc .kbt span{gap:3px}#live #tc .kbt svg{display:none}#live #sp .lwt{padding:0 7px!important}}
 #mg .pbk2{display:flex;border:1px solid var(--b,#ffffff2b);border-radius:8px;overflow:hidden;margin:3px 0}#mg .pbk2 button{flex:1 1 auto;height:28px!important;margin:0;padding:0 6px!important;border:0!important;border-radius:0!important;font-size:11.5px;white-space:nowrap;background:none!important}#mg .pbk2 button[aria-pressed=true]{background:linear-gradient(#7ff0ee,#2fa9b8)!important;color:#0c2230!important}
+#live #tc .kbt,#live #tc .kbt.on,#live #sp .lwt{height:auto!important;min-width:0!important;padding:0 12px!important;border:1px solid #ffffff2b!important;border-color:#ffffff2b!important;border-radius:10px!important;background:color-mix(in srgb,var(--tp,#172b3b) 82%,#000c)!important;color:#dfe8ee!important;font-weight:700!important;box-shadow:0 3px 8px #0005!important;position:relative}
+#live #tc .kbt[aria-expanded=true]{background:var(--tb,#4667ab)!important;color:#fff!important}
+#live #tc .kbt.ada:after{content:"";position:absolute;left:14px;right:14px;bottom:5px;height:3px;border-radius:2px;background:var(--ta,#e6c682)}#live #tc .kbt.on:after{background:#8fe3b2}#live #tc .kbt i{background:#ffffff1f;color:#fff}
+@media(max-width:760px){#live #tc .kbt,#live #tc .kbt.on,#live #sp .lwt{padding:0 7px!important}}
 /* Papan peringkat Royale: 16 tim terlihat sekaligus tanpa digeser */
 #brl #b_ls{grid-auto-rows:minmax(0,1fr);align-content:stretch;overflow:hidden;gap:1px}
 #brl #b_ls button{min-height:0;border-bottom:0}
