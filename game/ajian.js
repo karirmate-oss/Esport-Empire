@@ -79,6 +79,38 @@ const RS={};{const hit={},pakai={},ada=new Set;for(const h in Jurus.T){const J=J
 // warna tema: lima nada toska sampai ungu dibagi per hero, warna asli hero hanya jadi aksen dan warna bendanya
 const ND=["#2fd2ff","#35ecd6","#5b93ff","#9a6dff","#d06cff"],hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),cmp=(a,b,k)=>"#"+hx(a).map((v,i)=>Math.round(v*(1-k)+hx(b)[i]*k).toString(16).padStart(2,"0")).join(""),WT={};{let n=0;for(const h in Jurus.T){const w=Jurus.WH[h][0],a=ND[n++%5];WT[h]=[a,"#eafbff",cmp(a,"#12123c",.72),cmp(w,"#ffffff",.12),[cmp(w,a,.38),"#eafbff",cmp(a,"#12123c",.6)]]}}
 const SNDR=new Set(["tameng","sembuh","lari","cincinB","sayap"]);
+// ---- recall: lantai, energi yang naik mengelilingi hero, dan benda melayang di atas kepala.
+// dp 0: bagian di belakang hero, dp 1: bagian di depannya. p 0..1 kemajuan, t detik, R jari-jari wajah hero
+const RCN=7,rcV=h=>Object.keys(Jurus.T).indexOf(h)%RCN;
+const busur=(x,y,r,w,k,dp,s=.34,a0=0,a1=PI)=>{c.lineWidth=w;c.strokeStyle=k;c.beginPath();c.ellipse(x,y,r,r*s,0,(dp?0:PI)+a0,(dp?0:PI)+a1);c.stroke()};
+const cincin=(x,y,r,dp,w=2.4)=>{al(.35,()=>busur(x,y,r,w*2.6,A,dp));busur(x,y,r,w,A,dp);busur(x,y,r,w*.4,B,dp)};
+// pita yang melilit ke atas: hanya bagian yang sesuai lapisannya
+const pita=(x,y,r,h,t,n,dp,k,w)=>{for(let j=0;j<n;j++){let o=[];const br=()=>{if(o.length>3){al(.35,()=>ln(w*2.6,k,...o));ln(w,k,...o);ln(w*.35,B,...o)}o=[]};for(let i=0;i<=26;i++){const z=i/26,a=t*3.4+j*TP/n+z*7.5,d=r*(1.05-z*.35);if((sin(a)>0)===!!dp)o.push(x+cos(a)*d,y-z*h+sin(a)*d*.34);else br()}br()}};
+const tiang=(x,y,r,h,a)=>{const G=c.createLinearGradient(0,y,0,y-h);G.addColorStop(0,A+"cc");G.addColorStop(.6,A+"55");G.addColorStop(1,A+"00");al(a,()=>{c.fillStyle=G;c.fillRect(x-r,y-h,r*2,h);c.beginPath();c.ellipse(x,y,r,r*.34,0,0,PI);c.fill()})};
+const RCL=[
+// menara data: cincin bertumpuk naik satu per satu
+(x,y,R,p,t,dp,H0)=>{for(let i=0;i<4;i++){const z=(t*.55+i/4)%1;al(sin(z*PI)*1.3,()=>cincin(x,y-z*H0*.86,R*(1.55-z*.45),dp))}if(dp)for(let i=0;i<9;i++){const z=(t*.8+ac(i))%1,a=i*2.4;al(1-z,()=>{c.fillStyle=i%3?A:H;const s=R*.2*(1-z*.5);c.fillRect(x+cos(a)*R*1.3-s/2,y-z*H0,s,s)})}else tiang(x,y,R*1.15,H0*.95,.4)},
+// gerhana: bola gelap di atas menarik cahaya dari lantai
+(x,y,R,p,t,dp,H0)=>{const Y=y-H0,r=R*(.5+p*.35);if(!dp){for(let i=0;i<9;i++){const a=i*TP/9+t*.5,X=x+cos(a)*R*1.35,Z=y+sin(a)*R*.46,z=(t*.9+ac(i))%1;al(.55,()=>{c.lineWidth=1.3;c.strokeStyle=i%2?A:B;c.beginPath();c.moveTo(X,Z);c.quadraticCurveTo(x+cos(a)*R*1.7,y-H0*.6,x,Y);c.stroke()});el(B,X+(x-X)*z*z,Z+(Y-Z)*z,R*.09,1)}g(x,Y,r*2.6,.85);el("#05030d",x,Y,r,1);cn(x,Y,r,2.2,B,1);for(let i=0;i<10;i++){const a=i*TP/10-t*.8,k=r*(1.25+sin(t*5+i*2)*.18);ln(1.6,A,x+cos(a)*r*1.06,Y+sin(a)*r*1.06,x+cos(a)*k,Y+sin(a)*k)}}cincin(x,y,R*1.5,dp,2.8)},
+// segel ganda: dua lingkaran sihir berputar berlawanan, atas dan bawah
+(x,y,R,p,t,dp,H0)=>{const Y=y-H0*.84;for(const[v,r,s]of[[y,R*1.65,1],[Y,R*1.15,-1]]){cincin(x,v,r,dp);busur(x,v,r*.8,1,B,dp);if(!dp){const q=[];for(let i=0;i<=5;i++){const a=i*2*TP/5+t*s*1.3;q.push(x+cos(a)*r*.8,v+sin(a)*r*.8*.34)}nl(1.1,...q);for(let i=0;i<14;i++){const a=i*TP/14-t*s;ln(1.3,i%2?A:H,x+cos(a)*r*.86,v+sin(a)*r*.86*.34,x+cos(a)*r*.96,v+sin(a)*r*.96*.34)}}}for(let i=0;i<6;i++){const a=i*TP/6+t*1.3;if((sin(a)>0)===!!dp)al(.45+.4*sin(t*6+i),()=>ln(1.1,i%2?A:B,x+cos(a)*R*1.65,y+sin(a)*R*.56,x+cos(a)*R*1.15,Y+sin(a)*R*.39))}},
+// pusaran: pita dan bilah cahaya melilit naik
+(x,y,R,p,t,dp,H0)=>{al(dp?.62:1,()=>pita(x,y,R*1.6,H0*.9,t,2,dp,A,dp?2:2.8));for(let i=0;i<3;i++){const a=t*4.2+i*2.094;if((sin(a)>0)===!!dp){const X=x+cos(a)*R*1.75,Y=y-R*.7-i*R*.6+sin(a)*R*.5;c.save();c.translate(X,Y);c.rotate(a+1.57);c.scale(1,.7);pg(i%2?B:A,-R*.75,0,0,-R*.26,R*.75,0,0,R*.05);c.restore()}}cincin(x,y,R*1.45,dp)},
+// kristal: tumbuh melingkar di lantai, tiang cahaya di tengah
+(x,y,R,p,t,dp,H0)=>{if(!dp)tiang(x,y,R*.95,H0,.45);const n=10;for(let i=0;i<n;i++){const a=i*TP/n+.3;if((sin(a)>0)!==!!dp)continue;const u=O(Q(p*3.2-ac(i)*.7)),h=R*(.55+ac(i+4)*.8)*u*(dp?.62:1.25);if(h>1)krst(x+cos(a)*R*1.5,y+sin(a)*R*.52,h,R*.17,cos(a)*R*.22)}cincin(x,y,R*1.2,dp,1.8);if(dp)for(let i=0;i<6;i++){const z=(t*.6+ac(i+9))%1,X=x+sin(i*2.6+t)*R*1.2,Z=y-z*H0;al((1-z)*1.2,()=>{for(let k=0;k<3;k++){const b=k*1.047+t;ln(1,B,X-cos(b)*R*.14,Z-sin(b)*R*.14,X+cos(b)*R*.14,Z+sin(b)*R*.14)}})}},
+// limas laser: empat pesawat kecil memancarkan garis ke satu puncak
+(x,y,R,p,t,dp,H0)=>{const P=[0,1,2,3].map(i=>{const a=t*1.1+i*1.571;return[x+cos(a)*R*1.75,y-R*.35+sin(a)*R*.6+sin(t*3+i)*R*.12,sin(a)]}),X=x,Y=y-H0*.8;P.forEach((q,i)=>{const n=P[(i+1)%4];if((q[2]+n[2]>0)===!!dp){al(.16,()=>{c.fillStyle=A;c.beginPath();c.moveTo(X,Y);c.lineTo(q[0],q[1]);c.lineTo(n[0],n[1]);c.fill()});ln(1.3,A,q[0],q[1],n[0],n[1])}if((q[2]>0)===!!dp){nl(1.2,q[0],q[1],X,Y);const s=R*.27;pg(D,q[0]-s,q[1],q[0],q[1]-s*.7,q[0]+s,q[1],q[0],q[1]+s*.7);el(H,q[0],q[1],R*.09,1);const z=(t*1.3+i*.25)%1;el(B,q[0]+(X-q[0])*z,q[1]+(Y-q[1])*z,R*.09,1)}});cincin(x,y,R*1.35,dp,1.8)},
+// gerbang langit: portal terbuka di atas dan menarik hero ke dalamnya
+(x,y,R,p,t,dp,H0)=>{const Y=y-H0*.93,k=.55+.45*Q(p*2.5);if(!dp){sp?.(8,x,Y,R*3.5*k,1);const G=c.createLinearGradient(0,Y,0,y);G.addColorStop(0,A+"b0");G.addColorStop(1,A+"18");c.fillStyle=G;c.beginPath();c.moveTo(x-R*.85*k,Y+R*.3);c.lineTo(x+R*.85*k,Y+R*.3);c.lineTo(x+R*1.5,y);c.ellipse(x,y,R*1.5,R*.5,0,0,PI);c.closePath();c.fill()}else for(let i=0;i<10;i++){const z=(t*.8+ac(i))%1,a=i*2.4+t;al(sin(z*PI)*1.3,()=>{const s=R*.17;c.fillStyle=i%3?B:H;c.fillRect(x+cos(a)*R*(1.4-z*.8)-s/2,y-z*H0*.86,s,s*1.8)})}cincin(x,y,R*1.5,dp)}];
+const recall=(cx,h,x,y,R,p,t,dp,sprite)=>{if(!WT[h])return;c=cx;[A,B,D,H,W]=WT[h];m=RS[h][2].m;V=rcV(h);S=R/13;sp=sprite;const H0=R*4.7,o=Q(p*14);c.save();c.lineCap=c.lineJoin="round";c.globalAlpha=o;
+ if(!dp){g(x,y,R*2,.5);const r=R*2.05;al(.8,()=>{for(let i=0;i<28;i++){const a=i*TP/28+t*.6,k=i/28<p?1:0;c.lineWidth=k?1.1:.7;c.strokeStyle=k?B:A+"77";c.beginPath();c.moveTo(x+cos(a)*r,y+sin(a)*r*.36);c.lineTo(x+cos(a)*r*1.1,y+sin(a)*r*1.1*.36);c.stroke()}})}
+ RCL[V](x,y,R,p,t,dp,H0);
+ // benda khas hero melayang di atas kepala, di dalam mahkota cahaya
+ if(dp){const Y=y-H0*(V===5?.98:1)+sin(t*2.6)*R*.12,s=R*(V===1?.42:.68);if(V!==1&&V!==6)g(x,Y,s*2.3,.6);if(V!==6){for(let i=0;i<2;i++)cn(x,Y,s*(1.35+i*.3),1.5,i?A:B,.36);M(x,Y,s,sin(t*1.7)*.22)}
+  if(p>.8){const q=(p-.8)/.2;tiang(x,y,R*(1.5-q*.6),H0*1.25,q*.9);g(x,y-R*1.1,R*2.4*q,q)}}
+ c.restore()};
+// tiba di markas: tiang cahaya turun lalu pecah menjadi kepingan
+const tiba=(cx,h,x,y,R,q,sprite)=>{if(!WT[h]||q<0||q>=1)return;c=cx;[A,B,D,H,W]=WT[h];V=rcV(h);S=R/13;sp=sprite;c.save();c.lineCap="round";tiang(x,y,R*1.3*(1-q),R*6,(1-q)*1.1);for(let i=0;i<2;i++)cn(x,y,R*(1+O(q)*(1.6+i*.8)),(1-q)*3,i?B:A,.36);keping(x,y-R*.6,q,R*3,14);c.restore()};
 const gambar=(cx,f,q,sprite)=>{const r=RS[f.h]?.[f.i];if(!r)return;c=cx;[A,B,D,H,W]=WT[f.h];m=r.m;V=r.v;S=f.i===2?1.18:.74;sp=sprite;c.save();c.lineCap=c.lineJoin="round";const x=SNDR.has(r.e)?f.x:f.X,y=SNDR.has(r.e)?f.y+7:f.Y+3;lantai(x,y,q,(f.i===2?46:30));E[r.e](f,q);keping(x,y-4,Q((q-.12)/.88),44*S,f.i===2?14:7);c.restore()};
-return{E,RS,BU,WT,gambar}})();
+return{E,RS,BU,WT,RCN,rcV,gambar,recall,tiba}})();
 if(typeof module!=="undefined")module.exports=Ajian;
