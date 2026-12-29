@@ -368,3 +368,12 @@ html,body { background:var(--cp-deep); color:var(--cp-ink); }
    use actual button width for the horizontal target. */
 #st #mg .sh .hh2 button[data-a=ltih] { width:26px; min-width:26px; flex-shrink:0; box-sizing:border-box; }
 #st #mg .sh .hh2 button[data-a=ltih]::after { inset:-4px 0; }
+/* Real Android random tournament agenda: keep the supplied tournament art
+   behind a stable navy overlay, rather than dark ink on dark imagery. */
+#st #mg .sh .agd .ar.arl { background:linear-gradient(90deg,#071D54F2 10%,#082774BC 60%,#071D548C),var(--lt) center 42%/cover!important; color:white; }
+#st #mg .sh .agd .ar.arl b { color:white!important; }
+#st #mg .sh .agd .ar.arl small { color:#E4EDFF!important; }
+#st #mg .sh .agd .ar.arl .lg1 { background:#071D54B3; color:white; }
+#st #mg .sh .agd .ar.art:not(.arl) { background:var(--cp-soft)!important; color:var(--cp-ink); }
+#st #mg .sh .tb .kp :is(small,span) { color:#ECF2FF!important; }
+#st #mg .sh .ct2 { background:var(--cp-white); }
