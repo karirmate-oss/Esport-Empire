@@ -522,3 +522,105 @@ html,body { background:var(--cp-deep); color:var(--cp-ink); }
 #st #draft .ln button:not([aria-pressed=true]) {background:var(--tp,var(--cp-navy));color:white;border-color:var(--tb,var(--cp-blue))}
 #st #draft .ln button[aria-pressed=true] {background:var(--ta,#a4c3ff);color:var(--td,var(--cp-deep));border:1px solid var(--tb,var(--cp-blue))}
 #st #draft .hr.sel,#st #draft .hr.rec {box-shadow:0 0 0 2px var(--ta,#a4c3ff)!important}
+
+
+/* UI-only revision: preserve the original tournament identity and layout.
+   Avoid pure-white sheets and fixed blue/red tournament chrome. */
+:root {
+  --cp-white:#DDE5EE; --cp-paper:#E5EBF2; --cp-soft:#CBD6E4;
+  --cp-line:#AEBED0; --cp-muted:#435772; --cp-ink:#152940;
+}
+#st #mg .sh,
+#st #mg .sh .ct2 {
+  background-color:var(--cp-white)!important;
+}
+#st #mg .sh .ct2 {
+  background-image:linear-gradient(150deg,#E1E8F0,#D4DFEB 82%)!important;
+}
+#st #mg .sh :is(.bxx,.sc2,.pwj,.pwu,.pwk,.qks,.nvk,.jlc,.pc,.trt,.trf>div,.jlw>div,.dsg,.qf,.qlc,.ivd,.pbi) {
+  background:var(--cp-paper)!important;
+  border-color:var(--cp-line)!important;
+}
+#st #mg .sh :is(.rnb,.tr button,.gd1 button,.tabs button,.seg button,.mnx button,.ivk button,.pbk2 button):not([aria-pressed=true]):not(.go):not(:disabled) {
+  background:#D5DFEA!important; color:var(--cp-ink); border-color:var(--cp-line);
+}
+#st #mg .sh .hm .li:nth-child(odd) { background:#D9E2EC; }
+#st #mg .sh .cp-meta :is(.cp-meta-tier,.cp-meta-hero) {background:var(--cp-paper)!important}
+#st #mg .sh .cp-meta .cp-meta-tier header {background:var(--cp-soft)}
+#st #mg .sh .cp-meta-tabs button:not([aria-pressed=true]) {background:var(--cp-paper)}
+/* Restore original two-column, four-panel dashboard. Legacy three-row
+   grid-area rules must not generate a third implicit row. */
+#st #mg .sh .ct2.hm {grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:minmax(194px,1fr) minmax(101px,auto)!important;grid-auto-rows:auto;align-content:start;gap:7px!important}
+#st #mg .sh .hm>:nth-child(1){grid-area:1/1/2/2}
+#st #mg .sh .hm>:nth-child(2){grid-area:1/2/2/3}
+#st #mg .sh .hm>:nth-child(3){grid-area:2/1/3/2}
+#st #mg .sh .hm>:nth-child(4){grid-area:2/2/3/3}
+#st #mg .sh .hm>:nth-child(2){min-height:0;overflow:auto;scrollbar-width:thin}
+#st #mg .sh .hm .li {min-height:29px;height:29px!important;padding:1px 3px!important}
+#st #mg .sh .hm .li>svg:first-child{width:25px!important;height:25px!important}
+#st #mg .sh .hm .li .ro1{font-size:11px;line-height:1.1}
+#st #mg .sh .hm .li .stm small {line-height:1.05}
+#st #mg .sh .hm .hh {min-height:24px;margin-bottom:3px;padding-bottom:2px}
+#st #mg .sh .hm>:nth-child(4){overflow:auto;scrollbar-width:thin}
+/* Store appearance changes only. No purchase/skin state touched. */
+#st #mg .pf.sk-toko {
+  background:linear-gradient(145deg,#DDE5EE,#CBD7E6)!important;
+  --cp-paper:#E2E9F1;--cp-soft:#D0DCEB;--cp-line:#AEBED0;
+}
+#st #mg .pf.sk-toko :is(.kol>div,.tk2 section,.mxg section,.rcg>div,.tkp button,.olb section){background:var(--cp-paper)!important}
+#st #mg .pf.sk-toko :is(.mxb,.tkp) button:not([aria-pressed=true]):not(:disabled){background:#D3DEEA!important;color:var(--cp-ink);border-color:var(--cp-line)!important}
+#st #mg .pf.sk-toko :is(.mxb,.tkp) button[aria-pressed=true]{background:#C5D5EB!important;border-color:var(--cp-blue)!important;outline:1px solid var(--cp-blue);color:#173A7A}
+#st #mg .pf.sk-toko :is(.mxb,.tkp) button.kc:not([aria-pressed=true]){color:#5A6E89}
+/* Existing active-tournament palette, not club palette and not new art.
+   Theme scope does not leak to hub, other divisions, or store. */
+#st #mg .sh.cp-active-event {
+  --cp-event-action:color-mix(in srgb,var(--tb) 60%,var(--td));
+  --cp-event-surface:color-mix(in srgb,var(--tp) 12%,#E5EBF2);
+  --cp-event-raised:color-mix(in srgb,var(--tp) 18%,#D5DFEA);
+  --cp-event-edge:color-mix(in srgb,var(--tb) 30%,#AEBED0);
+}
+#st #mg .sh.cp-active-event .tb {background:linear-gradient(110deg,var(--tp),var(--td) 71%)!important;border-bottom:1px solid var(--ta)}
+#st #mg .sh.cp-active-event .tb .cp-back {background:var(--tp)!important;border-color:var(--ta)}
+#st #mg .sh.cp-active-event .tb .kp i {background:var(--cp-event-action)}
+#st #mg .sh.cp-active-event .cp-nav {background:var(--cp-event-surface);border-color:var(--td)}
+#st #mg .sh.cp-active-event .cp-nav button {color:var(--td);border-color:var(--cp-event-edge)}
+#st #mg .sh.cp-active-event .cp-nav button[aria-current=page] {background:var(--cp-event-action);color:#fff;border-bottom:2px solid var(--ta)}
+#st #mg .sh.cp-active-event .ct2 {background-image:linear-gradient(145deg,var(--cp-event-surface),var(--cp-event-raised))!important}
+#st #mg .sh.cp-active-event .ct2 :is(.bxx,.sc2,.pbi,.pc) {background:var(--cp-event-surface)!important;border-color:var(--cp-event-edge)!important}
+#st #mg .sh.cp-active-event .hh h2 {background:linear-gradient(110deg,var(--tp),var(--cp-event-action));color:white}
+#st #mg .sh.cp-active-event .hh h2:after {display:none}
+#st #mg .sh.cp-active-event .hm .li:nth-child(odd) {background:var(--cp-event-raised)}
+#st #mg .sh.cp-active-event :is(.rnb,.tr button):not(.go):not([aria-pressed=true]):not(:disabled){background:var(--cp-event-raised)!important;border-color:var(--cp-event-edge)!important}
+#st #mg .sh.cp-active-event .go:not(:disabled) {background:var(--cp-event-action)!important;border-color:var(--cp-event-action)!important;color:white!important}
+/* Same original .lbg image stretches over the full tournament card.
+   Translucent chrome avoids both letterboxing and an opaque white footer. */
+#st #mg .sh :is(.hm,.pbm1) .nx.nxb.cp-event-card {
+  position:relative;overflow:hidden;isolation:isolate;background:var(--td,var(--cp-deep))!important;
+  border-color:color-mix(in srgb,var(--ta,#A4B8D0) 50%,var(--td,var(--cp-deep)))!important
+}
+#st #mg .sh :is(.hm,.pbm1) .nx.nxb.cp-event-card>.lbg {
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;display:block!important;
+  background-size:cover!important;background-position:center!important;opacity:1!important;filter:none!important;z-index:0;
+}
+#st #mg .sh :is(.hm,.pbm1) .nx.nxb.cp-event-card:after {
+  content:""!important;display:block!important;position:absolute;inset:0!important;width:100%!important;transform:none!important;z-index:0;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--td,var(--cp-deep)) 64%,transparent),color-mix(in srgb,var(--td,var(--cp-deep)) 14%,transparent) 37%,color-mix(in srgb,var(--td,var(--cp-deep)) 30%,transparent) 66%,color-mix(in srgb,var(--td,var(--cp-deep)) 78%,transparent))!important;
+}
+#st #mg .sh :is(.hm,.pbm1) .nx.nxb.cp-event-card>:not(.lbg) {position:relative;z-index:1}
+#st #mg .sh :is(.hm,.pbm1) .nx.nxb.cp-event-card .nh {background:color-mix(in srgb,var(--tp,var(--cp-navy)) 83%,transparent)!important;border-bottom:1px solid var(--ta,#A4B8D0);color:white}
+#st #mg .sh :is(.hm,.pbm1) .nx.nxb.cp-event-card .nf {background:color-mix(in srgb,var(--td,var(--cp-deep)) 64%,transparent)!important;border-top:1px solid color-mix(in srgb,var(--ta,#A4B8D0) 40%,transparent);color:white!important}
+#st #mg .sh :is(.hm,.pbm1) .nx.nxb.cp-event-card :is(.nh,.nd,.nf,.sm,.nh small,.nd p) {color:#F4F6FA!important}
+#st #mg .sh .ct2.hm .nx.nxb .v:after {background:var(--tp,var(--cp-navy));color:white}
+#st #mg .sh .ct2.hm .nx.nxb .go:not(:disabled) {background:color-mix(in srgb,var(--tb,var(--cp-blue)) 60%,var(--td,var(--cp-deep)))!important;color:white!important;border-color:var(--ta,#A4B8D0)!important}
+/* Draft and broadcasts reuse variables set by existing Match.start / BrUI.start.
+   Original team markers, hero art, map canvases, motion and equipped skins stay. */
+#st #draft :is(.cn,.ln,.ft) {background:color-mix(in srgb,var(--tp,var(--cp-navy)) 15%,#DDE5EE)!important;color:var(--cp-ink)}
+#st #draft .ft button:not(.go):not([aria-pressed=true]) {background:color-mix(in srgb,var(--tp,var(--cp-navy)) 18%,#DDE5EE);color:var(--td,var(--cp-deep));border-color:var(--tb,var(--cp-blue))}
+#st #draft .ft button[aria-pressed=true] {background:color-mix(in srgb,var(--tb,var(--cp-blue)) 60%,var(--td,var(--cp-deep)))!important;color:white}
+#st #draft .ft .go:not(:disabled) {background:color-mix(in srgb,var(--tb,var(--cp-blue)) 60%,var(--td,var(--cp-deep)))!important;border-color:var(--ta,#A4B8D0)!important;color:white!important}
+#st #live .hd {border-bottom:1px solid var(--ta,var(--cp-blue))}
+#st #live .sd.R {background:var(--td,var(--cp-deep))!important}
+#st #live .sd.R :is(.pl,.plr) {background:color-mix(in srgb,var(--tp,var(--cp-navy)) 90%,#8E243A)!important}
+#st #brl:not(.skx) :is(.bl1,.br1) {background-color:var(--pl2)!important;background-image:linear-gradient(165deg,var(--pl1),var(--pl2) 52%)!important}
+#st #brl:not(.skx) .bpl {background:var(--pl1)!important}
+#st #brl:not(.skx) .bpl[aria-pressed=true] {background:color-mix(in srgb,var(--pl1) 78%,var(--ak2))!important;border-color:var(--ak)!important}
