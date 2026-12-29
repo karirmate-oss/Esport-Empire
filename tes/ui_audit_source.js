@@ -14,6 +14,11 @@ vm.createContext(env);vm.runInContext("Math.random=(()=>{let n=148;return()=>((n
 const files=[...fs.readFileSync(path.join(root,'index.html'),'utf8').matchAll(/<script src="([^"]+)"/g)].map(x=>x[1]);
 for(const f of files){
   let s=fs.readFileSync(path.join(root,f),'utf8');
+  if(f==='match.js'){
+    // Test the actual scoreboard renderer with controlled game counters.
+    s=s.replace('const Mt={skin:null,start,HR,pic,RL,role,seq:SEQ,playing:()=>phase!=="off"};',
+      'window.hudFixture=({flip=0}={})=>{fl=flip;g={t:36,turtle:[1,0],lord:[0,1],kills:[3,7]};score=[1,0];O.need=2;TWR=["tower-blue","tower-red"];papan(.63,5300,4200,t=>t?2:4);return $("h1").innerHTML};\nconst Mt={skin:null,start,HR,pic,RL,role,seq:SEQ,playing:()=>phase!=="off"};');
+  }
   if(f==='app.js'){
     // Skip actual document drawing/audio bootstrap; all domain functions and actions remain unchanged.
     s=s.replace(/hot\?\.ready\?hot\.ready\(boot\):boot\(hot\?\.data\);/,'');
@@ -69,6 +74,25 @@ for(const k of Object.keys(a.TMR))check("draft-theme-"+k,()=>{
  const header=el("h0").innerHTML;assert.match(header,/class="c has-logo" id="h0c"/);assert.match(header,new RegExp("t_"+k+"\\.webp"));
  assert.ok(fs.existsSync(path.join(root,"g","t_"+k+".webp")),"Moba emblem "+k);
  return header+el("tip").innerHTML+el("gd").innerHTML+el("ft").innerHTML;
+});
+// Live HUD: real match renderer, same 29 tournament identities, no dangling center elements.
+for(const k of Object.keys(a.TMR))check("live-hud-"+k,()=>{
+ restore(activeMoba,{tab:"match"});
+ a.Match.start({...a.opsiM(a.opp()),tema:a.TMR[k],logo:a.lgo(k),round:"Perempat Final",skin:{peta:0,fx:[0,0],rc:[-1,-1]},save:noop,end:noop});
+ const html=env.hudFixture();
+ assert.equal(el("h1").className,"broadcast-hud");
+ assert.match(html,/class="hud-center"/);
+ assert.match(html,/class="hud-event-logo"/);
+ assert.match(html,new RegExp("t_"+k+"\\.webp"));
+ assert.match(html,/class="hud-time">0:36</);
+ assert.match(html,/class="hud-round">Perempat Final</);
+ assert.match(html,/Peluang menang biru 63%, merah 37%/);
+ for(const key of ["Gold","Turret","Turtle","Lord"])assert.equal((html.match(new RegExp('title="'+key+'"','g'))||[]).length,2);
+ assert.match(html,/aria-label="Kill 3"/);assert.match(html,/aria-label="Kill 7"/);
+ assert.doesNotMatch(html,/class="pm[ctj]/);
+ const flip=env.hudFixture({flip:1});assert.match(flip,/Peluang menang biru 37%, merah 63%/);
+ assert.ok(flip.indexOf('aria-label="Kill 7"')<flip.indexOf('aria-label="Kill 3"'));
+ return html;
 });
 // Verify every Royale league + local cup has a distinct, existing emblem and palette.
 const events=[{kl:1},...Object.keys(a.LQ).map(k=>({lq:+k})),...a.LKB.map(t=>({n:t[0],s:t[1]}))];

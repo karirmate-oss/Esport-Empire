@@ -81,6 +81,22 @@ def check_draft_header(page):
     assert all(x["clip"]=="none" and x["marginLeft"]==0 and x["marginRight"]==0 for x in result["css"]),result
     assert result["logoInside"] and result["nameInside"] and result["noOverlap"],result
 
+def check_broadcast_hud(page):
+    """All three scoreboard sections must fit without extending over the map."""
+    result=page.locator("#live #h1.broadcast-hud").evaluate("""h=>{
+      const r=h.getBoundingClientRect(), children=[...h.children], [a,c,b]=children;
+      const inside=e=>{const q=e.getBoundingClientRect();return q.left>=r.left-1&&q.right<=r.right+1&&q.top>=r.top-1&&q.bottom<=r.bottom+1};
+      const logo=c.querySelector('.hud-event-logo .lgt'),clock=c.querySelector('.hud-time'),odds=c.querySelector('.hud-odds');
+      return {count:children.length,allInside:children.every(inside)&&[logo,clock,odds].filter(Boolean).every(inside),
+        noGap:Math.abs(a.getBoundingClientRect().right-c.getBoundingClientRect().left)<1.5&&Math.abs(c.getBoundingClientRect().right-b.getBoundingClientRect().left)<1.5,
+        noClip:children.every(e=>getComputedStyle(e).clipPath==='none'),
+        logoCompact:!logo||logo.getBoundingClientRect().height<=r.height*.55,
+        stats:[...h.querySelectorAll('.hud-stats')].map(e=>e.scrollWidth<=e.clientWidth+2),
+        oddsPrinted:odds?.textContent?.trim(),clock:clock?.textContent};
+    }""")
+    assert result["count"]==3 and result["allInside"] and result["noGap"] and result["noClip"] and result["logoCompact"],result
+    assert all(result["stats"]) and result["clock"] and result["oddsPrinted"],result
+
 def view(page, state, tab, sub="", **extra):
     page.evaluate("""([state,tab,sub,extra])=>{
       const s=structuredClone(state); Object.assign(s.S,{v:'shell',dv:'',tab,sub,sel:null},extra);
@@ -217,7 +233,8 @@ def moba(browser,w,h):
     if page.locator('#pln').count():click(page,'#pln [data-pl]');click(page,'#start')
     page.wait_for_selector('#live:not([hidden])');page.wait_for_timeout(1500)
     shot(page,size,"moba-live");assert page.locator('#cv').count()==1
-    check_color(page,"#live #h1 .pmc",palette[0])
+    check_color(page,"#live #h1 .hud-center",palette[1])
+    check_broadcast_hud(page)
     # Reuse the exact real draft renderer and test each stored tournament palette.
     themes=page.evaluate("window.__cpAudit.TMR")
     assert len(themes)==29
@@ -238,7 +255,8 @@ def moba(browser,w,h):
         if k in ("mdl","mpl","m"):
             click(page,"#cpt");click(page,"#start")
             page.wait_for_selector("#live:not([hidden])")
-            check_color(page,"#live #h1 .pmc",colors[0])
+            check_color(page,"#live #h1 .hud-center",colors[1])
+            check_broadcast_hud(page)
             shot(page,size,"tournament-moba-"+k+"-live")
     # A paid skin must still set its actual match renderer/class.
     page.evaluate("""()=>{const {Match,opsiM,opp,TMR,lgo}=window.__cpAudit;Match.start({...opsiM(opp()),tema:TMR.m,logo:lgo("m"),

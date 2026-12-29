@@ -18,8 +18,33 @@ let score=[0,0],hist=[],sel=-1,auto=false,dur=15,left=15,ai=0,g=null,spd=1,phase
 const head=(id,mid,sub,a,b)=>{const dots=k=>`<span class="dt2">${Array.from({length:O.need},(_,i)=>`<i class="${i<score[k]?"y":""}"></i>`).join("")}</span>`,sd=(k,t=k^fl)=>`<div class="t ${k?"R":""}" style="--s2:var(--w${t})">${LG(t).replace(/(id="|#)(c\d+[abc])/g,"$1"+id+"$2")}<div class="tn"><div class="n"${k?"":' role="heading"'}>${TN[t]}${t||O.tonton?"":"<em class=ku>Kamu</em>"}</div><small>${k?b:a}</small></div>${dots(t)}</div>`;$(id).innerHTML=sd(0)+`<div class="c${O.logo?" has-logo":""}" id="${id}c"><div class="n">${mid}</div>${O.logo||""}<small>${sub}</small></div>`+sd(1)};
 // kepala layar match: tiap angka punya gambar dan nama. Gambar turret sama dengan yang ada di peta.
 const KOIN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.500" fill="#8a6018"/><circle cx="12" cy="11.300" r="9.500" fill="#f2c85a"/><circle cx="12" cy="11.300" r="6.800" fill="#d39a2e"/><path d="M12 6.300l1.500 3.300 3.500.4-2.600 2.400.7 3.500L12 14.200l-3.100 1.700.7-3.500L7 10l3.500-.4z" fill="#fff0bd"/></svg>';let TWR=null;
-const papan=(p,ga,gb,tw)=>{TWR??=tower.map(t=>t.o.toDataURL());const sd=k=>{const t=k^fl,G=t?gb:ga,L=G-(t?ga:gb),X=[[KOIN,kk(G)+(L>400?`<u>+${kk(L)}</u>`:""),"Gold"],[`<img src="${TWR[1^k]}" class="twr" alt="">`,tw(t),"Turret"],[`<img src="${OBJ.turtle}" alt="">`,g.turtle[t],"Turtle"],[`<img src="${OBJ.lord}" alt="">`,g.lord[t],"Lord"]];return`<div class="pmt ${k?"pmr":""}" style="--s2:var(--w${t})"><div class="pml">${LG(t).replace(/(id="|#)(c\d+[abc])/g,"$1h1$2")}</div><div class="pmi"><div class="pms">${X.map(x=>`<span title="${x[2]}" aria-label="${x[2]}">${x[0]}<b>${x[1]}</b></span>`).join("")}</div><div class="pmn"><b>${TN[t]}</b>${t||O.tonton?"":"<em>Kamu</em>"}</div></div><div class="pmk"><strong>${g.kills[t]}</strong><span>${Array.from({length:O.need},(_,i)=>`<i class="${i<score[t]?"y":""}"></i>`).join("")}</span></div></div>`},q=Math.round((fl?1-p:p)*100);
- $("h1").className=O.gayaBar||"";$("h1").innerHTML=sd(0)+`<div class="pmc">${O.logo||""}</div>`+sd(1)+`<div class="pmj" title="Peluang menang"><span>${q}%</span><b>${mm(g.t)}</b><span>${100-q}%</span><i><u style="width:${q}%"></u></i></div>`};
+// Broadcast scoreboard: a single horizontal strip. Competition identity, clock,
+ // kill score, series and the probability indicator stay inside the header.
+const hudEsc=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const hudMarkup=({teams,logo,round,game,bo,time,prob})=>{
+ const side=(o,k)=>`<div class="hud-team hud-${k?"right":"left"}">
+   <div class="hud-crest">${o.crest}</div>
+   <div class="hud-info"><div class="hud-name"><b>${o.name}</b>${o.me?'<small class="hud-you">Kamu</small>':""}</div>
+     <div class="hud-stats">${o.stats.map(([icon,value,label])=>`<span title="${label}" aria-label="${label} ${String(value).replace(/<[^>]+>/g,"")}">${icon}<b>${value}</b></span>`).join("")}</div></div>
+   <div class="hud-score"><strong aria-label="Kill ${o.kills}">${o.kills}</strong><div class="hud-series" aria-label="Menang game ${o.wins} dari ${o.need}">${Array.from({length:o.need},(_,i)=>`<i class="${i<o.wins?"won":""}"></i>`).join("")}</div></div>
+ </div>`;
+ const q=Number.isFinite(prob)?Math.max(0,Math.min(100,Math.round(prob))):50;
+ return side(teams[0],0)+`<div class="hud-center"><div class="hud-event${logo?"":" no-logo"}">${logo?`<div class="hud-event-logo">${logo}</div>`:""}
+   <div class="hud-event-meta"><span class="hud-round">${hudEsc(round||"Pertandingan")}</span><div class="hud-time-row"><b class="hud-time">${hudEsc(time)}</b><small>G${game} · BO${bo}</small></div></div></div>
+   <div class="hud-odds" title="Perkiraan menang" aria-label="Peluang menang biru ${q}%, merah ${100-q}%"><span>${q}%</span><i><u style="width:${q}%"></u></i><span>${100-q}%</span></div></div>`+side(teams[1],1)
+};
+const papan=(p,ga,gb,tw)=>{
+ TWR??=tower.map(t=>t.o.toDataURL());
+ const side=k=>{
+  const t=k^fl,G=t?gb:ga,L=G-(t?ga:gb);
+  return {crest:LG(t).replace(/(id="|#)(c\d+[abc])/g,"$1h1$2"),name:TN[t],me:!t&&!O.tonton,
+    stats:[[KOIN,kk(G)+(L>400?`<u>+${kk(L)}</u>`:""),"Gold"],[`<img src="${TWR[1^k]}" class="twr" alt="">`,tw(t),"Turret"],[`<img src="${OBJ.turtle}" alt="">`,g.turtle[t],"Turtle"],[`<img src="${OBJ.lord}" alt="">`,g.lord[t],"Lord"]],
+    kills:g.kills[t],wins:score[t],need:O.need}
+ };
+ const h=$("h1");h.className="broadcast-hud";
+ h.innerHTML=hudMarkup({teams:[side(0),side(1)],logo:O.logo,round:O.round,game:score[0]+score[1]+1,bo:O.need*2-1,time:mm(g.t),prob:(fl?1-p:p)*100})
+};
+
 const of=(s,t)=>hist.filter((_,i)=>SQ(i)[0]===s&&SQ(i)[1]===t);
 const need=s=>{const v=of(s,"p").map(role);return[0,1,2,3,4].filter(r=>!v.includes(r))};
 const nm=h=>HR[h],tm=s=>({pl:O.T[s].pl,hs:of(s,"p").map(nm),chem:O.T[s].chem,coach:O.T[s].coach});

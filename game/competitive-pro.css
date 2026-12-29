@@ -907,3 +907,85 @@ html,body { background:var(--cp-deep); color:var(--cp-ink); }
 #st #mg .sh .pbj .br-pre-event>span:not(.br-event-mark) {display:grid;gap:2px;float:none;min-width:0;}
 #st #mg .sh .pbj .br-pre-event>span>b {font-size:11px;line-height:1.12;overflow-wrap:anywhere;}
 #st #mg .sh .pbj .br-pre-event>span>small {font-size:10px;line-height:1.1;}
+
+/* Broadcast HUD: aligned, full-width, one level; no floating trapezoids.
+   Team-color accents are semantic, the central panel uses the event palette.
+   Existing skin map/gameplay, header height and live layout remain unchanged. */
+#st #live #h1.broadcast-hud {
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) 150px minmax(0,1fr)!important;
+  height:58px;position:relative;isolation:isolate;overflow:hidden;
+  background:var(--td,#071D54)!important;
+  border:0;box-shadow:0 2px 7px #0007;color:#fff;
+  font-variant-numeric:tabular-nums;
+}
+#h1.broadcast-hud .hud-team {
+  --side:#8DBAFF;
+  --side-dark:#3973C4;
+  position:relative;display:grid;grid-template-areas:"crest info score";
+  grid-template-columns:42px minmax(0,1fr) 43px;
+  align-items:center;gap:7px;min-width:0;height:58px;
+  padding:4px 7px 6px;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--td,#071D54) 88%,var(--side-dark)),var(--td,#071D54));
+  border-bottom:2px solid var(--side);
+}
+#h1.broadcast-hud .hud-right {
+  --side:#FFA0AA;--side-dark:#C94656;
+  grid-template-areas:"score info crest";
+  grid-template-columns:43px minmax(0,1fr) 42px;
+  background:linear-gradient(270deg,color-mix(in srgb,var(--td,#071D54) 88%,var(--side-dark)),var(--td,#071D54));
+}
+#h1.broadcast-hud .hud-crest {
+  grid-area:crest;display:grid;place-items:center;width:40px;height:44px;
+  border-radius:4px;background:#FFFFFF0B;border:1px solid #FFFFFF16;
+}
+#h1.broadcast-hud .hud-crest :is(svg,img) {width:32px;height:34px;object-fit:contain;filter:none}
+#h1.broadcast-hud .hud-crest .bdr {width:30px;height:20px}
+#h1.broadcast-hud .hud-info {
+  grid-area:info;min-width:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:2px;align-self:stretch;
+}
+#h1.broadcast-hud .hud-name {
+  display:flex;align-items:center;gap:5px;min-width:0;font-family:var(--cp-display);line-height:1.05;
+}
+#h1.broadcast-hud .hud-name b {
+  font-size:16px;font-weight:700;letter-spacing:.01em;min-width:0;overflow-wrap:anywhere;color:#F7FAFF;
+}
+#h1.broadcast-hud .hud-you {font:600 9px/1 var(--cp-body);white-space:nowrap;color:#C7D9F6}
+#h1.broadcast-hud .hud-right .hud-name {justify-content:flex-end;text-align:right}
+#h1.broadcast-hud .hud-stats {display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap}
+#h1.broadcast-hud .hud-right .hud-stats {flex-direction:row-reverse}
+#h1.broadcast-hud .hud-stats>span {display:flex;align-items:center;gap:3px;font-size:11px;color:#F4F7FD}
+#h1.broadcast-hud .hud-stats :is(svg,img) {width:13px;height:13px;object-fit:contain;flex:none}
+#h1.broadcast-hud .hud-stats .twr {width:10px}
+#h1.broadcast-hud .hud-stats u {text-decoration:none;color:#8CE7B1;font-size:9px;margin-left:2px}
+#h1.broadcast-hud .hud-score {
+  grid-area:score;display:grid;align-content:center;justify-items:center;gap:4px;
+  align-self:stretch;background:color-mix(in srgb,var(--tp,#082774) 70%,var(--td,#071D54));
+  border:1px solid #FFFFFF12;border-radius:3px;
+}
+#h1.broadcast-hud .hud-score strong {
+  color:white;font:700 29px/.92 var(--cp-display);font-variant-numeric:tabular-nums;letter-spacing:.01em;
+}
+#h1.broadcast-hud .hud-series {display:flex;align-items:center;gap:2px}
+#h1.broadcast-hud .hud-series i {width:7px;height:3px;border-radius:1px;background:#FFFFFF30}
+#h1.broadcast-hud .hud-series i.won {background:var(--side)}
+#h1.broadcast-hud .hud-center {
+  display:grid;grid-template-rows:minmax(0,1fr) 13px;gap:3px;padding:5px 8px 4px;
+  background:var(--tp,#082774);border-inline:1px solid #FFFFFF24;
+  border-bottom:2px solid var(--ta,#A4C3FF);min-width:0;height:58px;
+}
+#h1.broadcast-hud .hud-event {display:grid;grid-template-columns:29px minmax(0,1fr);align-items:center;gap:6px}
+#h1.broadcast-hud .hud-event.no-logo {grid-template-columns:minmax(0,1fr)}
+#h1.broadcast-hud .hud-event-logo {display:grid;place-items:center;width:29px;height:29px}
+#h1.broadcast-hud .hud-event-logo .lgt {width:27px;height:27px;object-fit:contain;filter:none;border-radius:2px}
+#h1.broadcast-hud .hud-event-logo .lgb .bdr {width:24px;height:16px}
+#h1.broadcast-hud .hud-event-meta {min-width:0;display:grid;gap:1px;align-content:center}
+#h1.broadcast-hud .hud-round {color:var(--ta,#A4C3FF);font:700 10px/1.1 var(--cp-display);text-transform:uppercase;overflow-wrap:anywhere}
+#h1.broadcast-hud .hud-time-row {display:flex;align-items:baseline;gap:5px;white-space:nowrap;justify-content:space-between}
+#h1.broadcast-hud .hud-time {font:700 19px/.95 var(--cp-display);font-variant-numeric:tabular-nums;color:white}
+#h1.broadcast-hud .hud-time-row small {font:600 9px/1 var(--cp-body);color:#E4EAF2}
+#h1.broadcast-hud .hud-odds {display:grid;grid-template-columns:25px minmax(0,1fr) 25px;align-items:center;gap:4px;text-align:center;font-size:10px;font-weight:700;line-height:1}
+#h1.broadcast-hud .hud-odds>span:first-child {color:#A8CBFF}
+#h1.broadcast-hud .hud-odds>span:last-child {color:#FFB5BD}
+#h1.broadcast-hud .hud-odds i {display:block;height:4px;overflow:hidden;border-radius:2px;background:#E47887}
+#h1.broadcast-hud .hud-odds u {display:block;height:100%;background:#8AB8FF}
