@@ -24,7 +24,7 @@ AUDIT = """() => {
    if(q.x<r.x-2||q.y<r.y-2||q.right>r.right+2||q.bottom>r.bottom+2)outside.push('dialog outside stage: '+d.innerText.slice(0,50));
  }
  for(const b of document.querySelectorAll('#mg button,#draft button,#live button,#brl button')){
-   if(!visible(b)||b.closest('[hidden],.sc2,.mnx,.rcg,.tkm,.cxa,.cp-nav,.pf nav'))continue;
+   if(!visible(b)||b.closest('[hidden],.sc2,.mnx,.rcg,.tkm,.cxa,.cp-nav,.pf nav,.pbm button.kc'))continue;
    if(b.scrollWidth>b.clientWidth+3&&getComputedStyle(b).textOverflow!=='ellipsis'&&b.textContent.trim())clipped.push(b.textContent.trim().slice(0,60));
  }
  return {outside,clipped:[...new Set(clipped)],theme:getComputedStyle(document.documentElement).getPropertyValue('--cp-blue').trim()};
@@ -39,6 +39,7 @@ def shot(page, size, name):
     result=page.evaluate(AUDIT)
     report.append({"size": size, "page": name, **result})
     errors.extend(f"{size}/{name}: {e}" for e in result["outside"])
+    errors.extend(f"{size}/{name}: clipped: {e}" for e in result["clipped"])
     if result["theme"].upper()!="#1649D8":errors.append(f"{name}: missing theme")
     print(size,name,json.dumps(result),flush=True)
 
@@ -83,6 +84,8 @@ def management(browser,w,h):
             a=page.locator(".rcv").first.evaluate("e=>e.toDataURL()")
             page.wait_for_timeout(600)
             assert a!=page.locator(".rcv").first.evaluate("e=>e.toDataURL()"),"recall preview did not animate"
+    click(page,'[data-a=tkr]');expect(page.locator('#mo')).to_be_visible();shot(page,size,'store-restore-popup')
+    click(page,'#mo .go');expect(page.locator('#mo')).to_have_count(0)
     click(page,'[data-a=tkx]')
     pages=[("home","","moba-home"),("roster","tr","scouting"),("roster","co","coach"),("roster","ak","academy"),("roster","ng","transfer"),
            ("liga","","league"),("match","","match-prep"),("menu","taktik","tactics"),("menu","kas","finance"),("menu","sponsor","sponsor"),

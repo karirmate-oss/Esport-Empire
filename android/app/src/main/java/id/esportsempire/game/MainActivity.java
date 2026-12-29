@@ -99,7 +99,7 @@ public class MainActivity extends Activity {
             if (u.startsWith(ASAL) && jalur != null) {
                 try {
                     String f = jalur.substring(1);
-                    return new WebResourceResponse(jenis(f), f.matches(".*\\.(html|js)") ? "utf-8" : null, getAssets().open(f));
+                    return new WebResourceResponse(jenis(f), f.matches(".*\\.(html|js|css|svg)") ? "utf-8" : null, getAssets().open(f));
                 } catch (IOException e) {
                     // jatuh ke 404 di bawah
                 }
@@ -181,6 +181,8 @@ public class MainActivity extends Activity {
     private static String jenis(String f) {
         if (f.endsWith(".html")) return "text/html";
         if (f.endsWith(".js")) return "text/javascript";
+        if (f.endsWith(".css")) return "text/css";
+        if (f.endsWith(".svg")) return "image/svg+xml";
         if (f.endsWith(".webp")) return "image/webp";
         if (f.endsWith(".png")) return "image/png";
         if (f.endsWith(".woff2")) return "font/woff2";
@@ -241,3 +243,4 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 }
+

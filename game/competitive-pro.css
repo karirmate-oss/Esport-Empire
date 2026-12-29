@@ -323,3 +323,43 @@ html,body { background:var(--cp-deep); color:var(--cp-ink); }
 #st #mg .sh .tmu :is(.ch2,.chw) { background:var(--cp-navy); color:white; }
 #st #mg .sh .tmu :is(.ch2,.chw) small { color:#DFE8FF; }
 #st #mg .sh .ct2 :is(.bxx,.sc2,.jlw,.ivg,.ivd) { scrollbar-color:#9AB0D5 transparent; }
+
+/* Screenshot audit follow-up: remove low-contrast legacy dark surfaces on light
+   screens, but preserve actual artwork, paid skins, and map/hero rendering. */
+#st #mg .sh .agd .nh span+span { color:white; }
+#st #mg .sh .agd :is(.ar.rm b,.tgt,.ar small) { color:var(--cp-muted); }
+#st #mg .sh .agd .ar :is(b,strong) { color:var(--cp-ink); }
+#st #mg .sh .agd .ar.rm b { color:var(--cp-muted); }
+#st #mg .sh .agd .tgt .br { background:var(--cp-line); }
+#st #mg .sh .pkd>button,#st #mg .sh .pkx { color:white!important; }
+#st #mg .sh :is(.pkd,.pkx) :is(.n,.pkn,b) { color:white!important; }
+#st #mg .sh :is(.qlt,.qsk button) { background:var(--cp-paper)!important; color:var(--cp-ink); border:1px solid var(--cp-line)!important; border-radius:3px!important; box-shadow:none!important; }
+#st #mg .sh .qsk button[aria-pressed=true] { background:#FFE4E8!important; border:2px solid var(--cp-red)!important; }
+#st #mg .sh :is(.qsk,.qlt,.jlw,.jlc,.akk,.sfl,.mds,.pwj,.pwu,.pwk) :is(p,small) { color:var(--cp-muted); }
+#st #mg .sh .qlr { background:conic-gradient(#31A96C var(--v),#DCE5F5 0); }
+#st #mg .sh .qlr.w { background:conic-gradient(var(--cp-blue) var(--v),#DCE5F5 0); }
+#st #mg .sh .qlr.d { background:conic-gradient(var(--cp-red) var(--v),#DCE5F5 0); }
+#st #mg .sh .qlr u { background:white; color:var(--cp-ink); }
+#st #mg .sh .kw { background:var(--cp-soft); border:1px solid var(--cp-line); border-radius:2px; }
+#st #mg .sh .kw.now1 { background:#DFE9FF; border-color:var(--cp-blue); }
+#st #mg .sh .kw .kp1:not(.mine):not(.k0):not(.cn1) { background:#D8E4F7; color:var(--cp-ink); opacity:1; }
+#st #mg .sh .kw .kp1.k0 { color:var(--cp-blue); }
+#st #mg .sh .ro .dt .tp :is(.ro1,span) { color:var(--cp-ink); }
+#st #mg .sh .hh2 button[data-a=ltih] { width:23px; min-width:23px; padding:0!important; display:grid; place-items:center; line-height:1; }
+#st #draft .ln button:not([aria-pressed=true]) { background:var(--cp-soft); color:var(--cp-navy); border:1px solid var(--cp-line); }
+#st #draft .ln button[aria-pressed=true] { background:var(--cp-red); color:white; }
+#st #draft .hd .c :is(.n,small) { color:white!important; }
+#st #draft .hd .c.low .n { color:#FF9EA8!important; }
+#st #draft .hr span { background:var(--cp-navy); color:white; }
+#st #draft .hr:disabled span { color:#D9E3F6; background:#4F6385; }
+#st #draft .hr .hmt { color:white; }
+#st #mg .sh .pbm button[data-a=btm].kc { width:17px; height:17px!important; min-width:0; padding:0!important; background:#071D54D9; color:transparent; border:2px solid #719BFE; border-radius:50%; box-shadow:none; overflow:visible; font-size:0; }
+#st #mg .sh .pbm button[data-a=btm]:not(.kc) { background:var(--cp-red-dark); color:white; border-color:white; max-width:110px; white-space:normal; font-weight:700; border-radius:2px; }
+#st #mg .sh .pb .pbg button[aria-pressed=true],#st #mg .sh .pbg button[aria-pressed=true] { background:#FFE4E8!important; color:var(--cp-ink); border-color:var(--cp-red)!important; box-shadow:none!important; }
+#st #mg .sh .pbg button[aria-pressed=true] small { color:var(--cp-muted); }
+#st #mg .sh .pbf button[aria-pressed=true] { background:var(--cp-red)!important; color:white; border-color:var(--cp-red)!important; }
+#st #brl .bpl :is(b,small,span) { color:white; }
+#st #brl .bpl small { color:#DFE8FF; }
+/* The secondary CTA uses a complete two-layer diagonal outline. */
+#st #mo .cp-modal-actions button:not(.go) { position:relative; isolation:isolate; background:var(--cp-blue); border:0; }
+#st #mo .cp-modal-actions button:not(.go):before { content:""; position:absolute; inset:2px; background:white; clip-path:var(--cp-angle); z-index:-1; }
