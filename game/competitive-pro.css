@@ -522,3 +522,55 @@ html,body { background:var(--cp-deep); color:var(--cp-ink); }
 #st #draft .ln button:not([aria-pressed=true]) {background:var(--tp,var(--cp-navy));color:white;border-color:var(--tb,var(--cp-blue))}
 #st #draft .ln button[aria-pressed=true] {background:var(--ta,#a4c3ff);color:var(--td,var(--cp-deep));border:1px solid var(--tb,var(--cp-blue))}
 #st #draft .hr.sel,#st #draft .hr.rec {box-shadow:0 0 0 2px var(--ta,#a4c3ff)!important}
+
+/* Soft-surface and full-bleed tournament card refinement — 2026-12-29.
+   Preserve competition palettes, original event artwork, purchases and controls. */
+:root {
+  --cp-white:#E9EDF4;
+  --cp-paper:#F3F5F9;
+  --cp-soft:#DFE6F0;
+  --cp-line:#BBC7D9;
+}
+#st #mg .sh {background:#E9EDF4!important}
+#st #mg .sh .ct2 {background:linear-gradient(145deg,#E6EBF3,#EDF0F6 65%,#E2E8F2)}
+#st #mg .sh :is(.bxx,.sc2,.pwj,.pwu,.pwk,.qks,.nvk,.jlc,.pc,.trt,.trf>div,.jlw>div,.dsg,.qf,.qlc,.ivd,.pbi) {
+  background:#F1F4F8!important;
+  border-color:#C3CEDD!important;
+}
+#st #mg .sh :is(.tabs,.seg,.mnx,.ivk,.pbk2) {background:#E3E9F2}
+#st #mg .sh :is(.tabs,.seg,.mnx,.dsg,.ivk,.pbk2) button:not([aria-pressed=true]) {background:#EDF1F7}
+#st #mg .sh .cp-meta-hero {background:#EDF1F7}
+#st #mg .sh .hm .nx.nxb {
+  position:relative;
+  overflow:hidden;
+  background:var(--td,var(--cp-deep))!important;
+  isolation:isolate;
+}
+#st #mg .sh .hm .nx.nxb>.lbg {
+  display:block!important;
+  position:absolute!important;
+  inset:0!important;
+  width:100%;
+  height:100%;
+  background-position:center center!important;
+  background-size:cover!important;
+  opacity:1!important;
+  filter:none!important;
+  z-index:0;
+}
+#st #mg .sh .hm .nx.nxb:after {
+  display:block!important;
+  position:absolute;
+  inset:0;
+  z-index:0;
+  background:linear-gradient(180deg,rgba(5,12,30,.32),rgba(5,12,30,.10) 35%,rgba(5,12,30,.48) 75%,rgba(5,12,30,.72))!important;
+  pointer-events:none;
+}
+#st #mg .sh .hm .nx.nxb>:not(.lbg) {position:relative;z-index:1}
+#st #mg .sh .hm .nx.nxb .nf {
+  background:rgba(9,20,43,.78)!important;
+  color:#F2F5FA!important;
+  border-top:1px solid rgba(255,255,255,.22);
+}
+#st #mg .sh .hm .nx.nxb .nf :is(span,p,small,b) {color:#F2F5FA!important}
+#st #mg .sh .hm .nx.nxb .nf .go {color:white!important}
