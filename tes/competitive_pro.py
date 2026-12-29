@@ -6,12 +6,28 @@ from pathlib import Path
 import json
 import os
 import sys
+import tempfile
 from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "competitive-pro-evidence")
 OUT.mkdir(parents=True, exist_ok=True)
-URL = (ROOT / "game/index.html").as_uri()
+# Production app.js deliberately uses a private block scope. Only the temporary
+# Chromium fixture exports the private functions needed for palette assertions.
+# Do not add any debug interface to the shipped Android/HTML files.
+FIXTURE = tempfile.TemporaryDirectory(prefix="competitive-pro-test-")
+GAME = Path(FIXTURE.name)
+for item in (ROOT / "game").iterdir():
+    if item.name!="app.js":
+        (GAME/item.name).symlink_to(item, target_is_directory=item.is_dir())
+source=(ROOT/"game/app.js").read_text()
+before, sep, after=source.rpartition("\n}")
+assert sep and not after.strip()
+(GAME/"app.js").write_text(before+"""
+window.__cpAudit={TMR,temaT,temaBR,BRCP,LKB,opsiM,opp,lgo,crest,face,tkB,
+                  Match,BrUI,get G(){return G},get S(){return S}};
+"""+sep+after)
+URL = (GAME / "index.html").as_uri()
 errors, report = [], []
 INIT = """window.claude={hot:{snapshot:f=>window.capture=f,ready:f=>{window.boot=f;f()}}};
 Math.random=(()=>{let n=148;return()=>((n=Math.imul(1664525,n)+1013904223|0)>>>0)/4294967296})();"""
@@ -131,7 +147,7 @@ def moba(browser,w,h):
     if page.locator('.pkm').count():click(page,'.pkm')
     click(page,'[data-a=mulai]');click(page,'.rl [data-v=match]');click(page,'[data-a=play]')
     expect(page.locator('#draft')).to_be_visible()
-    palette=page.evaluate("temaT()")
+    palette=page.evaluate("window.__cpAudit.temaT()")
     check_color(page,"#draft .hd .c",palette[1])
     shot(page,size,"draft-manual")
     if page.get_attribute('#auto','aria-pressed')=='false':click(page,'#auto')
@@ -142,20 +158,26 @@ def moba(browser,w,h):
     shot(page,size,"moba-live");assert page.locator('#cv').count()==1
     check_color(page,"#live #h1 .pmc",palette[0])
     # Reuse the exact real draft renderer and test each stored tournament palette.
-    themes=page.evaluate("TMR")
+    themes=page.evaluate("window.__cpAudit.TMR")
     assert len(themes)==29
     for k,colors in themes.items():
         if w<900 and k not in ("micc","mdl","mpl","msc","m","l2"):continue
-        page.evaluate("""k=>Match.start({...opsiM(opp()),tema:TMR[k],logo:lgo(k),
-           tonton:true,resume:null,skin:{peta:0,fx:[0,0],rc:[-1,-1]},save:()=>{},end:()=>{}})""",k)
+        page.evaluate("""k=>{const {Match,opsiM,opp,TMR,lgo}=window.__cpAudit;Match.start({...opsiM(opp()),tema:TMR[k],logo:lgo(k),
+           tonton:true,resume:null,skin:{peta:0,fx:[0,0],rc:[-1,-1]},save:()=>{},end:()=>{}})}""",k)
         expect(page.locator("#draft")).to_be_visible()
         check_color(page,"#draft .hd .c",colors[1])
         check_color(page,"#draft .hd .c",colors[0],"borderBottomColor")
         shot(page,size,"tournament-moba-"+k)
+        if k in ("mdl","mpl","m"):
+            click(page,"#cpt");click(page,"#start")
+            page.wait_for_selector("#live:not([hidden])")
+            check_color(page,"#live #h1 .pmc",colors[0])
+            shot(page,size,"tournament-moba-"+k+"-live")
     # A paid skin must still set its actual match renderer/class.
-    page.evaluate("""()=>Match.start({...opsiM(opp()),tema:TMR.m,logo:lgo("m"),
-       tonton:true,resume:null,skin:{peta:"moba",fx:[1,0],rc:[0,-1]},save:()=>{},end:()=>{}})""")
+    page.evaluate("""()=>{const {Match,opsiM,opp,TMR,lgo}=window.__cpAudit;Match.start({...opsiM(opp()),tema:TMR.m,logo:lgo("m"),
+       tonton:true,resume:null,skin:{peta:"moba",fx:[1,0],rc:[0,-1]},save:()=>{},end:()=>{}})}""")
     assert page.locator("#st.skn").count()==1
+    check_color(page,"#draft .hd .c","#20284f")
     shot(page,size,"tournament-moba-skin")
     page.close()
 
@@ -168,15 +190,15 @@ def royale(browser,w,h):
     click(page,'[data-a=pbc]');shot(page,size,"royale-prepare")
     click(page,'[data-a=bmu]');page.wait_for_selector('#brl');page.wait_for_timeout(1500)
     shot(page,size,"royale-live");assert page.locator('#brl canvas').count()>=1
-    check_color(page,"#brl .bl1",page.evaluate("temaBR(null)[2]"))
+    check_color(page,"#brl .bl1",page.evaluate("window.__cpAudit.temaBR(null)[2]"))
     # Test all existing leagues and local cups without changing any saved careers.
-    themes=page.evaluate("""()=>[...Object.keys(BRCP).map(k=>[k,k==="kl"?{kl:1}:{lq:k}]),
-        ...LKB.map((t,i)=>["lok"+i,{n:t[0],s:t[1]}])]""")
+    themes=page.evaluate("""()=>{const {BRCP,LKB}=window.__cpAudit;return [...Object.keys(BRCP).map(k=>[k,k==="kl"?{kl:1}:{lq:k}]),
+        ...LKB.map((t,i)=>["lok"+i,{n:t[0],s:t[1]}])]}""")
     assert len(themes)==16
     for k,event in themes:
         if w<900 and k not in ("kl","1","2","4","6","lok3"):continue
-        colors=page.evaluate("e=>temaBR(e)",event)
-        page.evaluate("""([e,k])=>{const b=S.brs,C=b.T;BrUI.start({
+        colors=page.evaluate("e=>window.__cpAudit.temaBR(e)",event)
+        page.evaluate("""([e,k])=>{const {S,G,BrUI,temaBR,crest,face,tkB}=window.__cpAudit;const b=S.brs,C=b.T;BrUI.start({
           tema:temaBR(e),judul:e.n||"Tournament "+k,seed:b.sd,mp:b.mp,
           T:C.map((t,i)=>i?t:{...t,pl:G.br.pl,gaya:G.br.gy,tk:tkB(),turun:b.tm}),
           crest:i=>C[i].me?crest(G.logo,G.col):crest(C[i].l,C[i].c),face:p=>face(p),end:()=>{},
@@ -184,7 +206,12 @@ def royale(browser,w,h):
         check_color(page,"#brl .bl1",colors[2])
         check_color(page,"#brl .bpl",colors[1])
         shot(page,size,"tournament-royale-"+k)
-    page.evaluate("""()=>{const b=S.brs,C=b.T;BrUI.start({
+        if k=="1":
+            click(page,"#b_ak")
+            expect(page.locator("#brl .bhs")).to_be_visible(timeout=30000)
+            check_color(page,"#brl .bh2 .tot",colors[0])
+            shot(page,size,"tournament-royale-"+k+"-result")
+    page.evaluate("""()=>{const {S,G,BrUI,temaBR,crest,face}=window.__cpAudit;const b=S.brs,C=b.T;BrUI.start({
         tema:temaBR({lq:1}),judul:"Skin Royale",seed:b.sd,mp:b.mp,T:C,
         crest:i=>C[i].me?crest(G.logo,G.col):crest(C[i].l,C[i].c),face:p=>face(p),end:()=>{},
         skin:{peta:"royale",fx:1}})}""")
