@@ -24,7 +24,7 @@ source=(ROOT/"game/app.js").read_text()
 before, sep, after=source.rpartition("\n}")
 assert sep and not after.strip()
 (GAME/"app.js").write_text(before+"""
-window.__cpAudit={TMR,temaT,temaBR,BRCP,LKB,opsiM,opp,lgo,crest,face,tkB,latT0,metaR,mtT,
+window.__cpAudit={TMR,temaT,temaBR,BRCP,LKB,LQ,brMark,opsiM,opp,lgo,crest,face,tkB,latT0,metaR,mtT,
                   Match,BrUI,get G(){return G},get S(){return S}};
 """+sep+after)
 URL = (GAME / "index.html").as_uri()
@@ -67,6 +67,19 @@ def check_color(page, selector, expected, prop="backgroundColor"):
        return {actual:el?getComputedStyle(el)[prop]:null,expected};
     }""",[selector,expected,prop])
     assert got["actual"]==got["expected"], f"{selector}: expected {expected}, got {got['actual']}"
+
+def check_draft_header(page):
+    """Check geometry of the exact screen where the dark triangle appeared."""
+    result=page.locator("#draft #h0").evaluate("""h=>{
+      const [l,c,r]=h.children, a=l.getBoundingClientRect(), b=c.getBoundingClientRect(), d=r.getBoundingClientRect(), z=h.getBoundingClientRect();
+      const css=[l,c,r].map(e=>({clip:getComputedStyle(e).clipPath,marginLeft:parseFloat(getComputedStyle(e).marginLeft),marginRight:parseFloat(getComputedStyle(e).marginRight)}));
+      const logo=c.querySelector('.lgt'), text=c.querySelector('.n'), sub=c.querySelector('small'), q=text.getBoundingClientRect(), k=sub.getBoundingClientRect(), g=logo?.getBoundingClientRect();
+      const inside=(x,y)=>x.x>=y.x-1&&x.right<=y.right+1&&x.y>=y.y-1&&x.bottom<=y.bottom+1;
+      return {css,gaps:[a.left-z.left,b.left-a.right,d.left-b.right,z.right-d.right],logoInside:!!g&&inside(g,b),nameInside:inside(q,b)&&inside(k,b),noOverlap:!g||g.right<=Math.min(q.left,k.left)+1};
+    }""")
+    assert all(abs(g)<=1.5 for g in result["gaps"]),result
+    assert all(x["clip"]=="none" and x["marginLeft"]==0 and x["marginRight"]==0 for x in result["css"]),result
+    assert result["logoInside"] and result["nameInside"] and result["noOverlap"],result
 
 def view(page, state, tab, sub="", **extra):
     page.evaluate("""([state,tab,sub,extra])=>{
@@ -132,11 +145,18 @@ def management(browser,w,h):
     pages=[("home","","moba-home"),("roster","tr","scouting"),("roster","co","coach"),("roster","ak","academy"),("roster","ng","transfer"),
            ("liga","","league"),("match","","match-prep"),("menu","taktik","tactics"),("menu","kas","finance"),("menu","sponsor","sponsor"),
            ("menu","fasilitas","facilities"),("menu","inv","inventory"),("menu","gear","equipment"),("menu","hero","hero-catalog"),("menu","meta","meta-hero"),
-           ("menu","trofi","trophies"),("menu","riwayat","history"),("menu","pemilik","owner"),("menu","panduan","roadmap")]
+           ("menu","trofi","trophies"),("menu","riwayat","history"),("menu","pemilik","owner"),("menu","panduan","roadmap"),("menu","timnas","national-team"),("menu","siaran","broadcast-menu"),("menu","","menu-home")]
     for tab,sub,name in pages:
         try:
             view(page,state,tab,sub);shot(page,size,name)
         except Exception as ex:errors.append(f"{size}/{name}: {ex}")
+    for code,name in [("k","schedule"),("t","tournaments"),("r","region-rank"),("d","world-rank")]:
+        view(page,state,"liga",lv=code);shot(page,size,"moba-league-"+name)
+    view(page,state,"jadwal")
+    assert page.locator(".cal-week").count()==24
+    shot(page,size,"calendar-all-first-part")
+    page.locator(".cal-grid").evaluate("e=>e.scrollTop=e.scrollHeight")
+    shot(page,size,"calendar-all-later-part")
     view(page,state,"menu","meta")
     for role in range(5):
         click(page,f'.cp-meta-tabs [data-v="{role}"]')
@@ -149,6 +169,12 @@ def management(browser,w,h):
     for k,n in [("s","player-profile"),("r","player-statistics"),("h","player-heroes")]:
         view(page,state,"roster",dt=k);shot(page,size,n)
     view(page,state,"pusat");click(page,'[data-a=pfb]');shot(page,size,"manager-profile")
+    for k,n in [("p","trophies"),("s","stats"),("k","collection"),("o","online")]:
+        click(page,f'.pf nav [data-v={k}]');shot(page,size,"manager-"+n)
+        if k=="p":
+            assert page.locator(".trophy-section").count()==2
+            assert page.locator(".trophy-section").nth(1).locator(".trophy-card").count()>=6
+
     # Save remains the original schema and roster.
     assert page.evaluate("()=>JSON.parse(localStorage['esports-empire-1']).pl.length")>=5
     page.close()
@@ -183,9 +209,10 @@ def moba(browser,w,h):
     check_color(page,"#draft .cl.R",palette[2])
     check_color(page,"#draft .pk",palette[1])
     check_color(page,"#draft .cl.R .pk",palette[1])
+    check_draft_header(page)
     shot(page,size,"draft-manual")
     if page.get_attribute('#auto','aria-pressed')=='false':click(page,'#auto')
-    page.wait_for_selector('#start',timeout=120000);shot(page,size,"draft-auto")
+    page.wait_for_selector('#start',timeout=120000);check_draft_header(page);shot(page,size,"draft-auto")
     click(page,'#start')
     if page.locator('#pln').count():click(page,'#pln [data-pl]');click(page,'#start')
     page.wait_for_selector('#live:not([hidden])');page.wait_for_timeout(1500)
@@ -206,6 +233,7 @@ def moba(browser,w,h):
         check_color(page,"#draft .pk",colors[1])
         check_color(page,"#draft .cl.R .pk",colors[1])
         check_color(page,"#draft .hd .c",colors[0],"borderBottomColor")
+        check_draft_header(page)
         shot(page,size,"tournament-moba-"+k)
         if k in ("mdl","mpl","m"):
             click(page,"#cpt");click(page,"#start")
@@ -217,6 +245,7 @@ def moba(browser,w,h):
        tonton:true,resume:null,skin:{peta:"moba",fx:[1,0],rc:[0,-1]},save:()=>{},end:()=>{}})}""")
     assert page.locator("#st.skn").count()==1
     check_color(page,"#draft .hd .c","#20284f")
+    check_draft_header(page)
     shot(page,size,"tournament-moba-skin")
     page.close()
 
@@ -259,10 +288,36 @@ def royale(browser,w,h):
     shot(page,size,"tournament-royale-skin")
     page.close()
 
+def royale_management(browser,w,h):
+    size=f"{w}x{h}"
+    page=browser.new_page(viewport={"width":w,"height":h})
+    page.on("pageerror",lambda e:errors.append(f"{size} royale-management: {e}"))
+    state=start(page)
+    # Isolated fixture, no purchase or change to any actual player's save.
+    page.evaluate("""s=>{const t=structuredClone(s);t.G.uang=25;window.boot(t)}""",state)
+    click(page,'[data-a=dvb]')
+    for i in (0,3,6,9):click(page,f'[data-a=pbs][data-v="{i}"]')
+    expect(page.locator('[data-a=pbo]')).to_be_enabled()
+    shot(page,size,"royale-selected-players")
+    click(page,'[data-a=pbo]');page.wait_for_timeout(250)
+    if page.locator("#mo").count():click(page,"#mo .go")
+    state=page.evaluate("structuredClone(window.capture())")
+    assert state["G"]["pb"] is not None
+    pages=[("home","","home"),("roster","","squad"),("roster","tr","scouting"),("roster","co","coach"),("roster","lt","training"),("roster","ng","transfer"),
+           ("match","","match"),("menu","","menu"),("menu","taktik","tactics"),("menu","rumah","drop-zones"),("menu","lawan","opponent-scout"),("menu","siar","broadcast-menu"),("menu","harga","awards"),("menu","jalan","roadmap")]
+    for tab,sub,name in pages:
+        view(page,state,tab,sub,dv="b");shot(page,size,"royale-management-"+name)
+    for dt in ("","f","s","r"):
+        view(page,state,"roster",dv="b",dt=dt);shot(page,size,"royale-player-"+(dt or "attributes"))
+    for lq in ("k","t","c","p","r","g","d"):
+        view(page,state,"liga",dv="b",lq=lq);shot(page,size,"royale-league-"+lq)
+    view(page,state,"jadwal",dv="");shot(page,size,"calendar-both-divisions")
+    page.close()
+
 with sync_playwright() as p:
-    browser=p.chromium.launch(args=["--no-sandbox","--allow-file-access-from-files"])
-    for w,h in [(915,411),(640,360)]:
-        for fn in (management,moba,royale):
+    browser=p.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None,args=["--no-sandbox","--allow-file-access-from-files"])
+    for w,h in [(1536,691),(915,411),(640,360)]:
+        for fn in (management,moba,royale,royale_management):
             try:fn(browser,w,h)
             except Exception as ex:errors.append(f"{w}x{h}/{fn.__name__}: {ex}")
     browser.close()
