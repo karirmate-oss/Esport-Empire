@@ -363,3 +363,8 @@ html,body { background:var(--cp-deep); color:var(--cp-ink); }
 /* The secondary CTA uses a complete two-layer diagonal outline. */
 #st #mo .cp-modal-actions button:not(.go) { position:relative; isolation:isolate; background:var(--cp-blue); border:0; }
 #st #mo .cp-modal-actions button:not(.go):before { content:""; position:absolute; inset:2px; background:white; clip-path:var(--cp-angle); z-index:-1; }
+/* The original ::after hit slop extended outside the tiny hero-training
+   control and produced horizontal overflow. Keep the vertical hit slop,
+   use actual button width for the horizontal target. */
+#st #mg .sh .hh2 button[data-a=ltih] { width:26px; min-width:26px; flex-shrink:0; box-sizing:border-box; }
+#st #mg .sh .hh2 button[data-a=ltih]::after { inset:-4px 0; }
