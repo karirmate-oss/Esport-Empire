@@ -14,7 +14,7 @@ def cari(teks, tunggu=40):
     while time.time() < akhir:
         L = dump()
         for t, d, *b in L:
-            if (t or d).strip().startswith(teks): return [int(x) for x in b]
+            if (t or d).strip().casefold().startswith(teks.casefold()): return [int(x) for x in b]
         for t, d, *b in L:  # popup layar penuh bawaan Android, muncul sekali
             if "Esports Empire" in t and "responding" in t: foto("macet"); sys.exit("Game macet")
             if t in ("Got it", "Wait"): a, b1, c, d1 = map(int, b); sh(f"input tap {(a+c)//2} {(b1+d1)//2}")
@@ -44,7 +44,7 @@ tekan("Lanjutkan"); cari("Aman"); foto("setelah-ditutup"); print("simpanan tetap
 tekan("Aman"); time.sleep(1); foto("target-dipilih"); print("target pemilik dipilih: OK")
 tekan("Klub"); time.sleep(3); foto("menu"); tekan("Identitas klub"); time.sleep(3); foto("identitas"); cari("Logo klub")
 # pemilih gambar bawaan Android harus terbuka saat tombol Upload ditekan
-tekan("Upload"); cari("Butuh Customization Pack"); tekan("Lihat di Store"); tekan("Rp19.000"); tekan("Beli (uji)"); time.sleep(1); foto("store-fitur"); sh("input keyevent 4"); time.sleep(1.5); cari("Logo klub"); print("beli Customization Pack (uji): OK")
+tekan("Upload"); cari("Customization Pack"); tekan("Lihat di Store"); tekan("Rp19.000"); tekan("Beli (uji)"); time.sleep(1); foto("store-fitur"); sh("input keyevent 4"); time.sleep(1.5); cari("Logo klub"); print("beli Customization Pack (uji): OK")
 tekan("Upload"); time.sleep(5); foto("pemilih-gambar"); ak = sh("dumpsys activity activities | grep -E 'ResumedActivity|topResumed' | head -3"); print("pemilih gambar:", ak.strip()[:200])
 if PK in ak.split("\n")[0]: sys.exit("Pemilih gambar tidak terbuka")
 sh("input keyevent 4"); time.sleep(3); cari("Logo klub"); print("kembali dari pemilih gambar: OK")
@@ -57,3 +57,4 @@ assert PK not in sh("dumpsys activity activities | grep -m1 -i topResumedActivit
 L = sh("logcat -d").splitlines()  # crash proses lain (mis. UiAutomation milik alat tes) tidak dihitung
 salah = [x for i, x in enumerate(L) if ("FATAL EXCEPTION" in x and any(PK in y for y in L[i:i+4])) or ("chromium" in x and re.search(r"Uncaught|ERROR:CONSOLE", x))]
 print("error:", salah); sys.exit(1 if salah else 0)
+
