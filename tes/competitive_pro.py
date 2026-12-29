@@ -24,7 +24,7 @@ source=(ROOT/"game/app.js").read_text()
 before, sep, after=source.rpartition("\n}")
 assert sep and not after.strip()
 (GAME/"app.js").write_text(before+"""
-window.__cpAudit={TMR,temaT,temaBR,BRCP,LKB,opsiM,opp,lgo,crest,face,tkB,
+window.__cpAudit={TMR,temaT,temaBR,BRCP,LKB,opsiM,opp,lgo,crest,face,tkB,latT0,metaR,mtT,
                   Match,BrUI,get G(){return G},get S(){return S}};
 """+sep+after)
 URL = (GAME / "index.html").as_uri()
@@ -93,14 +93,27 @@ def management(browser,w,h):
     assert page.locator(".ti .tx").get_by_text("COMPETITIVE PRO",exact=True).count()==0
     assert page.locator(".ti .tx").get_by_text("Juragan Esports",exact=True).count()==0
     shot(page,size,"opening")
-    click(page,'[data-a=new]');shot(page,size,"career")
+    click(page,'[data-a=new]')
+    assert page.locator('.lg20 image').evaluate_all("els=>new Set(els.map(e=>e.getAttribute('href').split('_')[1])).size")>=6
+    click(page,'.lg20 [data-v="1"]')
+    assert page.locator('.sw [data-v="3"]').get_attribute("aria-pressed")=="true"
+    click(page,'.lg20 [data-v="0"]')
+    flag=page.locator(".ngb .bdr")
+    assert flag.locator('rect').count()==2 and flag.locator('rect').nth(1).get_attribute("y")=="8"
+    assert abs(flag.evaluate("e=>e.getBoundingClientRect().width/e.getBoundingClientRect().height")-1.5)<.08
+    shot(page,size,"career")
     click(page,'[data-a=rec]');click(page,'[data-a=fill]');shot(page,size,"recruitment")
     click(page,'[data-a=begin]');shot(page,size,"club-hub")
     state=page.evaluate("structuredClone(window.capture())")
     # Actual nav clicks; all original pages remain accessible.
+    assert page.locator(".sh>nav").count()==1
+    expect(page.locator(".cp-back")).to_be_visible()
+    click(page,'.pkm')
+    assert page.locator(".sh>nav").count()==1 and page.locator(".cp-nav [aria-current=page]").count()==1
+    shot(page,size,"home-single-nav")
     click(page,'.cp-nav [data-v=roster]');expect(page.locator('.ro .sc2')).to_be_visible();shot(page,size,"squad")
     click(page,'.cp-nav [data-v=lt]');expect(page.locator('.ql')).to_be_visible();shot(page,size,"training")
-    click(page,'.cp-nav [data-v=jadwal]');expect(page.locator('.kal')).to_be_visible();shot(page,size,"calendar")
+    click(page,'.cp-nav [data-v=pusat]');click(page,'.cp-nav [data-v=jadwal]');expect(page.locator('.kal')).to_be_visible();shot(page,size,"calendar")
     click(page,'.cp-nav [data-v=klub]');expect(page.locator('.qi')).to_be_visible();shot(page,size,"club-settings")
     click(page,'[data-a=ugb][data-v=logo]');expect(page.locator('.cp-dialog')).to_be_visible();shot(page,size,"customization-popup")
     click(page,'.cp-close');expect(page.locator('#mo')).to_have_count(0)
@@ -118,12 +131,21 @@ def management(browser,w,h):
     click(page,'[data-a=tkx]')
     pages=[("home","","moba-home"),("roster","tr","scouting"),("roster","co","coach"),("roster","ak","academy"),("roster","ng","transfer"),
            ("liga","","league"),("match","","match-prep"),("menu","taktik","tactics"),("menu","kas","finance"),("menu","sponsor","sponsor"),
-           ("menu","fasilitas","facilities"),("menu","inv","inventory"),("menu","gear","equipment"),("menu","hero","hero-catalog"),
+           ("menu","fasilitas","facilities"),("menu","inv","inventory"),("menu","gear","equipment"),("menu","hero","hero-catalog"),("menu","meta","meta-hero"),
            ("menu","trofi","trophies"),("menu","riwayat","history"),("menu","pemilik","owner"),("menu","panduan","roadmap")]
     for tab,sub,name in pages:
         try:
             view(page,state,tab,sub);shot(page,size,name)
         except Exception as ex:errors.append(f"{size}/{name}: {ex}")
+    view(page,state,"menu","meta")
+    for role in range(5):
+        click(page,f'.cp-meta-tabs [data-v="{role}"]')
+        expected=page.evaluate("""r=>{const {metaR,mtT}=window.__cpAudit;return ["S","A","C","D"].map(t=>metaR(r,v=>mtT(v)?.[0]===t).length)}""",role)
+        assert page.locator(".cp-meta-tier").evaluate_all("es=>es.map(e=>e.querySelectorAll('.cp-meta-hero').length)")==expected
+        shot(page,size,"meta-role-"+str(role))
+    view(page,state,"home")
+    click(page,'.cp-back');expect(page.locator('.pkm')).to_be_visible()
+    click(page,'.cp-back');expect(page.locator('.cp-title')).to_be_visible()
     for k,n in [("s","player-profile"),("r","player-statistics"),("h","player-heroes")]:
         view(page,state,"roster",dt=k);shot(page,size,n)
     view(page,state,"pusat");click(page,'[data-a=pfb]');shot(page,size,"manager-profile")
@@ -145,10 +167,22 @@ def moba(browser,w,h):
     shot(page,size,"opening-continue")
     click(page,'[data-a=cont]')
     if page.locator('.pkm').count():click(page,'.pkm')
-    click(page,'[data-a=mulai]');click(page,'.rl [data-v=match]');click(page,'[data-a=play]')
+    click(page,'[data-a=mulai]')
+    expect(page.locator(".cp-event-card .lbg")).to_be_visible()
+    assert page.locator(".cp-event-card .lbg").evaluate("e=>getComputedStyle(e).backgroundImage.includes('lt')")
+    shot(page,size,"active-tournament-home")
+    click(page,'.cp-nav [data-v=match]')
+    assert page.locator(".cmp .ch2>div b").first.evaluate("e=>getComputedStyle(e).color")=="rgb(255, 255, 255)"
+    shot(page,size,"active-match-prep")
+    click(page,'[data-a=play]')
     expect(page.locator('#draft')).to_be_visible()
     palette=page.evaluate("window.__cpAudit.temaT()")
     check_color(page,"#draft .hd .c",palette[1])
+    check_color(page,"#draft .bn",palette[1])
+    check_color(page,"#draft .cl",palette[2])
+    check_color(page,"#draft .cl.R",palette[2])
+    check_color(page,"#draft .pk",palette[1])
+    check_color(page,"#draft .cl.R .pk",palette[1])
     shot(page,size,"draft-manual")
     if page.get_attribute('#auto','aria-pressed')=='false':click(page,'#auto')
     page.wait_for_selector('#start',timeout=120000);shot(page,size,"draft-auto")
@@ -166,6 +200,11 @@ def moba(browser,w,h):
            tonton:true,resume:null,skin:{peta:0,fx:[0,0],rc:[-1,-1]},save:()=>{},end:()=>{}})}""",k)
         expect(page.locator("#draft")).to_be_visible()
         check_color(page,"#draft .hd .c",colors[1])
+        check_color(page,"#draft .bn",colors[1])
+        check_color(page,"#draft .cl",colors[2])
+        check_color(page,"#draft .cl.R",colors[2])
+        check_color(page,"#draft .pk",colors[1])
+        check_color(page,"#draft .cl.R .pk",colors[1])
         check_color(page,"#draft .hd .c",colors[0],"borderBottomColor")
         shot(page,size,"tournament-moba-"+k)
         if k in ("mdl","mpl","m"):
