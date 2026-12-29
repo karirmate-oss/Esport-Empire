@@ -766,3 +766,10 @@ html,body { background:var(--cp-deep); color:var(--cp-ink); }
   background:radial-gradient(90% 90% at 50% 0,#ffffff15,transparent 65%),
     linear-gradient(180deg,var(--pl1,#082774),var(--pl2,#071D54));
 }
+
+/* Audit 2026-12-29: keep player names and market prices legible on landscape. */
+#st #mg .rcp .rc .cd { min-width:0; overflow:hidden; }
+#st #mg .rcp .rc .cd .inf { min-width:0; flex:1 1 auto; }
+#st #mg .rcp .rc .cd .inf .n { display:block; max-width:100%; overflow-wrap:anywhere; white-space:normal; line-height:1.15; }
+#st #mg .rcp .rc .cd .pr1 { white-space:nowrap; font-variant-numeric:tabular-nums; }
+#st #mg .rcp .rc .cd .inf .sm { color:#435574!important; }
