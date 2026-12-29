@@ -43,6 +43,15 @@ def shot(page, size, name):
     if result["theme"].upper()!="#1649D8":errors.append(f"{name}: missing theme")
     print(size,name,json.dumps(result),flush=True)
 
+def check_color(page, selector, expected, prop="backgroundColor"):
+    got=page.evaluate("""([sel, color, prop])=>{
+       const el=document.querySelector(sel);
+       const c=document.createElement("span");c.style.color=color;document.body.append(c);
+       const expected=getComputedStyle(c).color;c.remove();
+       return {actual:el?getComputedStyle(el)[prop]:null,expected};
+    }""",[selector,expected,prop])
+    assert got["actual"]==got["expected"], f"{selector}: expected {expected}, got {got['actual']}"
+
 def view(page, state, tab, sub="", **extra):
     page.evaluate("""([state,tab,sub,extra])=>{
       const s=structuredClone(state); Object.assign(s.S,{v:'shell',dv:'',tab,sub,sel:null},extra);
@@ -63,7 +72,11 @@ def management(browser,w,h):
     page.set_default_timeout(12000)
     page.on("pageerror",lambda e:errors.append(f"{size}: {e}"))
     page.add_init_script(INIT)
-    page.goto(URL,wait_until="load");shot(page,size,"opening")
+    page.goto(URL,wait_until="load")
+    assert page.locator(".cp-title").inner_text().replace("\n"," ").strip()=="ESPORTS EMPIRE"
+    assert page.locator(".ti .tx").get_by_text("COMPETITIVE PRO",exact=True).count()==0
+    assert page.locator(".ti .tx").get_by_text("Juragan Esports",exact=True).count()==0
+    shot(page,size,"opening")
     click(page,'[data-a=new]');shot(page,size,"career")
     click(page,'[data-a=rec]');click(page,'[data-a=fill]');shot(page,size,"recruitment")
     click(page,'[data-a=begin]');shot(page,size,"club-hub")
@@ -110,16 +123,40 @@ def moba(browser,w,h):
     # Same local test fixture used by tes/kill_layar.py.
     page.evaluate("""()=>{const k='esports-empire-1',G=JSON.parse(localStorage[k]);
       G.wk=7;G.reg.micc=1;delete G.kj;G.tier=0;G.free=1;G.lok=[];delete G.dn.micc;localStorage[k]=JSON.stringify(G)}""")
-    page.reload();click(page,'[data-a=cont]')
+    page.reload()
+    saved=page.evaluate("JSON.parse(localStorage['esports-empire-1']).name")
+    assert page.locator('[data-a=cont] small').inner_text()==saved
+    shot(page,size,"opening-continue")
+    click(page,'[data-a=cont]')
     if page.locator('.pkm').count():click(page,'.pkm')
     click(page,'[data-a=mulai]');click(page,'.rl [data-v=match]');click(page,'[data-a=play]')
-    expect(page.locator('#draft')).to_be_visible();shot(page,size,"draft-manual")
+    expect(page.locator('#draft')).to_be_visible()
+    palette=page.evaluate("temaT()")
+    check_color(page,"#draft .hd .c",palette[1])
+    shot(page,size,"draft-manual")
     if page.get_attribute('#auto','aria-pressed')=='false':click(page,'#auto')
     page.wait_for_selector('#start',timeout=120000);shot(page,size,"draft-auto")
     click(page,'#start')
     if page.locator('#pln').count():click(page,'#pln [data-pl]');click(page,'#start')
     page.wait_for_selector('#live:not([hidden])');page.wait_for_timeout(1500)
     shot(page,size,"moba-live");assert page.locator('#cv').count()==1
+    check_color(page,"#live #h1 .pmc",palette[0])
+    # Reuse the exact real draft renderer and test each stored tournament palette.
+    themes=page.evaluate("TMR")
+    assert len(themes)==29
+    for k,colors in themes.items():
+        if w<900 and k not in ("micc","mdl","mpl","msc","m","l2"):continue
+        page.evaluate("""k=>Match.start({...opsiM(opp()),tema:TMR[k],logo:lgo(k),
+           tonton:true,resume:null,skin:{peta:0,fx:[0,0],rc:[-1,-1]},save:()=>{},end:()=>{}})""",k)
+        expect(page.locator("#draft")).to_be_visible()
+        check_color(page,"#draft .hd .c",colors[1])
+        check_color(page,"#draft .hd .c",colors[0],"borderBottomColor")
+        shot(page,size,"tournament-moba-"+k)
+    # A paid skin must still set its actual match renderer/class.
+    page.evaluate("""()=>Match.start({...opsiM(opp()),tema:TMR.m,logo:lgo("m"),
+       tonton:true,resume:null,skin:{peta:"moba",fx:[1,0],rc:[0,-1]},save:()=>{},end:()=>{}})""")
+    assert page.locator("#st.skn").count()==1
+    shot(page,size,"tournament-moba-skin")
     page.close()
 
 def royale(browser,w,h):
@@ -131,6 +168,29 @@ def royale(browser,w,h):
     click(page,'[data-a=pbc]');shot(page,size,"royale-prepare")
     click(page,'[data-a=bmu]');page.wait_for_selector('#brl');page.wait_for_timeout(1500)
     shot(page,size,"royale-live");assert page.locator('#brl canvas').count()>=1
+    check_color(page,"#brl .bl1",page.evaluate("temaBR(null)[2]"))
+    # Test all existing leagues and local cups without changing any saved careers.
+    themes=page.evaluate("""()=>[...Object.keys(BRCP).map(k=>[k,k==="kl"?{kl:1}:{lq:k}]),
+        ...LKB.map((t,i)=>["lok"+i,{n:t[0],s:t[1]}])]""")
+    assert len(themes)==16
+    for k,event in themes:
+        if w<900 and k not in ("kl","1","2","4","6","lok3"):continue
+        colors=page.evaluate("e=>temaBR(e)",event)
+        page.evaluate("""([e,k])=>{const b=S.brs,C=b.T;BrUI.start({
+          tema:temaBR(e),judul:e.n||"Tournament "+k,seed:b.sd,mp:b.mp,
+          T:C.map((t,i)=>i?t:{...t,pl:G.br.pl,gaya:G.br.gy,tk:tkB(),turun:b.tm}),
+          crest:i=>C[i].me?crest(G.logo,G.col):crest(C[i].l,C[i].c),face:p=>face(p),end:()=>{},
+          skin:{peta:0,fx:0}})}""",[event,k])
+        check_color(page,"#brl .bl1",colors[2])
+        check_color(page,"#brl .bpl",colors[1])
+        shot(page,size,"tournament-royale-"+k)
+    page.evaluate("""()=>{const b=S.brs,C=b.T;BrUI.start({
+        tema:temaBR({lq:1}),judul:"Skin Royale",seed:b.sd,mp:b.mp,T:C,
+        crest:i=>C[i].me?crest(G.logo,G.col):crest(C[i].l,C[i].c),face:p=>face(p),end:()=>{},
+        skin:{peta:"royale",fx:1}})}""")
+    assert page.locator("#brl.skx").count()==1
+    check_color(page,"#brl .bl1","#0b1424")
+    shot(page,size,"tournament-royale-skin")
     page.close()
 
 with sync_playwright() as p:
