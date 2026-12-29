@@ -522,3 +522,247 @@ html,body { background:var(--cp-deep); color:var(--cp-ink); }
 #st #draft .ln button:not([aria-pressed=true]) {background:var(--tp,var(--cp-navy));color:white;border-color:var(--tb,var(--cp-blue))}
 #st #draft .ln button[aria-pressed=true] {background:var(--ta,#a4c3ff);color:var(--td,var(--cp-deep));border:1px solid var(--tb,var(--cp-blue))}
 #st #draft .hr.sel,#st #draft .hr.rec {box-shadow:0 0 0 2px var(--ta,#a4c3ff)!important}
+
+/* Soft-surface and full-bleed tournament card refinement — 2026-12-29.
+   Preserve competition palettes, original event artwork, purchases and controls. */
+:root {
+  --cp-white:#E9EDF4;
+  --cp-paper:#F3F5F9;
+  --cp-soft:#DFE6F0;
+  --cp-line:#BBC7D9;
+}
+#st #mg .sh {background:#E9EDF4!important}
+#st #mg .sh .ct2 {background:linear-gradient(145deg,#E6EBF3,#EDF0F6 65%,#E2E8F2)}
+#st #mg .sh :is(.bxx,.sc2,.pwj,.pwu,.pwk,.qks,.nvk,.jlc,.pc,.trt,.trf>div,.jlw>div,.dsg,.qf,.qlc,.ivd,.pbi) {
+  background:#F1F4F8!important;
+  border-color:#C3CEDD!important;
+}
+#st #mg .sh :is(.tabs,.seg,.mnx,.ivk,.pbk2) {background:#E3E9F2}
+#st #mg .sh :is(.tabs,.seg,.mnx,.dsg,.ivk,.pbk2) button:not([aria-pressed=true]) {background:#EDF1F7}
+#st #mg .sh .cp-meta-hero {background:#EDF1F7}
+#st #mg .sh .hm .nx.nxb {
+  position:relative;
+  overflow:hidden;
+  background:var(--td,var(--cp-deep))!important;
+  isolation:isolate;
+}
+#st #mg .sh .hm .nx.nxb>.lbg {
+  display:block!important;
+  position:absolute!important;
+  inset:0!important;
+  width:100%;
+  height:100%;
+  background-position:center center!important;
+  background-size:cover!important;
+  opacity:1!important;
+  filter:none!important;
+  z-index:0;
+}
+#st #mg .sh .hm .nx.nxb:after {
+  display:block!important;
+  position:absolute;
+  inset:0;
+  z-index:0;
+  background:linear-gradient(180deg,rgba(5,12,30,.32),rgba(5,12,30,.10) 35%,rgba(5,12,30,.48) 75%,rgba(5,12,30,.72))!important;
+  pointer-events:none;
+}
+#st #mg .sh .hm .nx.nxb>:not(.lbg) {position:relative;z-index:1}
+#st #mg .sh .hm .nx.nxb .nf {
+  background:rgba(9,20,43,.78)!important;
+  color:#F2F5FA!important;
+  border-top:1px solid rgba(255,255,255,.22);
+}
+#st #mg .sh .hm .nx.nxb .nf :is(span,p,small,b) {color:#F2F5FA!important}
+#st #mg .sh .hm .nx.nxb .nf .go {color:white!important}
+
+/* Clubhouse and tournament identity — keep TMR/BRCP as the only palette source.
+   Management surfaces stay softly lit; event overlays and HUD use the active cup.
+   Art, semantic team colours, purchased match skins and game canvases are untouched. */
+:root {
+  --cp-white:#DDE4EE;
+  --cp-paper:#EDF1F7;
+  --cp-soft:#DCE5EF;
+  --cp-line:#B5C4D6;
+}
+#st #mg .sh .ct2 {
+  background:linear-gradient(120deg,#E2E9F2D9,#C9D6E6C9),url(g/pusat.webp) center/cover;
+}
+#st #mg .pf.sk-toko {
+  background:linear-gradient(120deg,#E2E9F2DB,#CAD6E4C9),url(g/pusat.webp) center/cover!important;
+}
+#st #mg .sh .ct2:is(.cp-cup,.tmu) {
+  background:linear-gradient(120deg,
+    color-mix(in srgb,var(--tp,#082774) 27%,#E3EAF2) 0%,
+    color-mix(in srgb,var(--td,#071D54) 15%,#DCE4EE) 100%),
+    var(--cp-cup-art,url(g/pusat.webp)) center/cover;
+}
+#st #mg .sh .ct2:is(.cp-cup,.tmu)[style*="--cp-cup-art"] {
+  background:linear-gradient(115deg,
+    color-mix(in srgb,var(--td,#071D54) 85%,transparent),
+    color-mix(in srgb,var(--tp,#082774) 72%,transparent)),
+    var(--cp-cup-art) center/cover;
+}
+#st #mg .sh .ct2:is(.cp-cup,.tmu) :is(.bxx,.sc2,.pc,.pbi,.qks) {
+  background:color-mix(in srgb,var(--tp,#082774) 11%,#E8EEF5)!important;
+  border-color:color-mix(in srgb,var(--tb,#1649D8) 30%,#BAC7D7)!important;
+}
+#st #mg .sh .ct2:is(.cp-cup,.tmu) .hh h2 {
+  background:var(--tp,#082774);
+  color:#F7F9FC;
+  box-shadow:inset 3px 0 0 var(--ta,#A4C3FF);
+}
+#st #mg .sh .ct2:is(.cp-cup,.tmu) .tr button:not(:disabled),
+#st #mg .sh .ct2:is(.cp-cup,.tmu) .rnb:not(:disabled):not([aria-pressed=true]),
+#st #mg .sh .ct2:is(.cp-cup,.tmu) .srn {
+  background:color-mix(in srgb,var(--tp,#082774) 17%,#E7EDF4);
+  color:#182B43;
+  border-color:color-mix(in srgb,var(--tb,#1649D8) 24%,#B8C5D5);
+}
+#st #mg .sh .ct2:is(.cp-cup,.tmu) .rnb[aria-pressed=true]:not(:disabled) {
+  background:color-mix(in srgb,var(--tb,#1649D8) 65%,var(--td,#071D54))!important;
+  color:white;
+  border-color:var(--tb,#1649D8);
+}
+#st #mg .sh .ct2:is(.cp-cup,.tmu) .li:nth-child(even) {
+  background:color-mix(in srgb,var(--tp,#082774) 16%,#E8EEF5);
+  border-radius:2px;
+}
+
+/* One full-bleed treatment for home, local Royale and Royale league match cards. */
+#st #mg .sh .ct2 .nx.nxb.cp-event-card {
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+  background:var(--td,#071D54)!important;
+  border:1px solid color-mix(in srgb,var(--ta,#A4C3FF) 35%,var(--td,#071D54))!important;
+  color:white;
+}
+#st #mg .sh .ct2 .nx.nxb.cp-event-card>.lbg {
+  display:block!important;
+  position:absolute!important;
+  inset:0!important;
+  width:100%;
+  height:100%;
+  background-size:cover!important;
+  background-position:center center!important;
+  opacity:1!important;
+  filter:none!important;
+  z-index:0;
+}
+#st #mg .sh .ct2 .nx.nxb.cp-event-card.pbn>.lbg {
+  background-position:center 24%!important;
+}
+#st #mg .sh .ct2 .nx.nxb.cp-event-card::after {
+  content:"";
+  display:block!important;
+  position:absolute;
+  inset:0;
+  width:auto;
+  height:auto;
+  transform:none;
+  opacity:1;
+  z-index:0;
+  pointer-events:none;
+  background:linear-gradient(90deg,
+    color-mix(in srgb,var(--td,#071D54) 62%,transparent),
+    color-mix(in srgb,var(--td,#071D54) 22%,transparent) 50%,
+    color-mix(in srgb,var(--td,#071D54) 60%,transparent)),
+    linear-gradient(0deg,color-mix(in srgb,var(--td,#071D54) 72%,transparent),transparent 60%)!important;
+}
+#st #mg .sh .ct2 .nx.nxb.cp-event-card>:not(.lbg) {position:relative;z-index:1}
+#st #mg .sh .ct2 .nx.nxb.cp-event-card .nh {
+  background:color-mix(in srgb,var(--tp,#082774) 91%,transparent)!important;
+  color:white;
+  border-bottom:2px solid var(--ta,#A4C3FF);
+}
+#st #mg .sh .ct2 .nx.nxb.cp-event-card .nf {
+  background:color-mix(in srgb,var(--td,#071D54) 87%,transparent)!important;
+  color:#F4F7FA!important;
+  border-top:1px solid color-mix(in srgb,var(--ta,#A4C3FF) 35%,transparent);
+}
+#st #mg .sh .ct2 .nx.nxb.cp-event-card :is(.nd,.v,.nh,.nf) :is(b,p,small,span) {
+  color:#F4F7FA;
+  text-shadow:0 1px 3px #0006;
+}
+#st #mg .sh .ct2 .nx.nxb.cp-event-card .stp .on:before {background:var(--ta,#A4C3FF)}
+#st #mg .sh .ct2 .nx.nxb.cp-event-card .v::after {
+  background:var(--tp,#082774);
+  border:1px solid var(--ta,#A4C3FF);
+}
+#st #mg .sh .ct2 .nx.nxb.cp-event-card .pbr3>div {
+  background:color-mix(in srgb,var(--td,#071D54) 78%,transparent);
+  border:1px solid color-mix(in srgb,var(--ta,#A4C3FF) 27%,transparent);
+  color:#F4F7FA;
+}
+#st #mg .sh .ct2 .nx.nxb.cp-event-card .pbr3>div.on {
+  border-color:var(--ta,#A4C3FF);
+  background:color-mix(in srgb,var(--tp,#082774) 88%,transparent);
+}
+#st #mg .sh .ct2 .nx.nxb.cp-event-card :is(.pbr3 small,p.sm) {color:#F0F3F7!important}
+#st #mg .sh .ct2 .pbo1[style] {
+  background:color-mix(in srgb,var(--td,#071D54) 92%,transparent)!important;
+  border-left:3px solid var(--ta,#A4C3FF);
+}
+#st #mg .sh .ct2 :is(.nx.nxb.cp-event-card,.pbo1[style]) button.go:not(:disabled),
+#st #mg .sh .ct2:is(.cp-cup,.tmu) button.go:not(:disabled) {
+  background:color-mix(in srgb,var(--tb,#1649D8) 62%,var(--td,#071D54))!important;
+  border-color:var(--ta,#A4C3FF)!important;
+  color:white!important;
+}
+#st #mg .sh .ct2 .nx.nxb.cp-event-card.pbn>button.go {
+  min-width:0;
+  max-width:100%;
+  margin-top:auto;
+}
+#st #mg .sh .ct2.cp-cup .pbt p.me {
+  background:color-mix(in srgb,var(--tp,#082774) 21%,#E8EEF5);
+  border-left:3px solid var(--tb,#1649D8);
+  color:#182B43;
+}
+
+/* MOBA broadcast: neutral tournament chrome, semantic markers for opposing teams.
+   The existing skin override on #st remains authoritative when a skin is selected. */
+#st #live #h1 .t,#st #live #h1 .t.R {
+  background:var(--tp,#082774)!important;
+  border-bottom:3px solid #75ADFF;
+  color:white;
+}
+#st #live #h1 .t.R {border-bottom-color:#FF8895}
+#st #live .sd,#st #live .sd.R {
+  background:var(--td,#071D54)!important;
+}
+#st #live :is(.pl,.plr),#st #live .sd.R :is(.pl,.plr) {
+  background:color-mix(in srgb,var(--tp,#082774) 91%,var(--td,#071D54))!important;
+  border-color:#75ADFF8C!important;
+}
+#st #live .sd.R :is(.pl,.plr) {border-color:#FF88958C!important}
+#st #live .plr[aria-pressed=true],#st #live .sd.R .plr[aria-pressed=true] {
+  background:color-mix(in srgb,var(--tp,#082774) 70%,var(--tb,#1649D8))!important;
+  border-color:var(--ta,#A4C3FF)!important;
+}
+#st #live .ct button[aria-pressed=true] small {color:white}
+#st #end :is(.et,.rs) {
+  background:color-mix(in srgb,var(--tp,#082774) 10%,#E8EEF5);
+}
+
+/* Royale broadcast: tournament tokens supplied inline by BrUI.start.
+   Do not override the Alien Invasion HUD class or canvas, map and effects. */
+#st #brl:not(.skx) {background:var(--pl2,#071D54)}
+#st #brl:not(.skx) .bl1,#st #brl:not(.skx) .br1 {
+  background:linear-gradient(165deg,var(--pl1,#082774),var(--pl2,#071D54))!important;
+}
+#st #brl:not(.skx) .bpl:not(.k) {
+  background:color-mix(in srgb,var(--pl1,#082774) 89%,var(--pl2,#071D54))!important;
+}
+#st #brl:not(.skx) .bpl.k {background:#3A2830!important}
+#st #brl:not(.skx) .bt1 small,#st #brl:not(.skx) #b_zn s {
+  color:color-mix(in srgb,var(--ak,#A4C3FF) 60%,white);
+}
+#st #brl:not(.skx) #b_nt>div {
+  background:linear-gradient(90deg,transparent,
+    color-mix(in srgb,var(--pl1,#082774) 91%,transparent) 24% 76%,transparent);
+}
+#st #brl:not(.skx) .dok::after {
+  background:radial-gradient(90% 90% at 50% 0,#ffffff15,transparent 65%),
+    linear-gradient(180deg,var(--pl1,#082774),var(--pl2,#071D54));
+}
