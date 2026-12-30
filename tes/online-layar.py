@@ -17,6 +17,18 @@ def expect(selector,page,value=None):
     loc.wait_for(state="visible",timeout=12000)
     if value is not None: assert value.casefold() in loc.inner_text().casefold(), (selector,loc.inner_text(),value)
     return loc
+def assert_live_layout(page):
+    """Tactical map stays inside its own grid, never above score/status HUD."""
+    e=page.locator('.oa-moba-map, .oa-br-map').first
+    e.wait_for(state="visible")
+    m=e.bounding_box(); layout=page.locator('.oa-live-layout').bounding_box()
+    assert m and layout
+    assert m["y"] >= layout["y"]-1, ("map overlaps previous HUD",m,layout)
+    assert m["y"]+m["height"] <= layout["y"]+layout["height"]+1, ("map overflows layout",m,layout)
+    assert abs(m["width"]-m["height"]) <= 2, ("map is distorted",m)
+    stats=page.locator('.oa-live-stats').bounding_box()
+    assert m["x"]+m["width"] <= stats["x"]+1, ("map overlaps statistics",m,stats)
+
 def api(method,path,token=None,data=None):
     req=urllib.request.Request(SERVER+path,method=method,data=json.dumps(data).encode() if data is not None else None,
         headers={"content-type":"application/json",**({"authorization":"Bearer "+token} if token else {})})
@@ -91,7 +103,12 @@ with sync_playwright() as pw:
     api("POST","/__test/advance",data={"ms":143000})
     a.locator('.oa-header [data-oa=refresh]').click();idle(a)
     expect('.oa-live-status',a,"LIVE MATCH")
+    assert_live_layout(a)
     save(a,"10-live-moba")
+    b.locator('.oa-header [data-oa=refresh]').click();idle(b)
+    expect('.oa-live-status',b,"LIVE MATCH")
+    assert_live_layout(b)
+    save(b,"10b-live-moba-small")
     api("POST","/__test/advance",data={"ms":3600000})
     a.locator('.oa-header [data-oa=refresh]').click();idle(a)
     expect('.oa-result-row',a)
@@ -99,6 +116,7 @@ with sync_playwright() as pw:
     save(a,"11-result")
     a.locator('[data-oa=replay]').click();idle(a)
     expect('.oa-replay-nav',a)
+    assert_live_layout(a)
     save(a,"12-replay")
     a.locator('[data-oa=replayFrame]').last.click();idle(a)
     a.locator('.oa-header [data-oa=back]').click()
