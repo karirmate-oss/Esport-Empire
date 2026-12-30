@@ -37,6 +37,7 @@ const OnlineArena = (() => {
   let session = "", published = "", publishing = null, lastBackground = 0, badge = 0;
   let page = "home", div = "m", data = null, room = null, viewedProfile = null, history = [], historyAccount = null;
   let lastPoll=0,replay=null,replayMatch=0,replayFrame=0;
+  let pollJob=null,epoch=0,rendered="",draftSelection="",draftKey="",draftRole=-1,draftAuto=false,autoAttempt="";
   let waiting = false, connected = false, error = "", notice = "", inviteTarget = null, previous = "leaderboard";
   const alive = () => root?.isConnected;
   const setBadge = n => {
@@ -90,13 +91,33 @@ const OnlineArena = (() => {
     if(page==="history") await readHistory();
     if(page==="profile" && viewedProfile) viewedProfile=await request("GET","profile?id="+viewedProfile.id);
   };
-  async function run(fn, {quiet=false}={}) {
+  async function run(fn) {
     if(waiting || !alive()) return;
-    waiting=true;
-    if(!quiet){error="";render();}
+    ++epoch;waiting=true;error="";render();
     try {await fn();connected=true;error="";}
     catch(e){ connected = !["jaringan","belum_masuk","server","tidak_ada"].includes(e.kode);error=errors[e.kode]||"Permintaan gagal. Coba lagi."; }
-    finally {waiting=false;if(alive())render();}
+    finally {waiting=false;if(alive()){render();maybeAuto();}}
+  }
+  // Polling is read-only and never owns the user-input lock. Discard responses
+  // started before a command, page change or remount (even at the same stage).
+  async function poll(){
+    if(pollJob||waiting||!alive())return;
+    const token={root,epoch,page,id:room?.id,account:Akun.nama()};pollJob=token;
+    const valid=()=>alive()&&root===token.root&&epoch===token.epoch&&page===token.page&&Akun.nama()===token.account;
+    try{
+      if(token.page==="room"&&token.id){
+        const next=await request("GET","room?id="+encodeURIComponent(token.id));
+        if(!valid())return;
+        room=next;
+      }else{
+        const next=await request("GET","state");
+        if(!valid())return;
+        if(root.querySelector("input:focus"))return;
+        data=next;setBadge(next.undangan.length);
+      }
+      connected=true;render();maybeAuto();
+    }catch(e){if(valid()){connected=![ "jaringan","belum_masuk","server","tidak_ada"].includes(e.kode);render()}}
+    finally{if(pollJob===token)pollJob=null}
   }
   const selectDiv = () => '<div class="oa-tabs" aria-label="Divisi"><button data-oa="div" data-value="m" aria-pressed="'+(div==="m")+'">MOBA</button><button data-oa="div" data-value="b" aria-pressed="'+(div==="b")+'">ROYALE</button></div>';
   const subhead = (title, extra="") => '<div class="oa-subhead"><h2>'+esc(title)+'</h2>'+extra+'</div>';
@@ -136,14 +157,38 @@ const OnlineArena = (() => {
   const inbox = () => subhead("Undangan Scrim",btn("Refresh","refresh"))+
     (data?.undangan?.length?'<div class="oa-event-list">'+data.undangan.map(i=>'<article class="oa-event"><div class="oa-event-copy"><strong>'+esc(i.pengirim)+'</strong><small>'+esc(i.nama)+' · '+names[i.divisi]+'</small></div>'+btn("Tolak","reject",i.event)+btn("Terima","accept",i.event,true)+'</article>').join("")+'</div>':empty("Tidak ada undangan baru."));
   const actionLabels={seimbang:"Seimbang",serbu:"Serbu",objektif:"Ambil Objektif",bertahan:"Bertahan",split:"Split Push",zona:"Rotasi Zona",mundur:"Mundur",utara:"Utara",timur:"Timur",selatan:"Selatan",barat:"Barat",tengah:"Tengah"};
-  const heroTile=(h,actionable=false,selected=false)=>'<button type="button" class="oa-hero'+(selected?' oa-selected':'')+'"'+(actionable?' data-oa="command" data-value="'+esc(h)+'"':' disabled')+'><div class="oa-hero-face"><span>'+esc(h.slice(0,2).toUpperCase())+'</span><img src="h/'+esc(h.toLowerCase())+'_ikon.webp" alt="" onerror="this.remove()"></div><small>'+esc(h)+'</small></button>';
+  const roles=["EXP","Jungle","Mid","Gold","Roam"];
+  const roleOf=(l,h)=>l.heroRoles?.[h]??(typeof Sys!=="undefined"?Sys.H[h]?.role:undefined);
+  const heroArt=(h,big=false)=>typeof Match!=="undefined"&&Match.HR?.includes(h)?Match.pic(Match.HR.indexOf(h),"oa-art",big):'<span>'+esc(h.slice(0,2).toUpperCase())+'</span><img src="h/'+esc(h.toLowerCase())+'_'+(big?'kartu':'ikon')+'.webp" alt="" onerror="this.remove()">';
+  const heroTile=(h,actionable=false,selected=false,recommended=false)=>'<button type="button" title="'+esc(h)+'" class="oa-hero'+(selected?' oa-selected':'')+(recommended?' oa-recommended':'')+'"'+(actionable?' data-oa="heroSelect" data-value="'+esc(h)+'" aria-pressed="'+selected+'"':' disabled')+'><div class="oa-hero-face">'+heroArt(h)+'</div><small>'+esc(h)+'</small>'+(recommended?'<i>Saran</i>':'')+'</button>';
   const countdown=l=>Math.max(0,Math.ceil((l.deadline-l.now)/1000));
-  const phaseLabel=l=>({draft:l.draft<2?"BAN HERO":"PILIH HERO",prep:"PILIH AREA TURUN",match:"LIVE MATCH",break:"JEDA PERTANDINGAN"}[l.phase]||"PERTANDINGAN");
+  const banPhase=l=>l.draftAction?l.draftAction==="ban":l.draft<2;
+  const phaseLabel=l=>({draft:banPhase(l)?"BAN HERO":"PILIH HERO",prep:"PILIH AREA TURUN",match:"LIVE MATCH",break:"JEDA PERTANDINGAN"}[l.phase]||"PERTANDINGAN");
   const feedView=l=>'<section class="oa-live-feed"><h3>LOG PERTANDINGAN</h3>'+((l.feed||[]).slice().reverse().map(f=>'<p>'+esc(f.text)+'</p>').join(""))+'</section>';
   const tacticButtons=l=>'<div class="oa-tactics">'+l.options.map(x=>'<button type="button" class="oa-btn'+(l.selected===x?' oa-active':'')+'" data-oa="command" data-value="'+esc(x)+'">'+esc(actionLabels[x]||x)+'</button>').join("")+'</div>';
   const matchHeader=(l,p)=>'<div class="oa-broadcast"><div class="oa-side-blue"><b>'+esc(l.teams[p.keys[0]].name)+'</b><small>'+p.score[0].kills+' kill · '+num(p.score[0].gold)+' G</small></div><div class="oa-series"><strong>'+p.wins[0]+' : '+p.wins[1]+'</strong><small>GAME '+p.game+'</small></div><div class="oa-side-red"><b>'+esc(l.teams[p.keys[1]].name)+'</b><small>'+p.score[1].kills+' kill · '+num(p.score[1].gold)+' G</small></div></div>';
-  const draftScreen=(l,p)=>matchHeader(l,p)+'<div class="oa-draft-board">'+p.keys.map((k,i)=>'<section class="oa-draft-side oa-draft-'+i+'"><h3>'+esc(l.teams[k].name)+'</h3><div class="oa-picks">'+Array.from({length:5},(_,n)=>p.picks[i][n]?heroTile(p.picks[i][n]):'<div class="oa-pick-slot">'+["EXP","JNG","MID","GOLD","ROAM"][n]+'</div>').join("")+'</div></section>').join("")+'</div><div class="oa-draft-ban"><b>Ban:</b> '+esc(p.bans.join(" · ")||"—")+'</div>'+
-    (l.options.length?'<div class="oa-live-action"><strong>'+(!l.selected?(l.draft<2?"Pilih hero yang akan diban.":"Pilih hero untuk posisi aktif."):"Pilihan: "+esc(l.selected))+'</strong><div class="oa-hero-array">'+l.options.map(h=>heroTile(h,true,l.selected===h)).join("")+'</div></div>':'<div class="oa-live-action">'+(p.gameOver?"Menunggu seri lain selesai.":'Menunggu pilihan '+esc(l.teams[p.turn]?.name||"lawan")+'.')+'</div>');
+  const draftContext=l=>{
+    const key=room.id+":"+l.stage;
+    if(draftKey!==key){draftKey=key;draftSelection="";draftRole=-1}
+    if(draftSelection&&!l.options.includes(draftSelection))draftSelection="";
+    return draftSelection||l.selected||"";
+  };
+  const draftScreen=(l,p)=>{
+    const selected=draftContext(l),isBan=banPhase(l),action=isBan?"Ban":"Pick",bySide=p.bansBySide||[p.bans.filter((_,i)=>i%2===0),p.bans.filter((_,i)=>i%2===1)];
+    const side=i=>'<section class="oa-draft-side oa-draft-'+i+(p.turn===p.keys[i]?' oa-turn':'')+'"><h3>'+esc(l.teams[p.keys[i]].name)+'</h3><div class="oa-ban-slots" aria-label="Ban">'+Array.from({length:5},(_,n)=>bySide[i]?.[n]?'<div title="'+esc(bySide[i][n])+'">'+heroArt(bySide[i][n])+'</div>':'<div class="oa-ban-empty">×</div>').join("")+'</div><div class="oa-picks">'+roles.map((r,n)=>'<div class="oa-pick-slot'+(p.picks[i][n]?' oa-filled':'')+'">'+(p.picks[i][n]?'<div class="oa-pick-face">'+heroArt(p.picks[i][n],true)+'</div>':'<div class="oa-pick-face oa-pick-empty">+</div>')+'<span><b>'+esc(p.picks[i][n]||r)+'</b><small>'+esc(r)+'</small></span></div>').join("")+'</div></section>';
+    const options=l.options.filter(h=>draftRole<0||roleOf(l,h)===draftRole);
+    const filters=['Semua',...roles].map((r,i)=>'<button class="oa-filter" data-oa="heroRole" data-value="'+(i-1)+'" aria-pressed="'+(draftRole===i-1)+'">'+r+'</button>').join("");
+    const choices=l.options.length?'<div class="oa-role-tabs">'+filters+'</div><div class="oa-hero-array">'+(options.map(h=>heroTile(h,!l.selected,selected===h,l.recommended?.includes(h))).join("")||empty("Tidak ada hero yang tersedia untuk role ini."))+'</div><div class="oa-draft-footer"><span>'+ (l.selected?'Pilihan: '+esc(l.selected):selected?'Dipilih: '+esc(selected):'Pilih hero dahulu')+'</span>'+btn(selected?action+" "+selected:"Konfirmasi","heroConfirm",selected,true,!selected||!!l.selected)+ '<button class="oa-btn" data-oa="heroAuto" aria-pressed="'+draftAuto+'">Otomatis '+(draftAuto?"ON":"OFF")+'</button></div>':'<div class="oa-draft-wait">'+(p.gameOver?"Menunggu seri lain selesai.":'Menunggu pilihan '+esc(l.teams[p.turn]?.name||"lawan")+'.')+'<button class="oa-btn" data-oa="heroAuto" aria-pressed="'+draftAuto+'">Otomatis '+(draftAuto?"ON":"OFF")+'</button></div>';
+    return matchHeader(l,p)+'<div class="oa-draft-board">'+side(0)+'<section class="oa-draft-center"><div class="oa-draft-step"><b>'+action.toUpperCase()+' · '+(l.draft+1)+' / '+(l.draftTotal||12)+'</b><span>'+esc(l.teams[p.turn]?.name||"")+'</span></div>'+choices+'</section>'+side(1)+'</div>';
+  };
+  async function maybeAuto(){
+    const l=room?.live;
+    if(!draftAuto||waiting||!alive()||page!=="room"||l?.phase!=="draft"||!l.options.length||l.selected)return;
+    const selected=l.recommended?.[0]||l.options[0],id=room.id,stage=l.stage;
+    const key=id+":"+stage;if(autoAttempt===key)return;autoAttempt=key;
+    draftSelection=selected;
+    await run(async()=>{room=await request("POST","command",{id,stage,value:selected})});
+  }
   const mobaMap=(l,p)=>'<div class="oa-moba-map" aria-label="Peta taktis MOBA"><div class="oa-map-caption">PETA TAKTIS</div>'+p.keys.map((k,i)=>{const blue=i===0,x=blue?12:88,y=blue?88:12;return '<div class="oa-map-base oa-color-'+i+'" style="left:'+x+'%;top:'+y+'%"><span>'+Math.round(p.score[i].base)+'%</span></div>'+[0,1,2].flatMap(lane=>[0,1,2].map(n=>{const slot=lane*3+n,progress=(n+1)*.18;let px=lane===0?12:lane===1?12+76*progress:12+76*progress,py=lane===0?88-76*progress:lane===1?88-76*progress:88;if(!blue){px=100-px;py=100-py;}return '<i class="oa-map-tower oa-color-'+i+(slot>=9-p.score[1-i].towers?' oa-destroyed':'')+'" style="left:'+px+'%;top:'+py+'%"></i>';})).join("")}).join("")+(p.units||[]).map((team,i)=>team.filter(u=>u.hp>0).map(u=>{const h=p.picks?.[i]?.[u.role];return '<div class="oa-map-hero oa-color-'+i+'" style="left:'+u.x+'%;top:'+u.y+'%" title="'+esc(h||"Hero")+' · '+u.kills+'/'+u.deaths+'"><span>'+esc((h||"?").slice(0,2))+'</span>'+(h?'<img src="h/'+esc(h.toLowerCase())+'_ikon.webp" alt="" onerror="this.remove()">':"")+'<i style="width:'+u.hp+'%"></i></div>';}).join("")).join("")+'</div>';
   const mobaLive=(l,p)=>matchHeader(l,p)+'<div class="oa-live-layout">'+mobaMap(l,p)+'<section class="oa-live-stats"><h3>STATISTIK GAME</h3>'+["towers","objectives","base"].map((k,i)=>'<div class="oa-stat-line"><b>'+p.score[0][k]+(k==="base"?"%":"")+'</b><span>'+["Turret","Objektif","Base HP"][i]+'</span><b>'+p.score[1][k]+(k==="base"?"%":"")+'</b></div>').join("")+'<small>Menit '+Math.min(18,Math.floor(l.tick*1.5))+' · Simulasi taktis tersinkron</small></section>'+feedView(l)+'</div>'+(l.options.length?'<div class="oa-live-action"><strong>Instruksi tim</strong>'+tacticButtons(l)+'</div>':'<div class="oa-live-action">Mode penonton</div>');
   const brMap=l=>'<div class="oa-br-map" aria-label="Peta taktis Royale"><div class="oa-map-caption">'+esc(mapNames[l.map]||l.map||"Royale").toUpperCase()+'</div><div class="oa-zone" style="width:'+(l.zone*2)+'%;height:'+(l.zone*2)+'%"></div>'+Object.entries(l.squads).filter(([k,q])=>q.alive).map(([k,q])=>'<div class="oa-br-marker'+(k===l.you?' oa-own':'')+'" style="left:'+q.x+'%;top:'+q.y+'%" title="'+esc(l.teams[k].name)+'">'+esc(l.teams[k].name.slice(0,3).toUpperCase())+'<small>'+q.alive+'</small></div>').join("")+'</div>';
@@ -182,17 +227,20 @@ const OnlineArena = (() => {
   function render() {
     if(!alive())return;
     const scroll=root.querySelector(".oa-content")?.scrollTop||0;
-    root.innerHTML='<header class="oa-header">'+(page==="home"?'<button class="oa-back" data-a="oaBack" aria-label="Kembali"'+(waiting?' disabled':'')+'>‹</button>':'<button class="oa-back" data-oa="back" aria-label="Kembali">‹</button>')+
+    const heroScroll=root.querySelector(".oa-hero-array")?.scrollTop||0;
+    const html='<header class="oa-header">'+(page==="home"?'<button class="oa-back" data-a="oaBack" aria-label="Kembali"'+(waiting?' disabled':'')+'>‹</button>':'<button class="oa-back" data-oa="back" aria-label="Kembali">‹</button>')+
       '<img src="g/competitive-logo.svg" alt="Esports Empire"><h1>ONLINE ARENA</h1>'+presence(connected)+btn("Refresh","refresh","",false,waiting)+'</header>'+
       '<main class="oa-content" aria-busy="'+waiting+'">'+(error?'<div role="alert" class="oa-error">'+esc(error)+'</div>':"")+(notice?'<div role="status" class="oa-note">'+esc(notice)+'</div>':"")+
       (waiting&&!data?empty("Menghubungkan ke server…"):(renderers[page]||home)())+'</main>';
-    root.querySelector(".oa-content").scrollTop=scroll;
+    if(html===rendered)return;rendered=html;root.innerHTML=html;
+    root.querySelector(".oa-content").scrollTop=scroll;const grid=root.querySelector(".oa-hero-array");if(grid)grid.scrollTop=heroScroll;
   }
   async function readHistory(){ history=(await request("GET","history?divisi="+div+(historyAccount?"&id="+historyAccount:""))).history; }
   const openRoom = async id => {room=await request("GET","room?id="+encodeURIComponent(id));div=room.divisi;page="room";};
   const back = () => {
     if(waiting)return true;
     if(page==="home")return false;
+    ++epoch;
     if(page==="profile")page="leaderboard";
     else if(page==="history"&&historyAccount&&viewedProfile?.id===historyAccount&&previous==="profile")page="profile";
     else if(page==="inviteList"||page==="replay")page="room";
@@ -205,6 +253,12 @@ const OnlineArena = (() => {
     const b=event.target.closest("[data-oa]");
     if(!b||b.disabled||waiting)return;
     const a=b.dataset.oa,v=b.dataset.value;
+    ++epoch;
+    const l=room?.live;
+    if(a==="heroSelect"&&l?.phase==="draft"&&!l.selected&&l.options.includes(v)){draftContext(l);draftSelection=v;render();return}
+    if(a==="heroRole"){draftRole=Number(v);render();return}
+    if(a==="heroAuto"){draftAuto=!draftAuto;render();return maybeAuto()}
+    if(a==="heroConfirm"&&(!l||l.phase!=="draft"||!l.options.includes(v)||draftContext(l)!==v))return;
     const priorPage=page;
     notice="";
     if(a==="back")return back();
@@ -237,6 +291,7 @@ const OnlineArena = (() => {
         case "npc": room=await request("POST","room/npc",{id:room.id,jumlah:Number(v)});await refresh();break;
         case "start": room=await request("POST","room/start",{id:v});await refresh();break;
         case "replay": replay=await request("GET","replay?id="+encodeURIComponent(room.id));replayMatch=0;replayFrame=0;page="replay";break;
+        case "heroConfirm":
         case "command": {const id=room.id;try{room=await request("POST","command",{id,stage:room.live.stage,value:v});}catch(e){if(e.kode==="fase_berubah"||e.kode==="perintah_salah"){room=await request("GET","room?id="+encodeURIComponent(id));}throw e;}break;}
         case "inviteList": page="inviteList";break;
         case "invite": await request("POST","room/invite",{id:room.id,target:Number(v)});notice="Undangan dikirim.";break;
@@ -265,22 +320,21 @@ const OnlineArena = (() => {
   function mount(element,getSnapshot,division){
     if(!element)return;
     if(root===element)return;
-    root=element;lastPoll=0;snapshot=getSnapshot;div=division==="b"?"b":"m";page="home";data=null;room=null;viewedProfile=null;
+    root=element;++epoch;pollJob=null;rendered="";draftKey="";draftAuto=false;autoAttempt="";lastPoll=0;snapshot=getSnapshot;div=division==="b"?"b":"m";page="home";data=null;room=null;viewedProfile=null;
     history=[];historyAccount=null;waiting=false;connected=false;error="";notice="";inviteTarget=null;
     root.addEventListener("click",click);root.addEventListener("submit",submit);
     clearInterval(timer);
     render();run(refresh);
     timer=setInterval(()=>{
       if(!alive()){clearInterval(timer);return;}
-      if(waiting||document.hidden)return;
+      if(waiting||pollJob||document.hidden)return;
       const live=page==="room"&&room?.status==="running";
       const interval=live?2500:15000;
       if(Date.now()-lastPoll<interval)return;
       lastPoll=Date.now();
-      if(live)run(async()=>{room=await request("GET","room?id="+encodeURIComponent(room.id));if(room.status!=="running")await refresh();},{quiet:true});
-      else if(page!=="create"&&page!=="profile"&&page!=="history"&&page!=="inviteList"&&page!=="replay"&&!root.querySelector("input:focus"))run(refresh,{quiet:true});
+      if(live||page!=="create"&&page!=="profile"&&page!=="history"&&page!=="inviteList"&&page!=="replay"&&!root.querySelector("input:focus"))poll();
     },2500);
   }
-  const unmount = () => {clearInterval(timer);root=null;};
+  const unmount = () => {clearInterval(timer);++epoch;pollJob=null;root=null;};
   return {mount,unmount,back,backgroundStart,badgeText};
 })();

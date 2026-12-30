@@ -21,8 +21,8 @@ test("MOBA 2–8 clubs, all BO formats: deterministic draft, valid bracket, fina
     assert.ok(ar.every(r=>r.posisi>=1&&r.posisi<=n));
     for(const r of ar)for(const d of r.detail)for(const g of d.games){
       const all=[...g.bans,...g.picks.flat()];
-      assert.equal(all.length,12);
-      assert.equal(new Set(all).size,12);
+      assert.equal(all.length,20);
+      assert.equal(new Set(all).size,20);
       for(const team of g.picks)team.forEach((h,i)=>assert.equal(HEROES.find(x=>x.name===h).role,i));
     }
   }
@@ -51,7 +51,7 @@ test("Royale all capacities through 16 and six rounds: real elimination accounti
 });
 test("command validity, hidden queued commands, tactical decision affects live telemetry",()=>{
  const e=event("m",1,"scrim"),a=initLive(e,entries("m",2),0);
- for(let i=0;i<12;i++){
+ for(let i=0;i<20;i++){
   const p=a.pairs[0];const views=p.keys.map(k=>liveView(a,a.teams[k].account,a.deadline-1));
   const selected=views.find(v=>v.options.length);
   assert.equal(views.filter(v=>v.options.length).length,1);
@@ -96,6 +96,7 @@ test("authenticated live API: racing starts/commands, stale and foreign rejectio
   assert.equal((await api("POST","/online/command",turn[2].t,cmd,[409])).galat,"perintah_salah");
   const accepted=await Promise.all([api("POST","/online/command",turn[0].t,cmd),api("POST","/online/command",turn[0].t,cmd)]);
   assert.equal(accepted[0].live.selected,cmd.value);
+  assert.ok(accepted[0].live.deadline-now<=1500,"confirmed draft should advance promptly");
   assert.equal((await api("GET",url,turn[2].t)).live.selected,null);
   assert.equal((await api("GET",url,turn[0].t)).live.selected,cmd.value);
   now=accepted[0].live.deadline+1;
@@ -127,4 +128,24 @@ test("authenticated live API: racing starts/commands, stale and foreign rejectio
   assert.equal(DB.sqlite.prepare("SELECT count(*) n FROM oa_live WHERE event=?").get(r.id).n,0);
   assert.equal(DB.sqlite.prepare("SELECT count(*) n FROM oa_result WHERE event=?").get(r.id).n,0);
  }finally{Date.now=real;}
+});
+
+
+test("new format keeps exact offline side order, five bans per side, and legacy live payloads still finish",()=>{
+ const s=initLive(event("m",1,"scrim"),entries("m",2),0);
+ const base=s.pairs[0].game%2===1?0:1;
+ const sides="01010101100110101001";
+ const types="BBBBBBPPPPPPBBBBPPPP";
+ for(let i=0;i<20;i++){
+  const view=liveView(s,1,s.deadline-1);
+  assert.equal(view.pair.turn,s.pairs[0].keys[Number(sides[i])^base]);
+  assert.equal(view.draftAction,types[i]==="B"?"ban":"pick");
+  advanceLive(s,s.deadline);
+ }
+ assert.deepEqual(liveView(s,1,0).pair.bansBySide.map(x=>x.length),[5,5]);
+ const old=initLive(event("m",1,"scrim"),entries("m",2),0);delete old.draftFormat;
+ assert.equal(liveView(old,1,0).draftTotal,12);
+ for(let i=0;i<12;i++)advanceLive(old,old.deadline);
+ assert.equal(old.phase,"match");assert.equal(old.pairs[0].bans.length,2);
+ assert.equal(finish(old).length,2);
 });

@@ -1074,3 +1074,9 @@ html,body { background:var(--cp-deep); color:var(--cp-ink); }
 #tutor dl>div { display:grid; grid-template-columns:minmax(110px,24%) 1fr; gap:10px; padding:6px 0; border-bottom:1px solid #07206618; font-size:12.5px; line-height:1.4; }
 #tutor dt { margin:0; font-weight:800; text-align:left; }
 #tutor dd { margin:0; text-align:left; font-weight:500; }
+
+/* Hero names stay legible in narrower offline draft cards too. */
+#st #draft .gdx .hr span{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;font-size:11px;line-height:13px;padding:2px 3px;min-height:17px}
+#st #draft .hr .tnd{bottom:29px}
+#st #draft .hr .hmt{bottom:31px}
+#st #draft .pk p{min-width:0;overflow-wrap:anywhere;white-space:normal}

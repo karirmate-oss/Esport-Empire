@@ -30,7 +30,7 @@ let dv="m",tb="cara";
 const isi=()=>{const d=D[dv];return tb==="cara"?`<dl>${d.cara.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`:d.istilah.map(([h,L])=>`<h3>${h}</h3><dl>${L.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`).join("")};
 const gambar=m=>{const b=(k,v,n,on)=>`<button type="button" data-t="${k}" data-n="${v}" aria-pressed="${on}">${n}</button>`;
 m.innerHTML=`<div role="dialog" aria-modal="true" aria-label="Cara bermain"><header><nav>${b("tb","cara","Cara bermain",tb==="cara")}${b("tb","istilah","Istilah",tb==="istilah")}</nav><nav>${b("dv","m",D.m.nm,dv==="m")}${b("dv","r",D.r.nm,dv==="r")}</nav><button type="button" data-t="tutup" aria-label="Tutup">✕</button></header><section>${isi()}</section></div>`};
-window.Tutor={buka(d){if(document.getElementById("tutor"))return;dv=d==="r"?"r":"m";tb="cara";const m=document.createElement("div");m.id="tutor";gambar(m);
+window.Tutor={pertama(g,d,save){const div=d==="r"?"r":"m";if(!g?.tutorial||g.tutorial[div]||document.getElementById("tutor"))return false;this.buka(div);g.tutorial[div]=true;save();return true},buka(d){if(document.getElementById("tutor"))return;dv=d==="r"?"r":"m";tb="cara";const m=document.createElement("div");m.id="tutor";gambar(m);
 m.addEventListener("click",e=>{const x=e.target.closest("[data-t]");e.stopPropagation();if(!x){if(e.target===m)m.remove();return}const t=x.dataset.t;if(t==="tutup")return m.remove();if(t==="tb")tb=x.dataset.n;else dv=x.dataset.n;gambar(m)});
 document.body.append(m)}};
 })();

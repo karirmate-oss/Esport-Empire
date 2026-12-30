@@ -1,6 +1,6 @@
 // Online Arena: authenticated room membership and server-owned competition results.
 // Live manager commands and final scores are resolved on the server.
-import {initLive, advanceLive, validCommand, liveResults, liveView, replayView} from "./online-live.js";
+import {initLive, advanceLive, validCommand, lockDraft, liveResults, liveView, replayView} from "./online-live.js";
 // Client game scores are never accepted by these routes.
 const HOUR = 3600000;
 const DAY = 24 * HOUR;
@@ -71,16 +71,17 @@ const calendar = async (db, now) => {
   // Official daily registration closes at 20:00 WIB (13:00 UTC).
   let deadline = Math.floor((now - 13 * HOUR) / DAY) * DAY + 13 * HOUR;
   const upcoming = deadline + DAY;
+  const inserts=[];
   for (const time of [deadline, upcoming]) {
-    if (time < now && !await first(db, "SELECT 1 AS yes FROM oa_event WHERE id=?", "cup-m-" + time)) continue;
     const date = new Date(time + 7 * HOUR).toISOString().slice(0, 10);
     for (const div of ["m", "b"]) {
-      await q(db, `INSERT INTO oa_event(id,jenis,divisi,nama,minimum,maksimum,ronde,peta,status,mulai,dibuat,seed)
-        VALUES(?,'cup',?,?,?,?,?,?,'open',?,?,?) ON CONFLICT(id) DO NOTHING`,
+      inserts.push(q(db, `INSERT INTO oa_event(id,jenis,divisi,nama,minimum,maksimum,ronde,peta,status,mulai,dibuat,seed)
+        SELECT ?,'cup',?,?,?,?,?,?,'open',?,?,? WHERE ?>=? OR EXISTS(SELECT 1 FROM oa_event WHERE id=?) ON CONFLICT(id) DO NOTHING`,
         "cup-" + div + "-" + time, div, (div === "m" ? "Moba Masters " : "Royale Championship ") + date,
-        4, div === "m" ? 8 : 16, div === "m" ? 3 : 3, div === "m" ? "arena" : "rotasi", time, time - DAY, seed()).run();
+        4, div === "m" ? 8 : 16, div === "m" ? 3 : 3, div === "m" ? "arena" : "rotasi", time, time - DAY, seed(),time,now,"cup-m-"+time));
     }
   }
+  if(inserts.length)await db.batch(inserts);
 };
 const liveRow = (db,id) => first(db,"SELECT * FROM oa_live WHERE event=?",id);
 const settle = async (db, event, now, command = null, fail = null) => {
@@ -118,7 +119,8 @@ const settle = async (db, event, now, command = null, fail = null) => {
     if(command){
       if(s.done||command.stage!==s.stage)rejection="fase_berubah";
       else if(!validCommand(s,command.key,command.value))rejection="perintah_salah";
-      else if(s.commands[command.key]!==command.value){s.commands[command.key]=command.value;modified=true;}
+      else if(s.draftFormat===2&&s.phase==="draft"&&s.commands[command.key]&&s.commands[command.key]!==command.value)rejection="perintah_salah";
+      else if(s.commands[command.key]!==command.value){s.commands[command.key]=command.value;lockDraft(s,now);modified=true;}
     }
     if(!modified){if(rejection)throw fail(rejection,409);return;}
     const nonce=crypto.randomUUID(),write=q(db,`UPDATE oa_live SET revision=revision+1,nonce=?,deadline=?,payload=?
@@ -252,6 +254,9 @@ export async function onlineRoute(request, db, account, { body, fail, now = Date
     const visible=await viewEvent(db,e,account.id,now);
     if(!visible)error("room_tidak_ada",404);
     await q(db,"UPDATE oa_org SET hadir=? WHERE akun=? AND hadir<?",now,account.id,now-45000).run();
+    // The authorized view is already current until the next deadline.
+    // No repeated live query, settlement or event read for ordinary polls.
+    if(route==="GET /online/room"&&(e.status==="running"&&visible.live?.deadline>now||e.status==="done"||e.status==="cancelled"||e.status==="open"&&(e.jenis!=="cup"||e.mulai>now)))return visible;
     if(route.startsWith("POST")){
       if(!visible.inside)error("bukan_peserta",403);
       if(!Number.isSafeInteger(input.stage)||typeof input.value!=="string"||input.value.length>42)error("isi_salah");
@@ -265,15 +270,15 @@ export async function onlineRoute(request, db, account, { body, fail, now = Date
   if (route === "GET /online/state") {
     const org = await requireOrg();
     await q(db, "UPDATE oa_org SET hadir=? WHERE akun=?", now, account.id).run();
-    const rows = await all(db, eventQuery + ` WHERE e.status IN ('open','running') AND
+    const [rows,invites,memberships,ranking]=await Promise.all([all(db, eventQuery + ` WHERE e.status IN ('open','running') AND
       (e.privat=0 OR e.host=? OR EXISTS(SELECT 1 FROM oa_entry s WHERE s.event=e.id AND s.akun=?))
-      ORDER BY e.jenis,e.mulai,e.dibuat DESC LIMIT 100`, account.id, account.id);
-    const invites = await all(db, `SELECT i.event,i.pengirim,e.nama,e.divisi,o.profil FROM oa_invite i
+      ORDER BY e.jenis,e.mulai,e.dibuat DESC LIMIT 100`, account.id, account.id),
+    all(db, `SELECT i.event,i.pengirim,e.nama,e.divisi,o.profil FROM oa_invite i
       JOIN oa_event e ON e.id=i.event JOIN oa_org o ON o.akun=i.pengirim
-      WHERE i.akun=? AND i.status='pending' AND e.status='open' ORDER BY i.dibuat DESC LIMIT 100`, account.id);
-    const memberships=await all(db,"SELECT event FROM oa_entry s JOIN oa_event e ON e.id=s.event WHERE s.akun=? AND e.status IN ('open','running')",account.id);
+      WHERE i.akun=? AND i.status='pending' AND e.status='open' ORDER BY i.dibuat DESC LIMIT 100`, account.id),
+    all(db,"SELECT event FROM oa_entry s JOIN oa_event e ON e.id=s.event WHERE s.akun=? AND e.status IN ('open','running')",account.id),leaderboard(db)]);
     const mine=new Set(memberships.map(r=>r.event));
-    return { now, me: readProfile({ ...org, hadir: now }), rooms: rows.map(r=>({...meta(r),inside:mine.has(r.id)})), ranking: await leaderboard(db),
+    return { now, me: readProfile({ ...org, hadir: now }), rooms: rows.map(r=>({...meta(r),inside:mine.has(r.id)})), ranking,
       undangan: invites.map(i => ({ event: i.event, divisi: i.divisi, nama: i.nama, pengirim: parse(i.profil).nama })) };
   }
   if (route === "GET /online/profile") {

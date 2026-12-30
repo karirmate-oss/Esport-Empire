@@ -46,6 +46,7 @@ def signup(page,username,name):
     page.locator('[data-a=rec]').click()
     page.locator('[data-a=fill]').click()
     page.locator('[data-a=begin]').click()
+    expect('#tutor',page); page.locator('#tutor [data-t=tutup]').click()
     expect('[data-a=sgr][data-v=online]',page)
     page.locator('[data-a=sgr][data-v=online]').click()
     expect('.oa-mode',page)
@@ -96,11 +97,13 @@ with sync_playwright() as pw:
     save(a,"08-draft")
     b.locator('.oa-header [data-oa=refresh]').click();idle(b)
     expect('.oa-live-status',b,"BAN HERO")
-    active=a if a.locator('[data-oa=command]').count() else b
-    active.locator('[data-oa=command]').first.click();idle(active)
+    active=a if a.locator('[data-oa=heroSelect]').count() else b
+    active.locator('[data-oa=heroSelect]').first.click();
+    active.locator('[data-oa=heroConfirm]').click();idle(active)
+    assert active.locator(".oa-hero small").evaluate_all("els => els.every(e => e.scrollWidth <= e.clientWidth + 1 && getComputedStyle(e).textOverflow !== 'ellipsis')")
     save(active,"09-draft-choice")
     # The local server must be started with --test-clock. No production endpoint.
-    api("POST","/__test/advance",data={"ms":143000})
+    api("POST","/__test/advance",data={"ms":303000})
     a.locator('.oa-header [data-oa=refresh]').click();idle(a)
     expect('.oa-live-status',a,"LIVE MATCH")
     assert_live_layout(a)

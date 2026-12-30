@@ -5,7 +5,7 @@ const HERO = Object.fromEntries(HEROES.map(h=>[h.name,h]));
 const MAPS=["sawit","macet","tambang"];
 const PTS=[500,300,200,200,100,100,100,100,50,50,50,50,25,25,25,25];
 const BRPTS=[10,6,5,4,3,2,1,1];
-const DRAFT_MS=11000, PREP_MS=15000, TICK_MS=8000, BREAK_MS=10000;
+const DRAFT_MS=15000, PREP_MS=15000, TICK_MS=8000, BREAK_MS=10000;
 export const MOBA_TACTICS=["seimbang","serbu","objektif","bertahan","split"];
 export const BR_TACTICS=["seimbang","serbu","zona","bertahan","mundur"];
 export const BR_DROP=["utara","timur","selatan","barat","tengah"];
@@ -17,7 +17,7 @@ const rnd=(seed,stage,tag)=>{
  return ()=>{n=(n+0x6D2B79F5)|0;let t=Math.imul(n^n>>>15,1|n);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};
 };
 const shuffle=(a,r)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
-const next=(s,phase,at,ms)=>{s.phase=phase;s.stage++;s.deadline=at+ms;s.commands={};};
+const next=(s,phase,at,ms)=>{s.phase=phase;s.stage++;s.deadline=at+(phase==="draft"&&s.draftFormat===2&&activePairs(s).every(p=>s.teams[p.keys[draftSide(s,p)]].account===null)?2000:ms);s.commands={};};
 const log=(s,text)=>{s.feed.push({stage:s.stage,text});if(s.feed.length>20)s.feed.shift();};
 const name=(s,key)=>s.teams[key].name;
 const activePairs=s=>(s.pairs||[]).filter(p=>!p.winner);
@@ -35,7 +35,7 @@ function resetMoba(s){
     p.tactics=["seimbang","seimbang"];p.timeline=[];
     p.units=[0,1].map(side=>Array.from({length:5},(_,role)=>({role,x:side?88:12,y:side?12:88,hp:100,kills:0,deaths:0})));
   }
-  s.draft=0;s.tick=0;
+  s.draft=0;s.draftFormat=2;s.tick=0;
 }
 function resetBR(s){
   s.round++;s.tick=0;s.zone=50;s.map=s.event.peta==="rotasi"?MAPS[(s.round-1)%MAPS.length]:s.event.peta;
@@ -56,11 +56,28 @@ export function initLive(event,entries,start){
  log(s,"Pertandingan dimulai");return s;
 }
 const turn=p=>p.game%2===1?0:1;
-const draftSide=(s,p)=>(s.draft%2+turn(p))%2;
+// Paritas dengan SEQ offline. Simpan format di state agar match lama tetap bisa selesai.
+const DRAFT_SEQ=[..."010101"].map(x=>[+x,"ban"]).concat([..."011001"].map(x=>[+x,"pick"]),[..."1010"].map(x=>[+x,"ban"]),[..."1001"].map(x=>[+x,"pick"]));
+const draftTotal=s=>s.draftFormat===2?20:12;
+const draftStep=s=>s.draftFormat===2?DRAFT_SEQ[s.draft]:[s.draft%2,s.draft<2?"ban":"pick"];
+const draftSide=(s,p)=>((draftStep(s)?.[0]??0)+turn(p))%2;
+const isBan=s=>draftStep(s)?.[1]==="ban";
 function options(s,p){
  const side=draftSide(s,p),used=new Set([...p.bans,...p.picks.flat()]);
- const role=s.draft<2?null:Math.floor((s.draft-2)/2);
- return HEROES.filter(h=>!used.has(h.name)&&(role===null||h.role===role)).map(h=>h.name);
+ if(s.draftFormat!==2){const role=s.draft<2?null:Math.floor((s.draft-2)/2);return HEROES.filter(h=>!used.has(h.name)&&(role===null||h.role===role)).map(h=>h.name)}
+ // Ban tidak boleh menghabiskan hero untuk role yang belum terisi di kedua tim.
+ const need=Array.from({length:5},(_,r)=>p.picks.filter(team=>!team[r]).length);
+ const available=Array.from({length:5},(_,r)=>HEROES.filter(h=>h.role===r&&!used.has(h.name)).length);
+ return HEROES.filter(h=>!used.has(h.name)&&(isBan(s)?available[h.role]>need[h.role]:!p.picks[side][h.role])).map(h=>h.name);
+}
+const recommend=(s,p,list)=>{
+ const side=draftSide(s,p),enemy=p.picks[1-side].filter(Boolean),ally=p.picks[side].filter(Boolean);
+ const rank=h=>isBan(s)?HEROES.filter(x=>x.vs.includes(h)).length*-0.05+HERO[h].vs.filter(x=>ally.includes(x)).length:HERO[h].vs.filter(x=>enemy.includes(x)).length-HEROES.filter(x=>enemy.includes(x.name)&&x.vs.includes(h)).length;
+ return [...list].sort((a,b)=>rank(b)-rank(a)||a.localeCompare(b)).slice(0,3)
+};
+export function lockDraft(s,now){
+ if(s.draftFormat!==2||s.phase!=="draft")return;
+ if(activePairs(s).every(p=>{const key=p.keys[draftSide(s,p)];return s.teams[key].account===null||!!s.commands[key]}))s.deadline=Math.min(s.deadline,now+1000);
 }
 const pairFor=(s,key)=>activePairs(s).find(p=>p.keys.includes(key));
 export function validCommand(s,key,cmd){
@@ -79,8 +96,8 @@ const choice=(s,key,list,tag)=>s.commands[key]&&list.includes(s.commands[key])?s
 function draft(s){
  for(const p of activePairs(s)){
   const side=draftSide(s,p),k=p.keys[side],list=options(s,p),hero=choice(s,k,list,"draft/"+k);
-  if(s.draft<2)p.bans.push(hero);else p.picks[side].push(hero);
-  log(s,name(s,k)+(s.draft<2?" ban ":" pick ")+hero);
+  if(isBan(s))p.bans.push(hero);else if(s.draftFormat===2)p.picks[side][HERO[hero].role]=hero;else p.picks[side].push(hero);
+  log(s,name(s,k)+(isBan(s)?" ban ":" pick ")+hero);
  }
  s.draft++;
 }
@@ -203,7 +220,7 @@ export function advanceLive(s,now){
   if(++count>1000)throw Error("Invalid live stage limit");
   const at=s.deadline;
   if(s.phase==="draft"){
-   draft(s);next(s,s.draft===12?"match":"draft",at,s.draft===12?TICK_MS:DRAFT_MS);
+   draft(s);next(s,s.draft===draftTotal(s)?"match":"draft",at,s.draft===draftTotal(s)?TICK_MS:DRAFT_MS);
   }else if(s.phase==="prep"){prepareBR(s);next(s,"match",at,TICK_MS);}
   else if(s.phase==="match"){
    s.tick++;
@@ -239,9 +256,10 @@ export function liveView(s,account,now){
  const optionsList=s.phase==="draft"&&pairFor(s,key)&&p&&p.keys[draftSide(s,p)]===key?options(s,p):s.phase==="prep"&&yours?BR_DROP:
  s.phase==="match"&&yours?(s.event.divisi==="m"?(pairFor(s,key)&&!pairFor(s,key).gameOver?MOBA_TACTICS:[]):s.squads[key]?.alive?BR_TACTICS:[]):[];
  return {phase:s.phase,stage:s.stage,deadline:s.deadline,now,tick:s.tick,round:s.round,draft:s.draft,
+  draftTotal:draftTotal(s),draftAction:s.phase==="draft"?draftStep(s)?.[1]:null,heroRoles:s.phase==="draft"?Object.fromEntries(HEROES.map(h=>[h.name,h.role])):null,recommended:s.phase==="draft"&&p?recommend(s,p,optionsList):[],
   you:yours?key:null, selected:s.commands[key]??null,options:optionsList,feed:s.feed.slice(-8),
   teams:Object.fromEntries(Object.entries(s.teams).map(([k,t])=>[k,{name:t.name,pos:t.pos,points:t.detail.reduce((n,r)=>n+(r.poin||0),0)}])),
-  pair:p?{keys:p.keys,wins:p.wins,game:p.game,winner:p.winner,bans:p.bans,picks:p.picks,score:p.score,units:p.units,turn:p.keys[draftSide(s,p)],gameOver:!!p.gameOver}:null,
+  pair:p?{keys:p.keys,wins:p.wins,game:p.game,winner:p.winner,bans:p.bans,bansBySide:[0,1].map(side=>{let i=0;return Array.from({length:s.draft},(_,step)=>s.draftFormat===2?DRAFT_SEQ[step]:[step%2,step<2?"ban":"pick"]).filter(q=>q?.[1]==="ban").flatMap(q=>{const h=p.bans[i++];return ((q[0]+turn(p))%2===side&&h)?[h]:[]})}),picks:p.picks,score:p.score,units:p.units,turn:p.keys[draftSide(s,p)],gameOver:!!p.gameOver}:null,
   bracket:s.bracket, matches:s.pairs?.map(p=>({keys:p.keys,wins:p.wins,winner:p.winner})),
   squads:s.squads,zone:s.zone,remaining:s.remaining,map:s.map,
  };
