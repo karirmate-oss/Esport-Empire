@@ -1,0 +1,30 @@
+name: Online Staging (server uji)
+on:
+  push:
+    branches: ['online/staging']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  staging:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      URL: https://esports-empire-staging.ilhamramdhani763-dc9.workers.dev
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cek token
+        run: |
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::Secret CLOUDFLARE_API_TOKEN belum dipasang di repo"; exit 1; }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Pasang skema di database uji
+        run: npx --yes wrangler@4 d1 execute esports-empire-staging --remote --yes -c server/wrangler.staging.toml --file server/skema.sql
+      - name: Deploy Worker uji
+        run: npx --yes wrangler@4 deploy -c server/wrangler.staging.toml
+      - name: Tes akun (daftar, login, sinkron simpanan, hapus)
+        run: |
+          sleep 20
+          python3 server/tes.py "$URL"

@@ -1,0 +1,11 @@
+# Server UJI. Worker dan database terpisah dari produksi.
+name = "esports-empire-staging"
+account_id = "dc9a5d1257f78bbde1db21082be5a16d"
+main = "akun.js"
+compatibility_date = "2026-01-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "esports-empire-staging"
+database_id = "ef7d35a4-679c-4f19-9b0e-2cc1d757fe77"
