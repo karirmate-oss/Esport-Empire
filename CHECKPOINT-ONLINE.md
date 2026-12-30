@@ -2,8 +2,8 @@
 
 ## Keadaan
 - APK terbaru 0.1.108 (main 911d242). Kode Online Arena sudah digabung.
-- Produksi BELUM diaktifkan: Worker `esports-empire` terakhir diubah 28 Des, database belum punya tabel `oa_*`.
-- Jangan sentuh produksi tanpa persetujuan pemilik.
+- PRODUKSI SUDAH AKTIF (30 Des sore): skema terpasang, Worker `esports-empire` ter-deploy, uji scrim Moba sampai fase draft lolos.
+- Perubahan produksi berikutnya tetap minta persetujuan pemilik.
 
 ## Selesai
 - Titik pulih database produksi (D1 Time Travel, `6319a740-c37f-4751-ad46-237b180a41eb`):
@@ -16,9 +16,11 @@
 - Secret `CLOUDFLARE_API_TOKEN` terpasang (masa berlaku 30 hari bila pemilik memilih itu).
 - Server uji aktif: https://esports-empire-staging.ilhamramdhani763-dc9.workers.dev ; `server/tes.py` lolos semua.
 
+- Titik pulih tepat sebelum aktivasi: `00000022-00000000-00005151-d48ee21c0d096f81f7225c38dc6f85f9`.
+- Branch `online/produksi` (workflow "Online Produksi": uji di server uji, lalu deploy produksi).
+
 ## Berikutnya
-1. Coba APK uji (SRV diarahkan ke server uji, tidak di-commit) di dua HP: scrim MOBA, scrim Royale, simpanan.
-2. Lolos dan disetujui: titik pulih baru, skema ke produksi, deploy Worker `esports-empire`
-   (akun.js, online-arena.js, online-live.js, online-heroes.js), cek login akun lama.
+1. Pemilik mencoba APK biasa (0.1.108) di dua HP: scrim Moba dan Royale sampai selesai.
+2. Belum diuji di server hidup: Royale, turnamen harian, match sampai tuntas.
 
 Rincian: `server/ONLINE-ARENA.md`.
