@@ -2,10 +2,13 @@
 import sys,json,hashlib,urllib.request as q,random
 U=sys.argv[1];n0="uji%05d"%random.randint(0,99999);k=lambda s:hashlib.sha256(s.encode()).hexdigest();S=0
 def m(cara,j,isi=None,t=None,mentah=None):
-    r=q.Request(U+j,method=cara,data=mentah if mentah is not None else json.dumps(isi).encode() if isi is not None else None,headers={'content-type':'application/json',**({'authorization':'Bearer '+t} if t else {})})
+    r=q.Request(U+j,method=cara,data=mentah if mentah is not None else json.dumps(isi).encode() if isi is not None else None,headers={'content-type':'application/json','user-agent':'EsportsEmpire-uji',**({'authorization':'Bearer '+t} if t else {})})
     try:
         with q.urlopen(r) as x:return x.status,json.loads(x.read() or b'{}')
-    except q.HTTPError as e:return e.code,json.loads(e.read() or b'{}')
+    except q.HTTPError as e:
+        b=e.read()
+        try:return e.code,json.loads(b or b'{}')
+        except ValueError:raise SystemExit('bukan JSON: %s %r'%(e.code,b[:300]))
 def cek(n,a,h):
     global S;ok=a[0]==h[0] and(len(h)<2 or a[1].get('galat')==h[1]);S+=not ok;print('OK   ' if ok else 'SALAH',n,a[0],a[1].get('galat',''))
     return a[1]
