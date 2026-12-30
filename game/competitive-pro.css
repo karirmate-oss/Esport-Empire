@@ -989,3 +989,53 @@ html,body { background:var(--cp-deep); color:var(--cp-ink); }
 #h1.broadcast-hud .hud-odds>span:last-child {color:#FFB5BD}
 #h1.broadcast-hud .hud-odds i {display:block;height:4px;overflow:hidden;border-radius:2px;background:#E47887}
 #h1.broadcast-hud .hud-odds u {display:block;height:100%;background:#8AB8FF}
+
+/* Kalender: tab bulan + satu bulan penuh, empat pekan berdampingan */
+#st #mg .sh .cal-wrap { display:flex; flex-direction:column; gap:7px; min-height:0; height:100%; }
+#st #mg .sh .cal-tabs { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:5px; flex:none; }
+#st #mg .sh .cal-tabs button { display:flex; flex-direction:column; align-items:center; justify-content:center; height:40px; padding:0; border-radius:10px; background:var(--cp-paper); border:1px solid var(--cp-line); color:var(--cp-ink); box-shadow:0 2px 7px #172C621A; }
+#st #mg .sh .cal-tabs b { font:700 14px/1.1 var(--cp-display); }
+#st #mg .sh .cal-tabs small { font-size:10px; color:var(--cp-muted); }
+#st #mg .sh .cal-tabs button[aria-pressed=true] { background:linear-gradient(135deg,var(--cp-blue),var(--cp-navy)); color:white; }
+#st #mg .sh .cal-tabs button[aria-pressed=true] small { color:#DCE6FF; }
+#st #mg .sh .cal-wrap .cal-grid { display:block; flex:1; padding:0; min-height:0; overflow:auto; }
+#st #mg .sh .cal-wrap .cal-month:not(.cal-sel) { display:none; }
+#st #mg .sh .cal-wrap .cal-month { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; min-height:100%; background:none; border:0; overflow:visible; }
+#st #mg .sh .cal-wrap .cal-month>header { display:none; }
+#st #mg .sh .cal-wrap .cal-week { display:flex; flex-direction:column; align-items:stretch; gap:6px; padding:0 6px 7px; background:var(--cp-paper); border:1px solid var(--cp-line); border-radius:12px; box-shadow:0 4px 14px #172C621F; overflow:hidden; }
+#st #mg .sh .cal-wrap .cal-weeknum { flex-direction:row; gap:6px; margin:0 -6px; min-height:34px; background:var(--cp-soft); }
+#st #mg .sh .cal-wrap .cal-weeknum:before { content:"Pekan"; font-size:12px; font-weight:700; color:var(--cp-muted); }
+#st #mg .sh .cal-wrap .cal-weeknum small { display:none; }
+#st #mg .sh .cal-wrap .cal-now { border:2px solid var(--cp-blue); }
+#st #mg .sh .cal-wrap .cal-now .cal-weeknum { background:var(--cp-blue); }
+#st #mg .sh .cal-wrap .cal-now .cal-weeknum :is(b,:before),#st #mg .sh .cal-wrap .cal-now .cal-weeknum:before { color:white; }
+#st #mg .sh .cal-wrap .cal-event { grid-template-columns:28px minmax(0,1fr); min-height:44px; border-radius:8px; }
+#st #mg .sh .cal-wrap .cal-event img { width:28px; height:28px; }
+#st #mg .sh .cal-wrap .cal-event b { font-size:12px; }
+#st #mg .sh .cal-wrap .cal-event small { font-size:10px; }
+#st #mg .sh .cal-wrap .cal-empty { justify-content:center; text-align:center; font-size:11px; }
+
+/* Mix: panel berbanner, tiap pilihan jadi kartu berstatus */
+#st #mg .pf.sk-toko .mxg section { padding:0 12px 12px!important; border-radius:14px!important; overflow:hidden; box-shadow:0 8px 24px #172C6229!important; }
+#st #mg .pf.sk-toko .mxg h3.mxh { grid-column:1/-1; margin:0 -12px; padding:22px 14px 9px; color:white; background:linear-gradient(90deg,#101F47EE,#101F4766),var(--bn) center 30%/cover; }
+#st #mg .pf.sk-toko .mxb>div { gap:6px; }
+#st #mg .pf.sk-toko .mxb button { display:flex; flex-direction:column; align-items:flex-start; gap:1px; min-width:96px; padding:6px 10px; border-radius:10px!important; border:1px solid var(--cp-line); background:linear-gradient(#FFFFFF,#EDF1FA); color:var(--cp-navy); opacity:1; box-shadow:0 3px 8px #172C6224; }
+#st #mg .pf.sk-toko .mxb button b { font-size:12.5px; }
+#st #mg .pf.sk-toko .mxb button small { font-size:10px; font-weight:600; color:var(--cp-muted); }
+#st #mg .pf.sk-toko .mxb button[aria-pressed=true] { border-color:var(--cp-navy); outline:0; background:linear-gradient(135deg,var(--cp-blue),var(--cp-navy)); color:white; }
+#st #mg .pf.sk-toko .mxb button[aria-pressed=true] small { color:#FFE08A; }
+#st #mg .pf.sk-toko .mxb button.kc { border-style:solid; background:#E7E9EF; color:#4A556D; box-shadow:none; }
+
+/* Online Arena: dua mode */
+#st #mg .pf .olb .arm { display:flex; flex-direction:column; gap:7px; padding:0 14px 14px; overflow:hidden; border-radius:14px; box-shadow:0 8px 24px #172C6229; }
+#st #mg .pf .olb .arm img { width:calc(100% + 28px); margin:0 -14px; height:110px; object-fit:cover; object-position:center 25%; }
+#st #mg .pf .olb .arm h3,#st #mg .pf .olb .arm p { margin:0; }
+#st #mg .pf .olb .arm button { margin-top:auto; height:36px; }
+#st #mg .pf .olb .arm img { height:clamp(64px,22vh,104px); object-position:center 15%; flex:none; }
+#st #mg .pf .olb .arm~section:not(.arm) { grid-column:1/-1; display:flex; align-items:center; gap:12px; padding:8px 14px; }
+#st #mg .pf .olb .arm~section:not(.arm) :is(h3,p) { margin:0; }
+#st #mg .pf .olb .arm~section:not(.arm) h3 { flex:none; }
+#st #mg .pf .olb .arm~section:not(.arm) p { flex:1; font-size:11px; }
+#st #mg .pf .olb .arm~section:not(.arm) button { flex:none; margin:0; }
+#st #mg .pf.sk-toko .mxb button.kc { background:#E4E7EE!important; }
+#st #mg .pf .olb h3 { color:#fff!important; }
