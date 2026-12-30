@@ -1,6 +1,7 @@
 // Authoritative online manager simulation. Integer stages and a persisted deadline
 // make reconnects and concurrent requests deterministic; only the server advances.
 import { HEROES } from "./online-heroes.js";
+import {makeMoba,setupBR,prepareSharedBR,validShared,sharedOptions,tickSharedMoba,tickSharedBR,sharedView} from "./online-shared-engine.mjs";
 const HERO = Object.fromEntries(HEROES.map(h=>[h.name,h]));
 const MAPS=["sawit","macet","tambang"];
 const PTS=[500,300,200,200,100,100,100,100,50,50,50,50,25,25,25,25];
@@ -31,7 +32,7 @@ function seedRound(s,keys){
 }
 function resetMoba(s){
   for(const p of activePairs(s)){
-    p.game++;p.bans=[];p.picks=[[],[]];p.score=[0,1].map(()=>({kills:0,gold:2500,towers:0,objectives:0,base:100}));
+    p.game++;p.bans=[];p.picks=[[],[]];p.draftHistory=[];delete p.engine;delete p.final;delete p.config;delete p.commandsLog;p.score=[0,1].map(()=>({kills:0,gold:2500,towers:0,objectives:0,base:100}));
     p.tactics=["seimbang","seimbang"];p.timeline=[];
     p.units=[0,1].map(side=>Array.from({length:5},(_,role)=>({role,x:side?88:12,y:side?12:88,hp:100,kills:0,deaths:0})));
   }
@@ -40,7 +41,7 @@ function resetMoba(s){
 function resetBR(s){
   s.round++;s.tick=0;s.zone=50;s.map=s.event.peta==="rotasi"?MAPS[(s.round-1)%MAPS.length]:s.event.peta;
   s.squads=Object.fromEntries(Object.keys(s.teams).map(k=>[k,{alive:4,kill:0,x:50,y:50,pos:0,tactic:"seimbang",drop:"tengah"}]));
-  s.timeline=[];s.remaining=Object.keys(s.teams).length;
+  s.timeline=[];s.remaining=Object.keys(s.teams).length;if(s.engineVersion===2)setupBR(s);
 }
 export function initLive(event,entries,start){
  const teams=Object.fromEntries(entries.map(e=>{
@@ -48,9 +49,9 @@ export function initLive(event,entries,start){
    // Ranked fairness: all squads use normalized equal ratings. No editable
    // save/OVR affects tournament results; scrim uses the frozen career squad.
    const rating=event.jenis==="cup"?65:players.reduce((n,p)=>n+p.ovr,0)/players.length;
-   return [e.peserta,{account:e.akun,name:p.nama,rating,detail:[],pos:0}];
+   return [e.peserta,{account:e.akun,name:p.nama,rating,logo:p.logo??0,warna:p.warna??0,players:players.map(x=>({nama:x.nama,role:x.role,ovr:event.jenis==="cup"?65:x.ovr,...(event.jenis!=="cup"&&x.stats?{stats:x.stats}:{})})),coach:event.jenis==="cup"?null:p.coach,detail:[],pos:0}];
  }));
- const s={v:1,event:{id:event.id,jenis:event.jenis,divisi:event.divisi,ronde:event.ronde,peta:event.peta},seed:event.seed,teams,phase:"",stage:0,deadline:start,commands:{},feed:[],replay:[],round:0,tick:0,done:false};
+ const s={v:1,engineVersion:event.engineVersion===2?2:1,event:{id:event.id,jenis:event.jenis,divisi:event.divisi,ronde:event.ronde,peta:event.peta},seed:event.seed,teams,phase:"",stage:0,deadline:start,commands:{},feed:[],replay:[],round:0,tick:0,done:false};
  if(event.divisi==="m"){seedRound(s,shuffle(Object.keys(teams),rnd(s.seed,0,"bracket")));resetMoba(s);next(s,"draft",start,DRAFT_MS);}
  else {resetBR(s);next(s,"prep",start,PREP_MS);}
  log(s,"Pertandingan dimulai");return s;
@@ -76,12 +77,18 @@ const recommend=(s,p,list)=>{
  return [...list].sort((a,b)=>rank(b)-rank(a)||a.localeCompare(b)).slice(0,3)
 };
 export function lockDraft(s,now){
+ if(s.engineVersion===2&&["ready","prep"].includes(s.phase)){
+  const keys=s.event.divisi==="m"?activePairs(s).flatMap(p=>p.keys):Object.keys(s.teams);
+  if(keys.every(k=>s.teams[k].account===null||!!s.commands[k]))s.deadline=Math.min(s.deadline,now+1000);
+  return;
+ }
  if(s.draftFormat!==2||s.phase!=="draft")return;
  if(activePairs(s).every(p=>{const key=p.keys[draftSide(s,p)];return s.teams[key].account===null||!!s.commands[key]}))s.deadline=Math.min(s.deadline,now+1000);
 }
 const pairFor=(s,key)=>activePairs(s).find(p=>p.keys.includes(key));
 export function validCommand(s,key,cmd){
  if(s.done||!s.teams[key]||s.teams[key].account===null||typeof cmd!=="string")return false;
+ if(s.engineVersion===2&&s.phase!=="draft")return validShared(s,key,cmd);
  if(s.event.divisi==="m"){
   const p=pairFor(s,key);if(!p)return false;
   if(s.phase==="draft")return p.keys[draftSide(s,p)]===key&&options(s,p).includes(cmd);
@@ -97,6 +104,7 @@ function draft(s){
  for(const p of activePairs(s)){
   const side=draftSide(s,p),k=p.keys[side],list=options(s,p),hero=choice(s,k,list,"draft/"+k);
   if(isBan(s))p.bans.push(hero);else if(s.draftFormat===2)p.picks[side][HERO[hero].role]=hero;else p.picks[side].push(hero);
+  if(Array.isArray(p.draftHistory))p.draftHistory.push({side,action:isBan(s)?"ban":"pick",hero});
   log(s,name(s,k)+(isBan(s)?" ban ":" pick ")+hero);
  }
  s.draft++;
@@ -153,19 +161,23 @@ function mobaTick(s,p){
  if(score.some(q=>q.base<=0)||s.tick>=12){
   const power=q=>q.base*2+q.towers*15+q.objectives*9+q.kills*3+q.gold/500;
   const winner=score[0].base<=0&&score[1].base>0?1:score[1].base<=0&&score[0].base>0?0:power(score[0])===power(score[1])?(random()<.5?0:1):power(score[0])>power(score[1])?0:1;
+  finishMobaGame(s,p,winner);
+ }
+}
+function finishMobaGame(s,p,winner,extra={}){
   p.wins[winner]++;
   p.books.push({game:p.game,winner:p.keys[winner],bans:[...p.bans],picks:p.picks.map(a=>[...a]),score:p.score});
-  s.replay.push({kind:"m",keys:[...p.keys],game:p.game,bans:[...p.bans],picks:p.picks.map(a=>[...a]),wins:[...p.wins],winner:p.keys[winner],frames:p.timeline});
+  s.replay.push({kind:"m",keys:[...p.keys],game:p.game,bans:[...p.bans],picks:p.picks.map(a=>[...a]),draftHistory:p.draftHistory?.map(x=>({...x})),wins:[...p.wins],winner:p.keys[winner],frames:p.timeline,...extra});
   p.gameOver=true;
   if(p.wins[winner]>=Math.ceil(s.event.ronde/2)){
    p.winner=p.keys[winner];const loser=p.keys[1-winner];
    const place=(s.pairs.length+s.byes.length)+1;
    s.teams[loser].pos=place;
-   for(let i=0;i<2;i++)s.teams[p.keys[i]].detail.push({lawan:name(s,p.keys[1-i]),skor:i===0?[...p.wins]:[p.wins[1],p.wins[0]],menang:i===winner,babak:s.bracket,games:p.books.map(g=>({game:g.game,winner:g.winner,bans:g.bans,picks:g.picks,score:g.score}))});
+   for(let i=0;i<2;i++)s.teams[p.keys[i]].detail.push({lawan:name(s,p.keys[1-i]),lawanKey:p.keys[1-i],skor:i===0?[...p.wins]:[p.wins[1],p.wins[0]],menang:i===winner,babak:s.bracket,games:p.books.map(g=>({game:g.game,winner:g.winner,bans:g.bans,picks:g.picks,score:g.score}))});
    log(s,name(s,p.winner)+" menang seri "+p.wins[winner]+"–"+p.wins[1-winner]);
   }
- }
 }
+
 function prepareBR(s){
  const xy={utara:[50,18],timur:[82,50],selatan:[50,82],barat:[18,50],tengah:[50,50]};
  for(const [k,q] of Object.entries(s.squads)){
@@ -207,6 +219,19 @@ function brTick(s){
  }
  return false;
 }
+function realMobaTick(s,p){
+ const result=tickSharedMoba(s,p);if(result){const {winner,...extra}=result;finishMobaGame(s,p,winner,extra);}
+}
+function realBRTick(s){
+ const r=tickSharedBR(s);if(!r)return false;
+ for(const w of r.final){const k=r.config.keys[w.i];s.teams[k].detail.push({ronde:s.round,peta:s.map,posisi:w.pos,kill:w.kill,pp:w.pp,poin:w.poin});}
+ s.replay.push({kind:"b",round:s.round,map:s.map,...r});log(s,name(s,r.winner)+" menang ronde "+s.round);return true;
+}
+export function matchToken(s,key){
+ if(s.engineVersion!==2||s.phase!=="match")return null;
+ if(s.event.divisi==="b")return "b/"+s.round;
+ const p=pairFor(s,key);return p&&!p.gameOver?p.keys.join("/")+"/"+p.game:null;
+}
 function finish(s){
  if(s.event.divisi==="b"){
   const sum=(k,field)=>s.teams[k].detail.reduce((n,r)=>n+r[field],0);
@@ -214,27 +239,34 @@ function finish(s){
  }
  s.phase="done";s.done=true;s.deadline=0;s.commands={};s.stage++;
 }
-export function advanceLive(s,now){
+const SHARED_TICK_MS=2500,READY_MS=12000;
+export function advanceLive(s,now,budget=20000){
  let count=0;
- while(!s.done&&s.deadline<=now){
-  if(++count>1000)throw Error("Invalid live stage limit");
+ const liveMs=s.engineVersion===2?SHARED_TICK_MS:TICK_MS;
+ while(!s.done&&s.deadline<=now&&count<budget){
+  count++;
   const at=s.deadline;
   if(s.phase==="draft"){
-   draft(s);next(s,s.draft===draftTotal(s)?"match":"draft",at,s.draft===draftTotal(s)?TICK_MS:DRAFT_MS);
-  }else if(s.phase==="prep"){prepareBR(s);next(s,"match",at,TICK_MS);}
+   draft(s);
+   if(s.draft===draftTotal(s)&&s.engineVersion===2){
+    for(const p of activePairs(s))makeMoba(s,p);
+    next(s,"ready",at,READY_MS);
+   }else next(s,s.draft===draftTotal(s)?"match":"draft",at,s.draft===draftTotal(s)?TICK_MS:DRAFT_MS);
+  }else if(s.phase==="ready"){next(s,"match",at,liveMs);}
+  else if(s.phase==="prep"){if(s.engineVersion===2)prepareSharedBR(s);else prepareBR(s);next(s,"match",at,liveMs);}
   else if(s.phase==="match"){
    s.tick++;
    if(s.event.divisi==="m"){
-    for(const p of activePairs(s).filter(p=>!p.gameOver))mobaTick(s,p);
+    for(const p of activePairs(s).filter(p=>!p.gameOver))(s.engineVersion===2?realMobaTick:mobaTick)(s,p);
     if(activePairs(s).every(p=>p.gameOver)){
       if(s.pairs.every(p=>p.winner)&&s.pairs.length+s.byes.length===1){
         s.teams[s.pairs[0].winner].pos=1;finish(s);
       }else next(s,"break",at,BREAK_MS);
-    } else next(s,"match",at,TICK_MS);
+    } else next(s,"match",at,liveMs);
    } else {
-    const over=brTick(s);
+    const over=(s.engineVersion===2?realBRTick:brTick)(s);
     if(over&&s.round===s.event.ronde)finish(s);
-    else next(s,over?"break":"match",at,over?BREAK_MS:TICK_MS);
+    else next(s,over?"break":"match",at,over?BREAK_MS:liveMs);
    }
   }else if(s.phase==="break"){
    if(s.event.divisi==="m"){
@@ -253,13 +285,14 @@ export function liveResults(s){
 export function liveView(s,account,now){
  const key="u:"+account, yours=s.teams[key],p=pairFor(s,key)||s.pairs?.find(p=>p.keys.includes(key))||s.pairs?.[0];
  // Only this manager's queued command is returned; no opponent commands or seed.
- const optionsList=s.phase==="draft"&&pairFor(s,key)&&p&&p.keys[draftSide(s,p)]===key?options(s,p):s.phase==="prep"&&yours?BR_DROP:
+ const optionsList=s.phase==="draft"&&pairFor(s,key)&&p&&p.keys[draftSide(s,p)]===key?options(s,p):s.engineVersion===2&&s.phase!=="draft"?sharedOptions(s,key,p):s.phase==="prep"&&yours?BR_DROP:
  s.phase==="match"&&yours?(s.event.divisi==="m"?(pairFor(s,key)&&!pairFor(s,key).gameOver?MOBA_TACTICS:[]):s.squads[key]?.alive?BR_TACTICS:[]):[];
  return {phase:s.phase,stage:s.stage,deadline:s.deadline,now,tick:s.tick,round:s.round,draft:s.draft,
+  ...(s.engineVersion===2?sharedView(s,p,key):{}),
   draftTotal:draftTotal(s),draftAction:s.phase==="draft"?draftStep(s)?.[1]:null,heroRoles:s.phase==="draft"?Object.fromEntries(HEROES.map(h=>[h.name,h.role])):null,recommended:s.phase==="draft"&&p?recommend(s,p,optionsList):[],
   you:yours?key:null, selected:s.commands[key]??null,options:optionsList,feed:s.feed.slice(-8),
-  teams:Object.fromEntries(Object.entries(s.teams).map(([k,t])=>[k,{name:t.name,pos:t.pos,points:t.detail.reduce((n,r)=>n+(r.poin||0),0)}])),
-  pair:p?{keys:p.keys,wins:p.wins,game:p.game,winner:p.winner,bans:p.bans,bansBySide:[0,1].map(side=>{let i=0;return Array.from({length:s.draft},(_,step)=>s.draftFormat===2?DRAFT_SEQ[step]:[step%2,step<2?"ban":"pick"]).filter(q=>q?.[1]==="ban").flatMap(q=>{const h=p.bans[i++];return ((q[0]+turn(p))%2===side&&h)?[h]:[]})}),picks:p.picks,score:p.score,units:p.units,turn:p.keys[draftSide(s,p)],gameOver:!!p.gameOver}:null,
+  teams:Object.fromEntries(Object.entries(s.teams).map(([k,t])=>[k,{name:t.name,logo:t.logo,warna:t.warna,players:t.players,coach:t.coach,pos:t.pos,points:t.detail.reduce((n,r)=>n+(r.poin||0),0)}])),
+  pair:p?{keys:p.keys,wins:p.wins,game:p.game,winner:p.winner,bans:p.bans,bansBySide:[0,1].map(side=>{let i=0;return Array.from({length:s.draft},(_,step)=>s.draftFormat===2?DRAFT_SEQ[step]:[step%2,step<2?"ban":"pick"]).filter(q=>q?.[1]==="ban").flatMap(q=>{const h=p.bans[i++];return ((q[0]+turn(p))%2===side&&h)?[h]:[]})}),picks:p.picks,draftHistory:p.draftHistory,score:p.score,units:p.units,turn:p.keys[draftSide(s,p)],gameOver:!!p.gameOver}:null,
   bracket:s.bracket, matches:s.pairs?.map(p=>({keys:p.keys,wins:p.wins,winner:p.winner})),
   squads:s.squads,zone:s.zone,remaining:s.remaining,map:s.map,
  };

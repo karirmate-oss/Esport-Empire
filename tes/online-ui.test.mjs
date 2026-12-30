@@ -31,14 +31,16 @@ async function idle(root) {
   assert.match(root.innerHTML,/aria-busy="false"/);
   assert.doesNotMatch(root.innerHTML,/class="oa-error"/);
 }
-async function client(name,club,hook=null) {
+async function client(name,club,hook=null,match=null,modern=false,brui=null) {
   const user=await api("POST","/daftar",null,{nama:name,kunci:"a".repeat(64)});
   const token=user.token;
   const squad=n=>Array.from({length:n},(_,i)=>({nama:"Pemain "+i,ovr:60+i}));
-  const profile={nama:club,manajer:name,jabatan:"Pemilik",logo:1,warna:2,divisi:{m:squad(5),b:squad(4)},trofi:[]};
+  const profile={...(modern?{playVersion:2}:{}),nama:club,manajer:name,jabatan:"Pemilik",logo:1,warna:2,divisi:{m:squad(5),b:squad(4)},trofi:[]};
   const root=new Root();
   let poll;
   const context=vm.createContext({
+    Date,
+    ...(match?{Match:match}:{}),...(brui?{BrUI:brui}:{}),
     Akun:{nama:()=>name,onlineRequest:(m,p,d)=>hook?hook(m,p,d,()=>api(m,p,token,d)):api(m,p,token,d)},
     document:{querySelectorAll:()=>[],addEventListener(){},hidden:false},
     setInterval:f=>{poll=f;return 1},clearInterval(){},addEventListener(){},
@@ -101,7 +103,7 @@ test("two clients: global ranking, profile, offline invite, private scrim, zero-
   await a.root.click("back");
   await a.root.click("back");await a.root.click("back");
   await a.root.click("ownHistory");await idle(a.root);
-  assert.match(a.root.innerHTML,/\+0 poin/);
+  assert.match(a.root.innerHTML,/Tanpa poin peringkat/);
   await a.root.click("div","b");await idle(a.root);
   assert.match(a.root.innerHTML,/Belum ada riwayat/);
   a.context.oa.unmount();b.context.oa.unmount();
@@ -113,7 +115,7 @@ test("Royale UI live controls and replay",async()=>{
  await a.root.click("create");
  await a.root.submit("create",{nama:"Royale Live",maksimum:"4",ronde:"1",peta:"rotasi",privat:"0"});await idle(a.root);
  const r=(await api("GET","/online/state",a.token)).rooms.find(r=>r.nama==="Royale Live");
- await a.root.click("npc","3");await idle(a.root);
+ await api("POST","/online/room/npc",a.token,{id:r.id,jumlah:3});await a.root.click("refresh");await idle(a.root);
  await a.root.click("start",r.id);await idle(a.root);
  assert.match(a.root.innerHTML,/PILIH AREA TURUN/);
  await a.root.click("command","utara");await idle(a.root);
@@ -144,7 +146,7 @@ test("slow live poll never blocks a command or overwrites its newer selection",a
  await a.root.click("div","b");await a.root.click("create");
  await a.root.submit("create",{nama:"Poll Match",maksimum:"4",ronde:"1",peta:"rotasi",privat:"0"});
  const r=(await api("GET","/online/state",a.token)).rooms.find(r=>r.nama==="Poll Match");
- await a.root.click("npc","3");await a.root.click("start",r.id);
+ await api("POST","/online/room/npc",a.token,{id:r.id,jumlah:3});await a.root.click("refresh");await a.root.click("start",r.id);
  hold=true;a.poll();
  for(let i=0;i<100&&!started;i++)await new Promise(r=>setTimeout(r,1));
  assert.equal(started,true);
@@ -160,7 +162,7 @@ test("draft role filter, complete hero names and auto selection keep server auth
  await a.root.click("create");
  await a.root.submit("create",{nama:"Auto Draft",ronde:"1",privat:"0"});
  const r=(await api("GET","/online/state",a.token)).rooms.find(r=>r.nama==="Auto Draft");
- await a.root.click("npc","1");await a.root.click("start",r.id);
+ await api("POST","/online/room/npc",a.token,{id:r.id,jumlah:1});await a.root.click("refresh");await a.root.click("start",r.id);
  let view=await api("GET","/online/room?id="+r.id,a.token);
  if(!view.live.options.length){
   const old=Date.now;try{Date.now=()=>view.live.deadline+1;await a.root.click("refresh");view=await api("GET","/online/room?id="+r.id,a.token)}finally{Date.now=old}
@@ -174,4 +176,102 @@ test("draft role filter, complete hero names and auto selection keep server auth
  const after=await api("GET","/online/room?id="+r.id,a.token);
  assert.ok(after.live.selected||after.live.stage>view.live.stage);
  a.context.oa.unmount();
+});
+
+test("offline draft renderer sends authoritative confirmation through Online Arena",async()=>{
+ let shared;
+ const a=await client("SharedDraft","Shared Draft",null,{onlineDraft(l,c){shared={l,c};return true},leaveOnlineDraft(){shared=null}});
+ const prev=Date.now,now=prev();
+ try{
+  Date.now=()=>now;await a.root.click("create");await a.root.submit("create",{nama:"Shared Draft",ronde:"1",privat:"0"});await idle(a.root);
+  const r=(await api("GET","/online/state",a.token)).rooms.find(r=>r.nama==="Shared Draft");
+  await api("POST","/online/room/npc",a.token,{id:r.id,jumlah:1});await a.root.click("refresh");await idle(a.root);await a.root.click("start",r.id);
+  assert.ok(shared,"Online Arena must use the shared offline draft renderer");
+  if(!shared.l.options.length){Date.now=()=>now+3000;await a.root.click("refresh");}
+  assert.ok(shared.l.options.length);
+  const h=shared.l.options[0];shared.c.select(h);
+  assert.equal((await api("GET","/online/room?id="+r.id,a.token)).live.selected,null);
+  await shared.c.confirm(h);
+  assert.equal((await api("GET","/online/room?id="+r.id,a.token)).live.selected,h);
+ }finally{Date.now=prev;a.context.oa.unmount();}
+});
+
+test("modern history uses career tables, frozen identities and original detailed result renderers for both divisions",async()=>{
+ const captured=[];
+ const renderer={onlineResult:(l,cfg)=>{captured.push({l,cfg,kind:"m"});return true},leaveOnlineDraft(){}};
+ const royale={onlineResult:(l,cfg)=>{captured.push({l,cfg,kind:"b"});return true},remotePlaying:()=>false};
+ const a=await client("HistoryModern","Juragan History",null,renderer,true,royale);
+ const real=Date.now;let now=real();
+ try{
+  for(const d of ["m","b"]){
+   const r=await api("POST","/online/room/create",a.token,{nama:"History "+d,divisi:d,ronde:1,maksimum:d==="m"?2:4,peta:"sawit"});
+   await api("POST","/online/room/npc",a.token,{id:r.id,jumlah:d==="m"?1:3});
+   await api("POST","/online/room/start",a.token,{id:r.id});
+   now+=3600000;Date.now=()=>now;
+   for(let i=0;i<400;i++){await worker.scheduled({scheduledTime:now},{DB:db});if(db.sqlite.prepare("SELECT status FROM oa_event WHERE id=?").get(r.id).status==="done")break;}
+   const done=await api("GET","/online/room?id="+r.id,a.token);
+   assert.equal(done.status,"done");assert.equal(done.games.length,1);assert.equal(done.games[0].hasStats,true);
+   assert.ok(!JSON.stringify(done.games).includes('"seed"'));assert.ok(!JSON.stringify(done.games).includes('"config"'));
+   const list=await api("GET","/online/history?divisi="+d,a.token);
+   assert.equal(list.history[0].pesertaTim.find(x=>x.key==="u:"+a.id).nama,"Juragan History");
+   assert.equal(list.history[0].poin,0);
+   if(d==="m"){assert.equal(list.history[0].detail[0].lawanKey,done.games[0].keys.find(k=>k!=="u:"+a.id));assert.equal(done.games[0].picks.flat().length,10)}
+   else assert.equal(done.games[0].placements.length,4);
+   await a.root.click("ownHistory");await idle(a.root);
+   await a.root.click("div",d);await idle(a.root);
+   assert.match(a.root.innerHTML,/Tanpa poin peringkat/);
+   assert.match(a.root.innerHTML,d==="m"?/class="kr1 oa-history-table"/:/class="pbh oa-royale-history"/);
+   await a.root.click("historyKind","cup");assert.match(a.root.innerHTML,/Belum ada riwayat turnamen/);
+   await a.root.click("historyKind","scrim");assert.match(a.root.innerHTML,/History [mb]/);
+   await a.root.click("room",r.id);await idle(a.root);
+   assert.match(a.root.innerHTML,/Hasil Scrim/);assert.doesNotMatch(a.root.innerHTML,/Kode room/);
+   assert.match(a.root.innerHTML,d==="m"?/Hasil setiap game/:/Hasil setiap ronde/);
+   assert.match(a.root.innerHTML,d==="m"?/Hero diban/:/Klasemen akhir/);
+   await a.root.click("scoreboardDetail","0");await idle(a.root);assert.equal(captured.at(-1).kind,d);
+   captured.at(-1).cfg.back();await a.root.click("back");
+   await a.root.click("matchDetail","0");await idle(a.root);
+   assert.match(a.root.innerHTML,/Statistik Lengkap/);assert.match(a.root.innerHTML,/Putar Replay/);
+   await a.root.click("viewReplayResult");const call=captured.at(-1);assert.equal(call.kind,d);
+   assert.equal(call.l.you,"u:"+a.id);
+   if(d==="m"){assert.equal(call.l.final.H.length,10);assert.ok(call.l.final.H.every(h=>Number.isFinite(h.dmg)))}
+   else{assert.equal(call.l.final.length,4);assert.equal(call.l.final[0].P.length,4)}
+   call.cfg.back();await a.root.click("back");await a.root.click("back");
+   assert.match(a.root.innerHTML,/Riwayat Pertandingan/);
+   await a.root.click("back");
+  }
+ }finally{Date.now=real;a.context.oa.unmount();}
+});
+
+test("lobby automatically syncs invitation acceptance and match start without manual refresh or NPC actions",async()=>{
+ const a=await client("AutoLobbyHost","Tim Host"),b=await client("AutoLobbyGuest","Tim Tamu");
+ const clock=Date.now,now=clock();
+ try{
+  await a.root.click("create");
+  await a.root.submit("create",{nama:"Room Otomatis",ronde:"1",privat:"1"});
+  await idle(a.root);
+  const r=(await api("GET","/online/state",a.token)).rooms.find(r=>r.nama==="Room Otomatis");
+  assert.match(a.root.innerHTML,/1\/2 tim/);
+  assert.match(a.root.innerHTML,/Slot kosong/);
+  assert.match(a.root.innerHTML,/data-oa="start"[^>]* disabled/);
+  assert.doesNotMatch(a.root.innerHTML,/Refresh|Tambah NPC|Isi NPC|data-oa="npc"/);
+  await a.root.click("inviteList");
+  await a.root.click("invite",String(b.id));
+  await a.root.click("back");
+  assert.match(a.root.innerHTML,/1\/2 tim/);
+  await b.root.click("page","inbox");
+  await b.poll();
+  assert.match(b.root.innerHTML,/Tim Host/);
+  await b.root.click("accept",r.id);
+  assert.match(b.root.innerHTML,/2\/2 tim/);
+  Date.now=()=>now+5000;
+  await a.poll();
+  assert.match(a.root.innerHTML,/2\/2 tim/);
+  assert.doesNotMatch(a.root.innerHTML,/Slot kosong|data-oa="start"[^>]* disabled/);
+  await a.root.click("start",r.id);
+  assert.match(a.root.innerHTML,/BAN HERO/);
+  Date.now=()=>now+7500;
+  await b.poll();
+  assert.match(b.root.innerHTML,/BAN HERO/);
+  assert.doesNotMatch(b.root.innerHTML,/Refresh|Tambah NPC|Isi NPC/);
+ }finally{Date.now=clock;a.context.oa.unmount();b.context.oa.unmount();}
 });

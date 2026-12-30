@@ -22,7 +22,7 @@ const belanja=(g,h)=>{for(;;){const ds=h.gold-h.pakai;if(h.brg.length<6){let k=R
  else{const b=h.brg.find(b=>!b[1]&&b[0]!=="sepatu");if(!b||ds<NAIK)return;h.pakai+=NAIK;b[1]=1;hit(h)}}};
 const pos=(l,t)=>{let d=Math.max(0,Math.min(1,t))*LEN[l],p=LANES[l];for(let i=1;i<p.length;i++){const s=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);if(d<=s||i===p.length-1){const k=Math.min(1,d/s);return[p[i-1][0]+(p[i][0]-p[i-1][0])*k,p[i-1][1]+(p[i][1]-p[i-1][1])*k]}d-=s}};
 const D=(a,b,x,y)=>Math.hypot(a-x,b-y);
-const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const rng=a=>{const R=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};R.state=()=>a|0;return R};
 
 function create(teams,seed){
   const g={t:0,over:-1,R:rng(seed),H:[],W:[],T:[],ev:[],kills:[0,0],turtle:[0,0],lord:[0,0],tac:[1,1],obj:null,nextObj:120,wave:10,push:[1,1],call:[1,1],think:0,mo:[null,null],dk:[null,null],mn:[0,0],hs:[[],[]],ak:[0,0]};
@@ -56,14 +56,15 @@ const nilai=(g,s,id)=>{const o=1-s,A=kuat(g,s),E=kuat(g,o),r=Math.max(-1.2,Math.
  return MOM[id].filter(k=>v[k]>-1).map(k=>({k,f:Math.max(-1,Math.min(1,v[k]))}))};
 const panggil=(g,s)=>{const z=1-KOM(g,s);g.H.forEach(h=>{if(h.s===s)h.dgr=g.t+g.R()*z*14})};
 const foto=(g,s)=>{const q=z=>g.T.filter(t=>t.s!==z&&t.hp<=0).length;return(g.kills[s]-g.kills[1-s])+(q(s)-q(1-s))*1.6+(g.turtle[s]-g.turtle[1-s])*1.5+(g.lord[s]-g.lord[1-s])*3};
-const putus=(g,s,k)=>{const m=g.mo[s];if(!m)return;const o=m.o.find(x=>x.k===k)||m.o[0],mx=Math.max(...m.o.map(x=>x.f)),f=Math.max(-1,1-(mx-o.f)*2.2);g.mo[s]=null;panggil(g,s);g.dk[s]={k:o.k,f,id:m.id,t:g.t,u:g.t+DUR,q:foto(g,s),oleh:g.tanya&&!s?"kamu":"coach"};if(o.k==="push"||o.k==="tukar"||o.k==="war"){const w=[0,1,2].map(l=>{const q=outer(g,1-s,l);return(q.base?3:q.k)*1+(1-q.hp/q.max)+Math.max(0,...g.W.filter(w=>w.s===s&&w.l===l).map(w=>s?1-w.t:w.t))});g.push[s]=w.indexOf(Math.max(...w))}};
+const managerTanya=(g,s)=>Array.isArray(g.tanyaSides)?!!g.tanyaSides[s]:!!(g.tanya&&!s);
+const putus=(g,s,k)=>{const m=g.mo[s];if(!m)return;const o=m.o.find(x=>x.k===k)||m.o[0],mx=Math.max(...m.o.map(x=>x.f)),f=Math.max(-1,1-(mx-o.f)*2.2);g.mo[s]=null;panggil(g,s);g.dk[s]={k:o.k,f,id:m.id,t:g.t,u:g.t+DUR,q:foto(g,s),oleh:managerTanya(g,s)?"kamu":"coach"};if(o.k==="push"||o.k==="tukar"||o.k==="war"){const w=[0,1,2].map(l=>{const q=outer(g,1-s,l);return(q.base?3:q.k)*1+(1-q.hp/q.max)+Math.max(0,...g.W.filter(w=>w.s===s&&w.l===l).map(w=>s?1-w.t:w.t))});g.push[s]=w.indexOf(Math.max(...w))}};
 // pilihan coach: makin tinggi taktiknya makin jarang salah baca
 const coachP=(g,s)=>{const m=g.mo[s],z=(100-(g.ct?.[s]??50))/100;return[...m.o].map(o=>[o.f+(g.R()-.5)*1.5*z,o.k]).sort((a,b)=>b[0]-a[0])[0][1]};
 function momen(g){for(const s of[0,1]){const d=g.dk[s];if(d&&g.t>=d.u){const q=foto(g,s)-d.q;(g.hs[s]).push({...d,h:q,ok:q>.4?1:q<-.4?-1:0});g.dk[s]=null}
-  if(g.mo[s]){if(!(g.tanya&&!s)||g.t-g.mo[s].t>12)putus(g,s,coachP(g,s));continue}
+  if(g.mo[s]){if(!managerTanya(g,s)||g.t-g.mo[s].t>12)putus(g,s,coachP(g,s));continue}
   if(g.dk[s]||g.t<110||g.t<g.mn[s])continue;const mt=z=>g.H.filter(h=>h.s===z&&h.dead>5).length,a=mt(1-s),b=mt(s);let id="";
   if(g.obj&&!g.obj.m?.[s]){(g.obj.m??=[0,0])[s]=1;if(g.obj.lord||g.t>200)id="obj"}else if(a>=2&&a>b)id="unggul";else if(b>=3&&b>a)id="kritis";else if(g.W.some(w=>w.s===s&&w.lord&&!w.m)){g.W.forEach(w=>{if(w.s===s&&w.lord)w.m=1});id="lordk"}else if(g.t>840&&!g.ak[s]){g.ak[s]=1;id="akhir"}
-  if(!id)continue;const o=nilai(g,s,id);if(o.length<2)continue;g.mo[s]={id,o,t:g.t};g.mn[s]=g.t+75;if(!(g.tanya&&!s))putus(g,s,coachP(g,s))}}
+  if(!id)continue;const o=nilai(g,s,id);if(o.length<2)continue;g.mo[s]={id,o,t:g.t};g.mn[s]=g.t+75;if(!managerTanya(g,s))putus(g,s,coachP(g,s))}}
 const GT={rebut:2,objektif:2,curi:2,push:1,tukar:1,ikut:1,war:1,tahan:1,aman:0,farm:0,lepas:0,sabar:0,pisah:0},DK=(g,s)=>g.dk[s]?g.dk[s].k:"",fok=(g,s)=>(g.dk[s]?1+g.dk[s].f*.06:1)*(g.od[s]?1+g.od[s].f*(g.od[s].oleh==="kamu"?.1:.07):1);
 // ---- instruksi tim dan pemain ----
 // Setiap instruksi mengubah tujuan para pemain selama lama detik. Hasilnya dinilai dari yang benar terjadi: kill, turret, objektif, gold.
@@ -285,5 +286,5 @@ function step(g,dt){
   for(const t of g.T)if(t.hp<=0&&!t.down){t.down=1;const o=1-t.s;if(t.base){g.over=o;return}gold(g,o,130);say(g,o,"TURRET HANCUR",1)}
 }
 const mvp=g=>g.H.filter(h=>h.s===g.over).sort((a,b)=>(b.k*3+b.a*1.5-b.d*2+b.dmg/4000)-(a.k*3+a.a*1.5-a.d*2+a.dmg/4000))[0];
-return{ciri,hargaT,PRT,SRH,MONS,nilaiO,saranO,perintah,suruh,beda,OR,OD,TL,SMK,BRG,RAKIT,MOM,nilai,putus,coachP,KG,kuat,create,step,pos,LANES,BASE,MATA,PIT,CAMP,ROLE,total,mvp}})();
+return{rng,ciri,hargaT,PRT,SRH,MONS,nilaiO,saranO,perintah,suruh,beda,OR,OD,TL,SMK,BRG,RAKIT,MOM,nilai,putus,coachP,KG,kuat,create,step,pos,LANES,BASE,MATA,PIT,CAMP,ROLE,total,mvp}})();
 if(typeof module!=="undefined")module.exports=Sim;

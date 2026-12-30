@@ -1,6 +1,6 @@
 // Online Arena: authenticated room membership and server-owned competition results.
 // Live manager commands and final scores are resolved on the server.
-import {initLive, advanceLive, validCommand, lockDraft, liveResults, liveView, replayView} from "./online-live.js";
+import {initLive, advanceLive, validCommand, lockDraft, liveResults, liveView, replayView, matchToken} from "./online-live.js";
 // Client game scores are never accepted by these routes.
 const HOUR = 3600000;
 const DAY = 24 * HOUR;
@@ -20,6 +20,14 @@ const own = id => "u:" + id;
 const clean = (s, limit) => typeof s === "string" ? s.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, limit) : "";
 const int = (n, min, max) => Number.isInteger(n) && n >= min && n <= max;
 const readProfile = row => ({ ...parse(row.profil), id: row.akun, online: Date.now() - row.hadir <= PRESENCE });
+const stats = p => {
+  const a=p.stats||{},out={};
+  for(const k of ["mek","mak","lan","tf","sta","mor","kon","fr","age","pf","aim","gs","clo","utl","acc","ref","rcl","gsn","sct","loo","dec","cqb","lrc","clu","tmw","led","adp","cst","men","stm","sur","mov","ldr","rea","com","pos","snp","sup","ig","st","exp","tac","loot","med","smk","grn","aw","rot","team","dis","agg"])if(int(a[k],0,100))out[k]=a[k];
+  if(["igl","frag","sup","sct","snp","rus"].includes(a.rl))out.rl=a.rl;
+  if(typeof a.tr==="string")out.tr=clean(a.tr,40);
+  if(a.ms&&typeof a.ms==="object")out.ms=Object.fromEntries(Object.entries(a.ms).filter(([k,v])=>/^[a-zA-Z0-9 _-]{1,40}$/.test(k)&&Number.isFinite(v)&&v>=0&&v<=100).slice(0,180));
+  return out;
+};
 const publicProfile = (input, account) => {
   const divisi = {};
   for (const div of ["m", "b"]) {
@@ -27,7 +35,7 @@ const publicProfile = (input, account) => {
     if (!Array.isArray(squad) || squad.length !== ROLE[div].length) continue;
     if (!squad.every(p => clean(p?.nama, 28) && int(p?.ovr, 1, 99))) continue;
     divisi[div] = squad.map((p, i) => ({
-      nama: clean(p.nama, 28), role: ROLE[div][i], ovr: p.ovr
+      nama: clean(p.nama, 28), role: ROLE[div][i], ovr: p.ovr, ...(input.playVersion===2?{stats:stats(p)}:{})
     }));
   }
   return {
@@ -38,6 +46,8 @@ const publicProfile = (input, account) => {
     logo: int(input.logo, 0, 9999) ? input.logo : 0,
     warna: int(input.warna, 0, 6) ? input.warna : 0,
     divisi,
+    playVersion:input.playVersion===2?2:1,
+    coach:Object.fromEntries(["chem","alat","tak","draft"].filter(k=>int(input.coach?.[k],0,100)).map(k=>[k,input.coach[k]])),
     trofi: Array.isArray(input.trofi) ? input.trofi.slice(0, 40).map(t => ({
       nama: clean(t?.nama, 48), jumlah: int(t?.jumlah, 1, 999) ? t.jumlah : 0
     })).filter(t => t.nama && t.jumlah) : []
@@ -66,7 +76,8 @@ const registration = (db, entry, event, timestamp) =>
     SELECT e.id,?,?,?,? FROM oa_event e
     WHERE e.id=? AND e.status='open' AND (e.jenis='scrim' OR e.mulai>?)
       AND (SELECT COUNT(*) FROM oa_entry WHERE event=e.id)<e.maksimum
-    ON CONFLICT(event,peserta) DO NOTHING`, own(entry.akun), entry.akun, entry.profil, timestamp, event.id, timestamp);
+      AND NOT EXISTS(SELECT 1 FROM oa_entry x WHERE x.event=e.id AND x.akun IS NOT NULL AND COALESCE(json_extract(x.profil,'$.playVersion'),1)<>?)
+    ON CONFLICT(event,peserta) DO NOTHING`, own(entry.akun), entry.akun, entry.profil, timestamp, event.id, timestamp, parse(entry.profil).playVersion||1);
 const calendar = async (db, now) => {
   // Official daily registration closes at 20:00 WIB (13:00 UTC).
   let deadline = Math.floor((now - 13 * HOUR) / DAY) * DAY + 13 * HOUR;
@@ -84,7 +95,7 @@ const calendar = async (db, now) => {
   if(inserts.length)await db.batch(inserts);
 };
 const liveRow = (db,id) => first(db,"SELECT * FROM oa_live WHERE event=?",id);
-const settle = async (db, event, now, command = null, fail = null) => {
+const settle = async (db, event, now, command = null, fail = null, tickBudget=12) => {
   if(event.status==="done"||event.status==="cancelled"){
     if(command)throw fail("room_ditutup",409);
     return;
@@ -97,7 +108,8 @@ const settle = async (db, event, now, command = null, fail = null) => {
         await q(db,"UPDATE oa_event SET status='cancelled' WHERE id=? AND status='open' AND (SELECT count(*) FROM oa_entry WHERE event=?)<minimum",event.id,event.id).run();
       return;
     }
-    const s=initLive(event,entries,event.jenis==="cup"?event.mulai:now);
+    const engineVersion=entries.some(e=>e.akun!=null&&parse(e.profil).playVersion===2)?2:1;
+    const s=initLive({...event,engineVersion},entries,event.jenis==="cup"?event.mulai:now);
     const keys=entries.map(e=>e.peserta),marks=keys.map(()=>"?").join(",");
     await db.batch([
       q(db,`UPDATE oa_event SET status='running' WHERE id=? AND status='open'
@@ -114,10 +126,10 @@ const settle = async (db, event, now, command = null, fail = null) => {
   for(let attempt=0;attempt<6;attempt++){
     const row=await liveRow(db,event.id);
     if(!row){if(command)throw fail("room_ditutup",409);return;}
-    const s=parse(row.payload),advanced=advanceLive(s,now);
+    const s=parse(row.payload),advanced=advanceLive(s,now,s.engineVersion===2?tickBudget:20000);
     let rejection=null,modified=advanced>0;
     if(command){
-      if(s.done||command.stage!==s.stage)rejection="fase_berubah";
+      if(s.done||command.stage!==s.stage&&!(command.matchId&&command.matchId===matchToken(s,command.key)&&command.stage<s.stage&&s.stage-command.stage<=3&&s.deadline>now))rejection="fase_berubah";
       else if(!validCommand(s,command.key,command.value))rejection="perintah_salah";
       else if(s.draftFormat===2&&s.phase==="draft"&&s.commands[command.key]&&s.commands[command.key]!==command.value)rejection="perintah_salah";
       else if(s.commands[command.key]!==command.value){s.commands[command.key]=command.value;lockDraft(s,now);modified=true;}
@@ -144,13 +156,13 @@ const settle = async (db, event, now, command = null, fail = null) => {
   }
   if(command)throw fail("sibuk",409);
 };
-const maintenance = async (db, now) => {
+export const maintenance = async (db, now, tickBudget=12) => {
   await calendar(db, now);
   await q(db, "UPDATE oa_event SET status='cancelled' WHERE jenis='scrim' AND status='open' AND dibuat<?", now - SCRIM_TTL).run();
   const due = await all(db, `SELECT e.* FROM oa_event e LEFT JOIN oa_live l ON l.event=e.id
     WHERE (e.status='running' AND l.deadline<=?) OR (e.jenis='cup' AND e.status='open' AND e.mulai<=?)
     ORDER BY e.mulai LIMIT 12`, now,now);
-  for (const event of due) await settle(db, event, now);
+  for (const event of due) await settle(db, event, now,null,null,tickBudget);
 };
 const totalSQL = `SELECT o.akun,o.profil,o.hadir,COALESCE(SUM(CASE WHEN e.jenis='cup' AND e.status='done' THEN r.poin ELSE 0 END),0) AS poin,
   COALESCE(SUM(CASE WHEN e.jenis='cup' AND e.status='done' AND r.posisi=1 THEN 1 ELSE 0 END),0) AS juara
@@ -163,25 +175,42 @@ const leaderboard = async (db) => {
       online: p.online, poin: row.poin, rank: i + 1 };
   });
 };
-const history = async (db, akun, div, viewer) => (await all(db, `SELECT e.id,e.nama,e.jenis,e.mulai,e.divisi,r.posisi,r.poin,r.detail
+const history = async (db, akun, div, viewer) => (await all(db, `SELECT e.id,e.nama,e.jenis,e.mulai,e.divisi,e.ronde,e.peta,r.peserta,r.posisi,r.poin,r.detail,
+  (SELECT json_group_array(json_object('key',x.peserta,'nama',json_extract(x.profil,'$.nama'),'logo',json_extract(x.profil,'$.logo'),'warna',json_extract(x.profil,'$.warna'))) FROM oa_entry x WHERE x.event=e.id) AS peserta_json,
+  EXISTS(SELECT 1 FROM oa_live l WHERE l.event=e.id) AS replay
   FROM oa_result r JOIN oa_event e ON e.id=r.event WHERE r.akun=? AND e.divisi=? AND e.status='done' AND (e.jenis='cup' OR r.akun=?)
-  ORDER BY e.mulai DESC,e.dibuat DESC LIMIT 100`, akun, div, viewer)).map(row => ({ ...row, detail: parse(row.detail) }));
-const viewEvent = async (db, event, akun, now=Date.now()) => {
+  ORDER BY e.mulai DESC,e.dibuat DESC LIMIT 100`, akun, div, viewer)).map(({peserta_json,...row}) => ({ ...row, pesertaTim:parse(peserta_json||"[]"), detail: parse(row.detail), replay:!!row.replay }));
+// Compact, completed-game index for history. The full engine state and replay
+// seed are fetched only through the existing explicit replay route.
+const completedGames = ls => (ls?.replay||[]).map((r,index)=>{
+  const summary={index,kind:r.kind,game:r.game,round:r.round,map:r.map,winner:r.winner,keys:r.keys||r.config?.keys,wins:r.wins,bans:r.bans,picks:r.picks,draftHistory:r.draftHistory,hasStats:!!r.final,engineVersion:r.engineVersion||1};
+  if(r.kind==="m"&&r.final){summary.kills=r.final.kills;summary.time=r.final.t;}
+  if(r.kind==="b"&&Array.isArray(r.final)){summary.placements=r.final.map(w=>({key:summary.keys[w.i],pos:w.pos,kill:w.kill,poin:w.poin}));summary.time=r.time;}
+  return summary;
+});
+const viewEvent = async (db, event, akun, now=Date.now(), knownRevision=null) => {
   const invited = await first(db, "SELECT status FROM oa_invite WHERE event=? AND akun=?", event.id, akun);
   const entries = await getEntries(db, event.id);
   const inside = entries.some(e => e.akun === akun);
   if (event.privat && !inside && event.host !== akun && invited?.status !== "pending") return null;
-  const live=event.status==="running"||event.status==="done"?await liveRow(db,event.id):null;
+  const live=event.status==="running"&&knownRevision!==null
+    ?await first(db,"SELECT revision,deadline,CASE WHEN revision=? AND deadline>? THEN NULL ELSE payload END AS payload FROM oa_live WHERE event=?",knownRevision,now,event.id)
+    :event.status==="running"||event.status==="done"?await liveRow(db,event.id):null;
+  if(live&&live.payload===null&&event.status==="running"&&live.revision===knownRevision&&live.deadline>now)return {unchanged:true,revision:live.revision,now,deadline:live.deadline};
   const results = event.status === "done" ? await all(db, "SELECT * FROM oa_result WHERE event=? ORDER BY posisi,peserta", event.id) : [];
+  const ls=live?parse(live.payload):null;
+  const last=ls?.engineVersion===2?ls.replay.filter(r=>r.kind==="b"||r.keys?.includes(own(akun))).at(-1):null;
   return {
-    ...meta(event), jumlah: entries.length, kode: inside || event.host === akun ? event.kode : null, inside,
+    ...meta(event),revision:live?.revision??null,
+    lastResult:last?{kind:last.kind,final:last.final,keys:last.keys||last.config?.keys,game:last.game,round:last.round,wins:last.wins,eval:last.eval,time:last.time,map:last.map}:null, jumlah: entries.length, kode: inside || event.host === akun ? event.kode : null, inside,
     peserta: entries.map(row => {
       const p = parse(row.profil);
       return { id: row.akun, key: row.peserta, nama: p.nama, logo: p.logo, warna: p.warna,
         jabatan: p.jabatan, npc: row.akun == null };
     }),
-    live:live&&event.status==="running"?liveView(parse(live.payload),akun,now):null,
+    live:live&&event.status==="running"?liveView(ls,akun,now):null,
     replay:!!live&&event.status==="done",
+    ...(event.status==="done"?{games:completedGames(ls)}:{}),
     hasil: results.map(row => ({ ...row, detail: parse(row.detail) }))
   };
 };
@@ -221,12 +250,14 @@ export async function onlineRoute(request, db, account, { body, fail, now = Date
     if (await hasEntry(db, e.id, account.id)) return;
     if (e.status !== "open" || e.jenis === "cup" && e.mulai <= now) error("room_ditutup", 409);
     if (e.privat && e.kode !== key && !invited) error("kode_room_salah", 403);
+    const v=parse(org.profil).playVersion||1, others=await getEntries(db,e.id);
+    if(others.some(x=>x.akun!=null&&(parse(x.profil).playVersion||1)!==v))error("versi_room",409);
     const result = await registration(db, org, e, now).run();
     if (!changes(result) && !await hasEntry(db, e.id, account.id)) error("room_penuh", 409);
     await q(db, "UPDATE oa_invite SET status='accepted' WHERE event=? AND akun=?", e.id, account.id).run();
   };
   if (route === "POST /online/profile") {
-    const profile = publicProfile(await body(request, 16000), account);
+    const profile = publicProfile(await body(request, 40000), account);
     if (!profile.nama || !Object.keys(profile.divisi).length) error("skuad_belum_lengkap");
     await q(db, `INSERT INTO oa_org(akun,profil,hadir) VALUES(?,?,?) ON CONFLICT(akun)
       DO UPDATE SET profil=excluded.profil,hadir=excluded.hadir`, account.id, json(profile), now).run();
@@ -251,16 +282,18 @@ export async function onlineRoute(request, db, account, { body, fail, now = Date
   if(route==="GET /online/room"||route==="POST /online/command"){
     const input=route.startsWith("POST")?await body(request,2048):{id:url.searchParams.get("id")};
     let e=await requireEvent(input.id);
-    const visible=await viewEvent(db,e,account.id,now);
+    const rev=route.startsWith("GET")?url.searchParams.get("revision"):null;
+    const visible=await viewEvent(db,e,account.id,now,rev!==null&&/^\d+$/.test(rev)&&Number.isSafeInteger(Number(rev))?Number(rev):null);
     if(!visible)error("room_tidak_ada",404);
     await q(db,"UPDATE oa_org SET hadir=? WHERE akun=? AND hadir<?",now,account.id,now-45000).run();
     // The authorized view is already current until the next deadline.
     // No repeated live query, settlement or event read for ordinary polls.
+    if(visible.unchanged)return visible;
     if(route==="GET /online/room"&&(e.status==="running"&&visible.live?.deadline>now||e.status==="done"||e.status==="cancelled"||e.status==="open"&&(e.jenis!=="cup"||e.mulai>now)))return visible;
     if(route.startsWith("POST")){
       if(!visible.inside)error("bukan_peserta",403);
       if(!Number.isSafeInteger(input.stage)||typeof input.value!=="string"||input.value.length>42)error("isi_salah");
-      await settle(db,e,now,{key:own(account.id),stage:input.stage,value:input.value},fail);
+      await settle(db,e,now,{key:own(account.id),stage:input.stage,value:input.value,matchId:typeof input.matchId==="string"?input.matchId.slice(0,120):null},fail);
     }else if(e.status==="running"||e.status==="open"&&e.jenis==="cup"&&e.mulai<=now)await settle(db,e,now);
     e=await requireEvent(e.id);
     return await viewEvent(db,e,account.id,now);
@@ -277,8 +310,9 @@ export async function onlineRoute(request, db, account, { body, fail, now = Date
       JOIN oa_event e ON e.id=i.event JOIN oa_org o ON o.akun=i.pengirim
       WHERE i.akun=? AND i.status='pending' AND e.status='open' ORDER BY i.dibuat DESC LIMIT 100`, account.id),
     all(db,"SELECT event FROM oa_entry s JOIN oa_event e ON e.id=s.event WHERE s.akun=? AND e.status IN ('open','running')",account.id),leaderboard(db)]);
+    const completed=parse(org.profil).playVersion===2?await all(db,"SELECT e.id,e.nama,e.divisi,e.jenis,e.mulai,r.posisi FROM oa_result r JOIN oa_event e ON e.id=r.event WHERE r.akun=? AND e.status='done' ORDER BY e.mulai DESC LIMIT 5",account.id):[];
     const mine=new Set(memberships.map(r=>r.event));
-    return { now, me: readProfile({ ...org, hadir: now }), rooms: rows.map(r=>({...meta(r),inside:mine.has(r.id)})), ranking,
+    return { now, completed, me: readProfile({ ...org, hadir: now }), rooms: rows.map(r=>({...meta(r),inside:mine.has(r.id)})), ranking,
       undangan: invites.map(i => ({ event: i.event, divisi: i.divisi, nama: i.nama, pengirim: parse(i.profil).nama })) };
   }
   if (route === "GET /online/profile") {

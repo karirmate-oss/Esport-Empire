@@ -1,4 +1,4 @@
-import { onlineRoute, cleanupOnline } from "./online-arena.js";
+import { onlineRoute, cleanupOnline, maintenance } from "./online-arena.js";
 // Server akun Esports Empire (Cloudflare Worker + D1). Hanya menyimpan username, sidik password, dan simpanan game.
 // Password asli tidak pernah dikirim: HP mengolahnya dulu dengan PBKDF2, server menyimpan sidik bergaram dari hasilnya.
 const HARI=864e5,UMUR=180*HARI,MAKS=1.6e6,te=new TextEncoder;
@@ -30,7 +30,7 @@ const RUTE={
 // ver: nomor simpanan server yang terakhir dilihat HP ini. Kalau server sudah lebih baru, ditolak supaya tidak menimpa HP lain
 "PUT /simpan":async(r,db)=>{const a=await siapa(r,db);await batas(db,"w:"+a.id,60,10);const b=await badan(r,MAKS);if(typeof b.data!=="string"||!b.data||!Number.isInteger(b.ver)||b.ver<0||typeof b.ket!=="string"||b.ket.length>200)throw new Gagal("isi_salah");const t=Date.now(),x=await db.prepare("INSERT INTO simpan(akun,ver,data,ket,waktu) SELECT ?1,1,?2,?3,?4 WHERE ?5=0 OR EXISTS(SELECT 1 FROM simpan WHERE akun=?1) ON CONFLICT(akun) DO UPDATE SET ver=ver+1,data=?2,ket=?3,waktu=?4 WHERE ver=?5 RETURNING ver").bind(a.id,b.data,b.ket,t,b.ver).first();if(!x){const y=await db.prepare("SELECT ver,ket,waktu FROM simpan WHERE akun=?").bind(a.id).first();throw new Gagal("beda",409,y||{ver:0})}return jwb({ver:x.ver,waktu:t})}
 };
-export default{async fetch(r,env){if(r.method==="OPTIONS")return new Response(null,{status:204,headers:HDR});try{const path=new URL(r.url).pathname;
+export default{async scheduled(controller,env){await maintenance(env.DB,controller.scheduledTime||Date.now(),32)},async fetch(r,env){if(r.method==="OPTIONS")return new Response(null,{status:204,headers:HDR});try{const path=new URL(r.url).pathname;
 if(path.startsWith("/online/")){
  const a=await siapa(r,env.DB);
  if(r.method==="POST")await batas(env.DB,"oa:"+a.id,120,10);

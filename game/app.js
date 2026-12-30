@@ -72,11 +72,11 @@ const save=()=>{if(SWB){TSB=1;return}try{if(!G){localStorage.removeItem(KEY);loc
 // posisi inti boleh kosong (null) kalau pemainnya pergi. inti() hanya berisi pemain yang ada; match hanya bisa jalan kalau penuh()
 const onlineSnapshot=()=>{
  if(!G)return null;
- const roster=(g,level)=>Array.isArray(g?.line)&&Array.isArray(g?.pl)?g.line.map(id=>g.pl.find(p=>p.id===id)).filter(Boolean).map(p=>({nama:p.n,ovr:Math.max(1,Math.min(99,Math.round(level(p))))})):[];
+ const roster=(g,level)=>Array.isArray(g?.line)&&Array.isArray(g?.pl)?g.line.map(id=>g.pl.find(p=>p.id===id)).filter(Boolean).map(p=>({nama:p.n,ovr:Math.max(1,Math.min(99,Math.round(level(p)))),stats:Object.fromEntries(Object.entries(p).filter(([k,v])=>["mek","mak","lan","tf","sta","mor","kon","fr","age","ms","tr","rl","pf","aim","gs","clo","utl",...BR.SENI].includes(k)))})):[];
  const m=roster(G,Sys.ovr),b=roster(G.pb,BR.nilai),divisi={};
  if(m.length===5)divisi.m=m;
  if(b.length===4)divisi.b=b;
- return{nama:G.name,manajer:G.nmj||Akun.nama(),jabatan:milik()?"Pemilik":"Manager",logo:G.logo,warna:G.col,divisi,trofi:pialaP().filter(t=>t.q).slice(0,40).map(t=>({nama:t.n,jumlah:t.q}))};
+ return{playVersion:2,coach:{chem:Math.round(G.chem||65),tak:Math.round(G.co?.tak||65),draft:Math.round(G.co?.draft||65)},nama:G.name,manajer:G.nmj||Akun.nama(),jabatan:milik()?"Pemilik":"Manager",logo:G.logo,warna:G.col,divisi,trofi:pialaP().filter(t=>t.q).slice(0,40).map(t=>({nama:t.n,jumlah:t.q}))};
 };
 const slot5=()=>RL.map((_,r)=>G.pl.find(p=>p.id===G.line[r])),inti=()=>slot5().filter(Boolean),kos=()=>slot5().flatMap((p,r)=>p?[]:[r]),penuh=()=>!kos().length,kosT=()=>kos().map(r=>RL[r]).join(", ").replace(/, (\w+)$/," dan $1"),rolM=p=>{const i=G?.line?.indexOf(p.id)??-1;return i>=0?i:p.role},avg=a=>Math.round(a.reduce((n,p)=>n+ovr(p),0)/(a.length||1)),log=(t,m)=>{G.news.unshift(t);G.news.length=Math.min(24,G.news.length);kasL(t,m)};
 // nama kompetisi mengikuti region klub pemain
