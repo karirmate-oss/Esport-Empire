@@ -1,0 +1,28 @@
+name: APK kedua (uji di satu HP)
+on:
+  push:
+    branches: ['online/uji-kedua']
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NO: 109
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.13' }
+      - name: Ganti identitas supaya bisa dipasang berdampingan
+        run: |
+          sed -i "s/applicationId 'id.esportsempire.game'/applicationId 'id.esportsempire.game.uji'/" android/app/build.gradle
+          sed -i 's/android:label="Esports Empire"/android:label="EE Uji"/' android/app/src/main/AndroidManifest.xml
+          grep -n applicationId android/app/build.gradle; grep -n label android/app/src/main/AndroidManifest.xml
+      - name: Build
+        run: gradle -p android assembleRelease --stacktrace && cp android/app/build/outputs/apk/release/app-release.apk EE-Uji-0.1.${{ env.NO }}.apk
+      - name: Rilis
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release create uji-kedua-${{ env.NO }} EE-Uji-*.apk --target "$GITHUB_SHA" --prerelease --latest=false --title "EE Uji (aplikasi kedua)" --notes "Untuk uji online di satu HP. Terpasang terpisah dari Esports Empire."
