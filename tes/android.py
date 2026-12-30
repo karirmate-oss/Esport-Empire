@@ -34,7 +34,7 @@ sh("input keyevent 111"); cari("Username atau password salah", 30); print("serve
 buka(); cari("Karier baru", 90); foto("judul")
 tekan("Karier baru"); foto("klub")
 tekan("Lanjut pilih pemain"); tekan("Pilih otomatis"); foto("rekrut")
-tekan("Mulai"); cari("Pekan depan"); foto("pusat"); tekan("Moba Phone, divisi aktif"); cari("Retri"); foto("home")
+tekan("Mulai"); cari("Tujuan"); foto("tutorial-awal"); tekan("Tutup"); cari("Pekan depan"); foto("pusat"); tekan("Moba Phone, divisi aktif"); cari("Retri"); foto("home")
 tekan("Retri"); foto("retri"); tekan("Mulai"); time.sleep(3); foto("retri-main"); sh("input keyevent 4"); time.sleep(1); cari("Saran asisten"); print("back menutup retri: OK")
 tekan("Liga"); foto("kalender")
 sh("input keyevent 4"); time.sleep(1.5); cari("Saran asisten"); print("back ke Home divisi: OK"); sh("input keyevent 4"); time.sleep(1.5); cari("Pekan depan"); print("back ke Pusat: OK")
