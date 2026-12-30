@@ -1,0 +1,11 @@
+# Server PRODUKSI. Ubah hanya dengan persetujuan pemilik.
+name = "esports-empire"
+account_id = "dc9a5d1257f78bbde1db21082be5a16d"
+main = "akun.js"
+compatibility_date = "2026-01-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "esports-empire"
+database_id = "6319a740-c37f-4751-ad46-237b180a41eb"
