@@ -1,0 +1,83 @@
+name: Online Arena Preview (no publish)
+on:
+  push:
+    branches: ['online/arena-checkpoint-03']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: online-arena-preview-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  online:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify JS and online API
+        run: |
+          for file in game/*.js server/*.js; do node --check "$file"; done
+          node alat/katalog_cek.js
+          node --test tes/online-*.test.mjs
+      - name: Install local browser renderer
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Local account and 2-browser online flow
+        run: |
+          mkdir -p online-evidence
+          node tes/online-local-server.mjs 8799 --test-clock >online-evidence/server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in {1..30}; do if curl -s http://127.0.0.1:8799/ >/dev/null; then break; fi; sleep 1; done
+          python server/tes.py http://127.0.0.1:8799 | tee online-evidence/account-test.log
+          python tes/online-layar.py 8799 online-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: online-arena-screenshots
+          path: online-evidence/
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - name: Build test APK (not a release)
+        run: |
+          NO=$((GITHUB_RUN_NUMBER + 38)) gradle -p android assembleRelease --stacktrace
+          cp android/app/build/outputs/apk/release/app-release.apk online-arena-preview.apk
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Existing Android career regression
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          emulator-options: -no-window -gpu swangle_indirect -noaudio -no-boot-anim
+          script: python3 tes/android.py online-arena-preview.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: online-arena-test-apk
+          path: |
+            online-arena-preview.apk
+            layar/*.png

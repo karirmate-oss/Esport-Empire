@@ -3,3 +3,67 @@ CREATE TABLE IF NOT EXISTS sesi(sidik TEXT PRIMARY KEY,akun INTEGER NOT NULL,sam
 CREATE INDEX IF NOT EXISTS sesi_akun ON sesi(akun);
 CREATE TABLE IF NOT EXISTS simpan(akun INTEGER PRIMARY KEY,ver INTEGER NOT NULL,data TEXT NOT NULL,ket TEXT NOT NULL,waktu INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS coba(k TEXT PRIMARY KEY,n INTEGER NOT NULL,sampai INTEGER NOT NULL);
+
+-- Online Arena. Each account owns a single public organization identity.
+CREATE TABLE IF NOT EXISTS oa_org (
+  akun INTEGER PRIMARY KEY,
+  profil TEXT NOT NULL,
+  hadir INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS oa_event (
+  id TEXT PRIMARY KEY,
+  jenis TEXT NOT NULL CHECK(jenis IN ('scrim','cup')),
+  divisi TEXT NOT NULL CHECK(divisi IN ('m','b')),
+  nama TEXT NOT NULL,
+  host INTEGER,
+  privat INTEGER NOT NULL DEFAULT 0,
+  kode TEXT UNIQUE,
+  minimum INTEGER NOT NULL,
+  maksimum INTEGER NOT NULL,
+  ronde INTEGER NOT NULL,
+  peta TEXT NOT NULL,
+  status TEXT NOT NULL CHECK(status IN ('open','running','done','cancelled')),
+  mulai INTEGER NOT NULL,
+  dibuat INTEGER NOT NULL,
+  seed INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS oa_event_status ON oa_event(status,jenis,mulai);
+CREATE TABLE IF NOT EXISTS oa_entry (
+  event TEXT NOT NULL REFERENCES oa_event(id) ON DELETE CASCADE,
+  peserta TEXT NOT NULL,
+  akun INTEGER,
+  profil TEXT NOT NULL,
+  gabung INTEGER NOT NULL,
+  PRIMARY KEY(event,peserta),
+  UNIQUE(event,akun)
+);
+CREATE INDEX IF NOT EXISTS oa_entry_akun ON oa_entry(akun,event);
+CREATE TABLE IF NOT EXISTS oa_invite (
+  event TEXT NOT NULL REFERENCES oa_event(id) ON DELETE CASCADE,
+  akun INTEGER NOT NULL,
+  pengirim INTEGER NOT NULL,
+  status TEXT NOT NULL CHECK(status IN ('pending','accepted','declined')),
+  dibuat INTEGER NOT NULL,
+  PRIMARY KEY(event,akun)
+);
+CREATE INDEX IF NOT EXISTS oa_invite_akun ON oa_invite(akun,status);
+CREATE TABLE IF NOT EXISTS oa_result (
+  event TEXT NOT NULL REFERENCES oa_event(id) ON DELETE CASCADE,
+  peserta TEXT NOT NULL,
+  akun INTEGER,
+  posisi INTEGER NOT NULL,
+  poin INTEGER NOT NULL CHECK(poin>=0),
+  detail TEXT NOT NULL,
+  PRIMARY KEY(event,peserta)
+);
+CREATE INDEX IF NOT EXISTS oa_result_akun ON oa_result(akun,event);
+
+-- Durable live state. Revision and unique write token protect concurrent commands.
+CREATE TABLE IF NOT EXISTS oa_live (
+  event TEXT PRIMARY KEY REFERENCES oa_event(id) ON DELETE CASCADE,
+  revision INTEGER NOT NULL,
+  nonce TEXT NOT NULL,
+  deadline INTEGER NOT NULL,
+  payload TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS oa_live_deadline ON oa_live(deadline);
