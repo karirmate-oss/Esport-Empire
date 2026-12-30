@@ -1,0 +1,376 @@
+// Online Arena: authenticated room membership and server-owned competition results.
+// Live manager commands and final scores are resolved on the server.
+import {initLive, advanceLive, validCommand, liveResults, liveView, replayView} from "./online-live.js";
+// Client game scores are never accepted by these routes.
+const HOUR = 3600000;
+const DAY = 24 * HOUR;
+const PRESENCE = 120000;
+const SCRIM_TTL = 3 * HOUR;
+const MAPS = ["sawit", "macet", "tambang"];
+const ROLE = { m: ["EXP", "Jungle", "Mid", "Gold", "Roam"], b: ["IGL", "Fragger", "Support", "Scout"] };
+const q = (db, sql, ...params) => db.prepare(sql).bind(...params);
+const first = (db, sql, ...params) => q(db, sql, ...params).first();
+const all = async (db, sql, ...params) => (await q(db, sql, ...params).all()).results || [];
+const changes = result => result.meta?.changes ?? 0;
+const json = value => JSON.stringify(value);
+const parse = value => JSON.parse(value);
+const seed = () => crypto.getRandomValues(new Uint32Array(1))[0];
+const code = () => [...crypto.getRandomValues(new Uint8Array(8))].map(x => (x % 32).toString(32).toUpperCase()).join("");
+const own = id => "u:" + id;
+const clean = (s, limit) => typeof s === "string" ? s.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, limit) : "";
+const int = (n, min, max) => Number.isInteger(n) && n >= min && n <= max;
+const readProfile = row => ({ ...parse(row.profil), id: row.akun, online: Date.now() - row.hadir <= PRESENCE });
+const publicProfile = (input, account) => {
+  const divisi = {};
+  for (const div of ["m", "b"]) {
+    const squad = input.divisi?.[div];
+    if (!Array.isArray(squad) || squad.length !== ROLE[div].length) continue;
+    if (!squad.every(p => clean(p?.nama, 28) && int(p?.ovr, 1, 99))) continue;
+    divisi[div] = squad.map((p, i) => ({
+      nama: clean(p.nama, 28), role: ROLE[div][i], ovr: p.ovr
+    }));
+  }
+  return {
+    nama: clean(input.nama, 32),
+    manajer: clean(input.manajer, 28) || account.nama,
+    username: account.nama,
+    jabatan: input.jabatan === "Pemilik" ? "Pemilik" : "Manager",
+    logo: int(input.logo, 0, 9999) ? input.logo : 0,
+    warna: int(input.warna, 0, 6) ? input.warna : 0,
+    divisi,
+    trofi: Array.isArray(input.trofi) ? input.trofi.slice(0, 40).map(t => ({
+      nama: clean(t?.nama, 48), jumlah: int(t?.jumlah, 1, 999) ? t.jumlah : 0
+    })).filter(t => t.nama && t.jumlah) : []
+  };
+};
+const full = (profile, division) => profile.divisi?.[division]?.length === ROLE[division].length;
+const cpu = (i, division) => ({
+  nama: "Tim Latihan " + String(i + 1).padStart(2, "0"),
+  manajer: "AI", jabatan: "Manager", logo: (i + 3) % 20, warna: i % 7,
+  divisi: { [division]: ROLE[division].map((role, n) => ({ nama: role + " AI", role, ovr: 54 + (i + n * 3) % 16 })) },
+  trofi: []
+});
+const meta = event => ({
+  id: event.id, jenis: event.jenis, divisi: event.divisi, nama: event.nama,
+  host: event.host, privat: !!event.privat, minimum: event.minimum,
+  maksimum: event.maksimum, ronde: event.ronde, peta: event.peta,
+  status: event.status, mulai: event.mulai, jumlah: event.jumlah ?? 0
+});
+const eventQuery = `SELECT e.*, (SELECT COUNT(*) FROM oa_entry s WHERE s.event=e.id) AS jumlah FROM oa_event e`;
+const eventById = (db, id) => first(db, eventQuery + " WHERE e.id=?", id);
+const getEntries = (db, id) => all(db, "SELECT * FROM oa_entry WHERE event=? ORDER BY gabung,peserta", id);
+const hasEntry = (db, id, akun) => first(db, "SELECT 1 AS yes FROM oa_entry WHERE event=? AND akun=?", id, akun);
+const getOrg = (db, akun) => first(db, "SELECT * FROM oa_org WHERE akun=?", akun);
+const registration = (db, entry, event, timestamp) =>
+  q(db, `INSERT INTO oa_entry(event,peserta,akun,profil,gabung)
+    SELECT e.id,?,?,?,? FROM oa_event e
+    WHERE e.id=? AND e.status='open' AND (e.jenis='scrim' OR e.mulai>?)
+      AND (SELECT COUNT(*) FROM oa_entry WHERE event=e.id)<e.maksimum
+    ON CONFLICT(event,peserta) DO NOTHING`, own(entry.akun), entry.akun, entry.profil, timestamp, event.id, timestamp);
+const calendar = async (db, now) => {
+  // Official daily registration closes at 20:00 WIB (13:00 UTC).
+  let deadline = Math.floor((now - 13 * HOUR) / DAY) * DAY + 13 * HOUR;
+  const upcoming = deadline + DAY;
+  for (const time of [deadline, upcoming]) {
+    if (time < now && !await first(db, "SELECT 1 AS yes FROM oa_event WHERE id=?", "cup-m-" + time)) continue;
+    const date = new Date(time + 7 * HOUR).toISOString().slice(0, 10);
+    for (const div of ["m", "b"]) {
+      await q(db, `INSERT INTO oa_event(id,jenis,divisi,nama,minimum,maksimum,ronde,peta,status,mulai,dibuat,seed)
+        VALUES(?,'cup',?,?,?,?,?,?,'open',?,?,?) ON CONFLICT(id) DO NOTHING`,
+        "cup-" + div + "-" + time, div, (div === "m" ? "Moba Masters " : "Royale Championship ") + date,
+        4, div === "m" ? 8 : 16, div === "m" ? 3 : 3, div === "m" ? "arena" : "rotasi", time, time - DAY, seed()).run();
+    }
+  }
+};
+const liveRow = (db,id) => first(db,"SELECT * FROM oa_live WHERE event=?",id);
+const settle = async (db, event, now, command = null, fail = null) => {
+  if(event.status==="done"||event.status==="cancelled"){
+    if(command)throw fail("room_ditutup",409);
+    return;
+  }
+  if(event.status==="open"){
+    if(command)throw fail("room_ditutup",409);
+    const entries=await getEntries(db,event.id);
+    if(entries.length<event.minimum){
+      if(event.jenis==="cup"&&event.mulai<=now)
+        await q(db,"UPDATE oa_event SET status='cancelled' WHERE id=? AND status='open' AND (SELECT count(*) FROM oa_entry WHERE event=?)<minimum",event.id,event.id).run();
+      return;
+    }
+    const s=initLive(event,entries,event.jenis==="cup"?event.mulai:now);
+    const keys=entries.map(e=>e.peserta),marks=keys.map(()=>"?").join(",");
+    await db.batch([
+      q(db,`UPDATE oa_event SET status='running' WHERE id=? AND status='open'
+       AND (SELECT COUNT(*) FROM oa_entry WHERE event=?)=?
+       AND NOT EXISTS(SELECT 1 FROM oa_entry WHERE event=? AND peserta NOT IN (${marks}))`,event.id,event.id,keys.length,event.id,...keys),
+      q(db,`INSERT INTO oa_live(event,revision,nonce,deadline,payload)
+       SELECT ?,0,?,?,? WHERE EXISTS(SELECT 1 FROM oa_event WHERE id=? AND status='running')
+       ON CONFLICT(event) DO NOTHING`,event.id,crypto.randomUUID(),s.deadline,json(s),event.id)
+    ]);
+    event=await eventById(db,event.id);
+    if(event.status!=="running")return;
+  }
+  // Retry after CAS contention; never accept stale commands against a later tick.
+  for(let attempt=0;attempt<6;attempt++){
+    const row=await liveRow(db,event.id);
+    if(!row){if(command)throw fail("room_ditutup",409);return;}
+    const s=parse(row.payload),advanced=advanceLive(s,now);
+    let rejection=null,modified=advanced>0;
+    if(command){
+      if(s.done||command.stage!==s.stage)rejection="fase_berubah";
+      else if(!validCommand(s,command.key,command.value))rejection="perintah_salah";
+      else if(s.commands[command.key]!==command.value){s.commands[command.key]=command.value;modified=true;}
+    }
+    if(!modified){if(rejection)throw fail(rejection,409);return;}
+    const nonce=crypto.randomUUID(),write=q(db,`UPDATE oa_live SET revision=revision+1,nonce=?,deadline=?,payload=?
+      WHERE event=? AND revision=? AND EXISTS(SELECT 1 FROM oa_event WHERE id=? AND status='running')`,
+      nonce,s.deadline,json(s),event.id,row.revision,event.id);
+    const statements=[write];
+    if(s.done){
+      for(const r of liveResults(s))statements.push(q(db,`INSERT INTO oa_result(event,peserta,akun,posisi,poin,detail)
+       SELECT ?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM oa_live WHERE event=? AND nonce=?)
+       AND EXISTS(SELECT 1 FROM oa_event WHERE id=? AND status='running')
+       AND EXISTS(SELECT 1 FROM oa_entry WHERE event=? AND peserta=?)
+       ON CONFLICT(event,peserta) DO NOTHING`,
+       event.id,r.peserta,r.akun,r.posisi,r.poin,json(r.detail),event.id,nonce,event.id,event.id,r.peserta));
+      statements.push(q(db,`UPDATE oa_event SET status='done' WHERE id=? AND status='running'
+       AND EXISTS(SELECT 1 FROM oa_live WHERE event=? AND nonce=?)`,event.id,event.id,nonce));
+    }
+    const [saved]=await db.batch(statements);
+    if(changes(saved)){if(rejection)throw fail(rejection,409);return;}
+    event=await eventById(db,event.id);
+    if(event.status!=="running"){if(command)throw fail("fase_berubah",409);return;}
+  }
+  if(command)throw fail("sibuk",409);
+};
+const maintenance = async (db, now) => {
+  await calendar(db, now);
+  await q(db, "UPDATE oa_event SET status='cancelled' WHERE jenis='scrim' AND status='open' AND dibuat<?", now - SCRIM_TTL).run();
+  const due = await all(db, `SELECT e.* FROM oa_event e LEFT JOIN oa_live l ON l.event=e.id
+    WHERE (e.status='running' AND l.deadline<=?) OR (e.jenis='cup' AND e.status='open' AND e.mulai<=?)
+    ORDER BY e.mulai LIMIT 12`, now,now);
+  for (const event of due) await settle(db, event, now);
+};
+const totalSQL = `SELECT o.akun,o.profil,o.hadir,COALESCE(SUM(CASE WHEN e.jenis='cup' AND e.status='done' THEN r.poin ELSE 0 END),0) AS poin,
+  COALESCE(SUM(CASE WHEN e.jenis='cup' AND e.status='done' AND r.posisi=1 THEN 1 ELSE 0 END),0) AS juara
+  FROM oa_org o LEFT JOIN oa_result r ON r.akun=o.akun LEFT JOIN oa_event e ON e.id=r.event`;
+const leaderboard = async (db) => {
+  const rows = await all(db, totalSQL + " GROUP BY o.akun ORDER BY poin DESC,juara DESC,o.akun LIMIT 200");
+  return rows.map((row, i) => {
+    const p = readProfile(row);
+    return { id: p.id, nama: p.nama, manajer: p.manajer, jabatan: p.jabatan, logo: p.logo, warna: p.warna,
+      online: p.online, poin: row.poin, rank: i + 1 };
+  });
+};
+const history = async (db, akun, div, viewer) => (await all(db, `SELECT e.id,e.nama,e.jenis,e.mulai,e.divisi,r.posisi,r.poin,r.detail
+  FROM oa_result r JOIN oa_event e ON e.id=r.event WHERE r.akun=? AND e.divisi=? AND e.status='done' AND (e.jenis='cup' OR r.akun=?)
+  ORDER BY e.mulai DESC,e.dibuat DESC LIMIT 100`, akun, div, viewer)).map(row => ({ ...row, detail: parse(row.detail) }));
+const viewEvent = async (db, event, akun, now=Date.now()) => {
+  const invited = await first(db, "SELECT status FROM oa_invite WHERE event=? AND akun=?", event.id, akun);
+  const entries = await getEntries(db, event.id);
+  const inside = entries.some(e => e.akun === akun);
+  if (event.privat && !inside && event.host !== akun && invited?.status !== "pending") return null;
+  const live=event.status==="running"||event.status==="done"?await liveRow(db,event.id):null;
+  const results = event.status === "done" ? await all(db, "SELECT * FROM oa_result WHERE event=? ORDER BY posisi,peserta", event.id) : [];
+  return {
+    ...meta(event), jumlah: entries.length, kode: inside || event.host === akun ? event.kode : null, inside,
+    peserta: entries.map(row => {
+      const p = parse(row.profil);
+      return { id: row.akun, key: row.peserta, nama: p.nama, logo: p.logo, warna: p.warna,
+        jabatan: p.jabatan, npc: row.akun == null };
+    }),
+    live:live&&event.status==="running"?liveView(parse(live.payload),akun,now):null,
+    replay:!!live&&event.status==="done",
+    hasil: results.map(row => ({ ...row, detail: parse(row.detail) }))
+  };
+};
+export function cleanupOnline(db, akun) {
+  return [
+    q(db,"UPDATE oa_event SET status='cancelled' WHERE status='running' AND id IN (SELECT event FROM oa_entry WHERE akun=?)",akun),
+    q(db,"DELETE FROM oa_live WHERE event IN (SELECT event FROM oa_entry WHERE akun=?)",akun),
+    q(db, "UPDATE oa_event SET status='cancelled' WHERE host=? AND status='open'", akun),
+    q(db, "UPDATE oa_event SET host=NULL WHERE host=?", akun),
+    q(db, "DELETE FROM oa_invite WHERE akun=? OR pengirim=?", akun, akun),
+    q(db, "DELETE FROM oa_result WHERE akun=?", akun),
+    q(db, "DELETE FROM oa_entry WHERE akun=?", akun),
+    q(db, "DELETE FROM oa_org WHERE akun=?", akun)
+  ];
+}
+export async function onlineRoute(request, db, account, { body, fail, now = Date.now() }) {
+  const url = new URL(request.url), route = request.method + " " + url.pathname;
+  const error = (message, status = 400) => { throw fail(message, status); };
+  const requireOrg = async () => {
+    const row = await getOrg(db, account.id);
+    if (!row) error("profil_online_belum", 409);
+    return row;
+  };
+  const requireEvent = async id => {
+    const e = typeof id === "string" && await eventById(db, id);
+    if (!e) error("room_tidak_ada", 404);
+    return e;
+  };
+  const hostOpen = async id => {
+    const e = await requireEvent(id);
+    if (e.host !== account.id || e.jenis !== "scrim") error("bukan_host", 403);
+    if (e.status !== "open") error("room_ditutup", 409);
+    return e;
+  };
+  const join = async (e, org, key, invited) => {
+    if (!full(parse(org.profil), e.divisi)) error("skuad_belum_lengkap", 409);
+    if (await hasEntry(db, e.id, account.id)) return;
+    if (e.status !== "open" || e.jenis === "cup" && e.mulai <= now) error("room_ditutup", 409);
+    if (e.privat && e.kode !== key && !invited) error("kode_room_salah", 403);
+    const result = await registration(db, org, e, now).run();
+    if (!changes(result) && !await hasEntry(db, e.id, account.id)) error("room_penuh", 409);
+    await q(db, "UPDATE oa_invite SET status='accepted' WHERE event=? AND akun=?", e.id, account.id).run();
+  };
+  if (route === "POST /online/profile") {
+    const profile = publicProfile(await body(request, 16000), account);
+    if (!profile.nama || !Object.keys(profile.divisi).length) error("skuad_belum_lengkap");
+    await q(db, `INSERT INTO oa_org(akun,profil,hadir) VALUES(?,?,?) ON CONFLICT(akun)
+      DO UPDATE SET profil=excluded.profil,hadir=excluded.hadir`, account.id, json(profile), now).run();
+    return { ok: 1, profil: { ...profile, id: account.id, online: true } };
+  }
+  if (route === "GET /online/inbox") {
+    const org = await getOrg(db, account.id);
+    if (!org) return { jumlah: 0, registered: false };
+    await q(db, "UPDATE oa_org SET hadir=? WHERE akun=?", now, account.id).run();
+    const row = await first(db, `SELECT COUNT(*) AS jumlah FROM oa_invite i JOIN oa_event e ON e.id=i.event
+      WHERE i.akun=? AND i.status='pending' AND e.status='open' AND e.dibuat>=?`, account.id, now-SCRIM_TTL);
+    return { jumlah: row.jumlah, registered: true };
+  }
+  // Frequent match polling only advances the requested authorized room.
+  if(route==="GET /online/replay"){
+    const e=await requireEvent(url.searchParams.get("id"));
+    if(e.status!=="done"||!await viewEvent(db,e,account.id,now))error("room_tidak_ada",404);
+    const row=await liveRow(db,e.id);
+    if(!row)error("room_tidak_ada",404);
+    return replayView(parse(row.payload));
+  }
+  if(route==="GET /online/room"||route==="POST /online/command"){
+    const input=route.startsWith("POST")?await body(request,2048):{id:url.searchParams.get("id")};
+    let e=await requireEvent(input.id);
+    const visible=await viewEvent(db,e,account.id,now);
+    if(!visible)error("room_tidak_ada",404);
+    await q(db,"UPDATE oa_org SET hadir=? WHERE akun=? AND hadir<?",now,account.id,now-45000).run();
+    if(route.startsWith("POST")){
+      if(!visible.inside)error("bukan_peserta",403);
+      if(!Number.isSafeInteger(input.stage)||typeof input.value!=="string"||input.value.length>42)error("isi_salah");
+      await settle(db,e,now,{key:own(account.id),stage:input.stage,value:input.value},fail);
+    }else if(e.status==="running"||e.status==="open"&&e.jenis==="cup"&&e.mulai<=now)await settle(db,e,now);
+    e=await requireEvent(e.id);
+    return await viewEvent(db,e,account.id,now);
+  }
+  // Presence and tournament processing are tied to authenticated requests.
+  await maintenance(db, now);
+  if (route === "GET /online/state") {
+    const org = await requireOrg();
+    await q(db, "UPDATE oa_org SET hadir=? WHERE akun=?", now, account.id).run();
+    const rows = await all(db, eventQuery + ` WHERE e.status IN ('open','running') AND
+      (e.privat=0 OR e.host=? OR EXISTS(SELECT 1 FROM oa_entry s WHERE s.event=e.id AND s.akun=?))
+      ORDER BY e.jenis,e.mulai,e.dibuat DESC LIMIT 100`, account.id, account.id);
+    const invites = await all(db, `SELECT i.event,i.pengirim,e.nama,e.divisi,o.profil FROM oa_invite i
+      JOIN oa_event e ON e.id=i.event JOIN oa_org o ON o.akun=i.pengirim
+      WHERE i.akun=? AND i.status='pending' AND e.status='open' ORDER BY i.dibuat DESC LIMIT 100`, account.id);
+    const memberships=await all(db,"SELECT event FROM oa_entry s JOIN oa_event e ON e.id=s.event WHERE s.akun=? AND e.status IN ('open','running')",account.id);
+    const mine=new Set(memberships.map(r=>r.event));
+    return { now, me: readProfile({ ...org, hadir: now }), rooms: rows.map(r=>({...meta(r),inside:mine.has(r.id)})), ranking: await leaderboard(db),
+      undangan: invites.map(i => ({ event: i.event, divisi: i.divisi, nama: i.nama, pengirim: parse(i.profil).nama })) };
+  }
+  if (route === "GET /online/profile") {
+    const id = Number(url.searchParams.get("id"));
+    const row = await first(db, totalSQL + " WHERE o.akun=? GROUP BY o.akun", id);
+    if (!row) error("profil_tidak_ada", 404);
+    const p = readProfile(row);
+    return { ...p, poin: row.poin, juara: row.juara };
+  }
+  if (route === "GET /online/history") {
+    const div = url.searchParams.get("divisi"), id = Number(url.searchParams.get("id")) || account.id;
+    if (!ROLE[div] || !await getOrg(db, id)) error("isi_salah");
+    return { history: await history(db, id, div, account.id) };
+  }
+  if (route === "POST /online/room/create") {
+    const org = await requireOrg(), input = await body(request), div = input.divisi;
+    if (!ROLE[div] || !full(parse(org.profil), div)) error("skuad_belum_lengkap");
+    const maximum = div === "m" ? 2 : input.maksimum, minimum = div === "m" ? 2 : 4;
+    const rounds = input.ronde, map = div === "m" ? "arena" : input.peta;
+    if (!int(maximum, minimum, div === "m" ? 2 : 16) ||
+      !(div === "m" ? [1,3,5] : [1,2,3,4,5,6]).includes(rounds) ||
+      !(div === "m" || [...MAPS, "rotasi"].includes(map))) error("isi_salah");
+    const id = "scrim-" + crypto.randomUUID(), name = clean(input.nama, 48) || "Room " + parse(org.profil).nama;
+    // Conditional insertion prevents parallel creation of multiple active host rooms.
+    const create = q(db, `INSERT INTO oa_event(id,jenis,divisi,nama,host,privat,kode,minimum,maksimum,ronde,peta,status,mulai,dibuat,seed)
+      SELECT ?,'scrim',?,?,?,?,?,?,?,?,?,'open',?,?,? WHERE NOT EXISTS(
+      SELECT 1 FROM oa_event WHERE host=? AND status IN ('open','running') AND jenis='scrim')`,
+      id, div, name, account.id, input.privat ? 1 : 0, code(), minimum, maximum, rounds, map, now, now, seed(), account.id);
+    const [inserted] = await db.batch([create, registration(db, org, { id }, now)]);
+    if (!changes(inserted)) error("room_aktif", 409);
+    return await viewEvent(db, await requireEvent(id), account.id);
+  }
+  if (route === "POST /online/room/join") {
+    const org = await requireOrg(), input = await body(request);
+    const e = input.id ? await requireEvent(input.id) : await first(db, eventQuery + " WHERE e.kode=?", clean(input.kode, 16).toUpperCase());
+    if (!e) error("room_tidak_ada", 404);
+    const invite = await first(db, "SELECT 1 AS yes FROM oa_invite WHERE event=? AND akun=? AND status='pending'", e.id, account.id);
+    await join(e, org, clean(input.kode, 16).toUpperCase(), !!invite);
+    return await viewEvent(db, await requireEvent(e.id), account.id);
+  }
+  if (route === "POST /online/room/leave") {
+    const input = await body(request), e = await requireEvent(input.id);
+    if (e.status !== "open" || e.jenis === "cup" && now >= e.mulai) error("room_ditutup",409);
+    if (e.host === account.id) {
+      await q(db, "UPDATE oa_event SET status='cancelled' WHERE id=? AND status='open'", e.id).run();
+    } else {
+      await q(db, "DELETE FROM oa_entry WHERE event=? AND akun=? AND EXISTS(SELECT 1 FROM oa_event WHERE id=? AND status='open')", e.id, account.id, e.id).run();
+    }
+    return { ok: 1 };
+  }
+  if (route === "POST /online/room/invite") {
+    const input = await body(request), e = await hostOpen(input.id), target = Number(input.target);
+    if (!int(target, 1, Number.MAX_SAFE_INTEGER) || target === account.id) error("isi_salah");
+    const org = await getOrg(db, target);
+    if (!org || !full(parse(org.profil), e.divisi)) error("skuad_belum_lengkap",409);
+    if (await hasEntry(db, e.id, target)) return { ok: 1 };
+    await q(db, `INSERT INTO oa_invite(event,akun,pengirim,status,dibuat)
+      SELECT ?,?,?,'pending',? WHERE EXISTS(SELECT 1 FROM oa_event WHERE id=? AND status='open')
+      ON CONFLICT(event,akun) DO UPDATE SET status='pending',dibuat=excluded.dibuat`,
+      e.id, target, account.id, now, e.id).run();
+    return { ok: 1 };
+  }
+  if (route === "POST /online/invite/respond") {
+    const input = await body(request), invite = await first(db, "SELECT * FROM oa_invite WHERE event=? AND akun=? AND status='pending'", input.id, account.id);
+    if (!invite) error("undangan_tidak_ada",404);
+    if (input.terima !== true) {
+      await q(db, "UPDATE oa_invite SET status='declined' WHERE event=? AND akun=? AND status='pending'", input.id, account.id).run();
+      return { ok: 1 };
+    }
+    const org = await requireOrg(), e = await requireEvent(input.id);
+    await join(e, org, "", true);
+    return await viewEvent(db, await requireEvent(e.id), account.id);
+  }
+  if (route === "POST /online/room/npc") {
+    const input = await body(request), e = await hostOpen(input.id);
+    const entries = await getEntries(db, e.id);
+    const count = int(input.jumlah, 1, e.maksimum) ? input.jumlah : 1;
+    let added = 0;
+    for (let i = 0; i < e.maksimum && added < count; i++) {
+      const key = "npc:" + i;
+      if (entries.some(row => row.peserta === key)) continue;
+      const result = await q(db, `INSERT INTO oa_entry(event,peserta,akun,profil,gabung)
+        SELECT ?,?,NULL,?,? WHERE EXISTS(SELECT 1 FROM oa_event WHERE id=? AND status='open')
+        AND (SELECT COUNT(*) FROM oa_entry WHERE event=?)<?
+        ON CONFLICT(event,peserta) DO NOTHING`, e.id, key, json(cpu(i, e.divisi)), now, e.id, e.id, e.maksimum).run();
+      added += changes(result);
+    }
+    if (!added) error("room_penuh",409);
+    return await viewEvent(db, await requireEvent(e.id), account.id);
+  }
+  if (route === "POST /online/room/start") {
+    const input = await body(request), e = await requireEvent(input.id);
+    if (e.host !== account.id || e.jenis !== "scrim") error("bukan_host",403);
+    if (e.status === "cancelled") error("room_ditutup",409);
+    if (e.jumlah < e.minimum) error("tim_kurang",409);
+    if (e.status !== "done") await settle(db, e, now);
+    return await viewEvent(db, await requireEvent(e.id), account.id);
+  }
+  error("tidak_ada",404);
+}
