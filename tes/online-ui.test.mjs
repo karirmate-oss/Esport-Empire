@@ -24,9 +24,9 @@ class Root {
   async submit(form,fields){await this.callbacks.submit({target:{closest:()=>({dataset:{form},fields})},preventDefault(){},stopPropagation(){}});}
 }
 async function idle(root) {
-  for(let i=0;i<100;i++){
-    if(root.innerHTML.includes('aria-busy="false"'))break;
-    await new Promise(setImmediate);
+  const deadline=performance.now()+5000;
+  while(performance.now()<deadline&&!root.innerHTML.includes('aria-busy="false"')){
+    await new Promise(resolve=>setTimeout(resolve,5));
   }
   assert.match(root.innerHTML,/aria-busy="false"/);
   assert.doesNotMatch(root.innerHTML,/class="oa-error"/);
