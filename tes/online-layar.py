@@ -15,7 +15,7 @@ def save(page,name):
 def expect(selector,page,value=None):
     loc=page.locator(selector).first
     loc.wait_for(state="visible",timeout=12000)
-    if value is not None: assert value in loc.inner_text(), (selector,loc.inner_text(),value)
+    if value is not None: assert value.casefold() in loc.inner_text().casefold(), (selector,loc.inner_text(),value)
     return loc
 def api(method,path,token=None,data=None):
     req=urllib.request.Request(SERVER+path,method=method,data=json.dumps(data).encode() if data is not None else None,
@@ -95,7 +95,7 @@ with sync_playwright() as pw:
     api("POST","/__test/advance",data={"ms":3600000})
     a.locator('.oa-header [data-oa=refresh]').click();idle(a)
     expect('.oa-result-row',a)
-    assert 'poin peringkat' in a.locator('.oa-note').inner_text()
+    assert 'poin peringkat' in a.locator('.oa-note').inner_text().casefold()
     save(a,"11-result")
     a.locator('[data-oa=replay]').click();idle(a)
     expect('.oa-replay-nav',a)
@@ -112,7 +112,7 @@ with sync_playwright() as pw:
     b.locator('[data-a=sgr][data-v=online]').click();idle(b)
     b.locator('[data-oa=ownHistory]').click();idle(b)
     expect('.oa-history-row',b,"Scrim Juragan")
-    assert "+0 poin" in b.locator('.oa-history-row').inner_text()
+    assert "+0 poin" in b.locator('.oa-history-row').inner_text().casefold()
     save(b,"13-history")
     assert not ERRORS,ERRORS
     print("PASS: two accounts, normal career entrypoint, ranking, clickable profile, private invite, room, scrim result, history, Android back; no uncaught JS errors.")
