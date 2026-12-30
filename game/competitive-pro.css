@@ -1039,3 +1039,38 @@ html,body { background:var(--cp-deep); color:var(--cp-ink); }
 #st #mg .pf .olb .arm~section:not(.arm) button { flex:none; margin:0; }
 #st #mg .pf.sk-toko .mxb button.kc { background:#E4E7EE!important; }
 #st #mg .pf .olb h3 { color:#fff!important; }
+
+/* Panel persiapan match: semua baris harus muat tanpa saling menimpa */
+#st #mg .sh .tmu .pre { display:flex; flex-direction:column; gap:4px; padding-block:6px; }
+#st #mg .sh .tmu .pre>* { flex:none; margin-block:0; }
+#st #mg .sh .tmu .pre .hh { flex-wrap:nowrap; min-height:0; margin:0; padding-bottom:3px; }
+#st #mg .sh .tmu .pre .hh h2 { min-width:0; flex:1 1 auto; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:15px; }
+#st #mg .sh .tmu .pre .hh .pil { flex:none; }
+#st #mg .sh .tmu .pre .pc { padding-block:3px; }
+#st #mg .sh .tmu .pre .fkw { display:grid; gap:0; min-height:max-content; margin:0; }
+#st #mg .sh .tmu .pre .fk { line-height:1.2; padding-block:0; font-size:11.5px; }
+#st #mg .sh .tmu .pre .pbt { display:grid; gap:4px; overflow:visible; margin-top:auto; }
+#st #mg .sh .tmu .pre .pbt>.sm:not(.tkr) { display:none; }
+#st #mg .sh .tmu .pre .pbt p.tkr { display:block; margin:0; padding:3px 7px; border-radius:6px; background:#fff; color:var(--cp-navy); font-size:10.5px; line-height:1.25; }
+#st #mg .sh .tmu .pre .ar3 button { height:28px!important; min-height:0; }
+#st #mg .sh .tmu .pre .pbt .go { min-height:36px; height:36px; }
+#st #mg .sh .tmu .pre .dw2 button { min-height:0; height:34px; padding-block:0; }
+#st #mg .sh .tmu .pre:has(.tkr) { gap:2px; padding-block:3px; }
+#st #mg .sh .tmu .pre:has(.tkr) .pbt { gap:3px; }
+#st #mg .sh .tmu .pre:has(.tkr) .fk { line-height:1.15; }
+
+/* Cara bermain dan istilah */
+#st .tbq { flex:none; width:30px; height:30px; padding:0; margin-right:8px; border-radius:50%; border:1px solid #ffffff66; background:transparent; color:white; font:800 16px/1 PJ,sans-serif; }
+#tutor { position:fixed; inset:0; z-index:60; display:grid; place-items:center; padding:10px; background:#060d22cc; }
+#tutor>div { display:flex; flex-direction:column; width:min(760px,100%); height:min(440px,100%); overflow:hidden; border-radius:14px; background:#F4F6FA; color:var(--cp-navy,#072066); font-family:PJ,sans-serif; }
+#tutor header { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:8px 10px; background:var(--cp-navy,#072066); }
+#tutor nav { display:flex; gap:4px; }
+#tutor button { min-height:32px; padding:0 12px; border-radius:8px; border:1px solid #ffffff44; background:transparent; color:white; font:700 12.5px PJ,sans-serif; }
+#tutor button[aria-pressed=true] { background:white; color:var(--cp-navy,#072066); }
+#tutor [data-t=tutup] { margin-left:auto; }
+#tutor section { flex:1; min-height:0; overflow-y:auto; padding:8px 14px 14px; }
+#tutor h3 { margin:10px 0 2px; font-size:13px; text-transform:uppercase; color:#C3303C; }
+#tutor dl { display:block; margin:0; }
+#tutor dl>div { display:grid; grid-template-columns:minmax(110px,24%) 1fr; gap:10px; padding:6px 0; border-bottom:1px solid #07206618; font-size:12.5px; line-height:1.4; }
+#tutor dt { margin:0; font-weight:800; text-align:left; }
+#tutor dd { margin:0; text-align:left; font-weight:500; }
