@@ -1,0 +1,58 @@
+name: Esports Empire backend production (verified staging)
+on:
+  push:
+    branches: ['deploy/ee-backend-prod-0.1.111']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: ee-backend-production
+  cancel-in-progress: false
+jobs:
+  production:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify exact successful staging run and unchanged game sources
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STAGING_SHA: '4bf2d006139ad96280f7a2691bf9bdc13bd517d8'
+          STAGING_RUN: '52987065138'
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$STAGING_SHA"
+          test "$(git diff --name-only "$STAGING_SHA" HEAD | sort)" = "$(printf '%s\n' .github/workflows/ee-backend-production.yml server/deploy/production.mjs tes/online-production-deploy.test.mjs | sort)"
+          node --input-type=module <<'JS'
+          const url=process.env.GITHUB_API_URL+"/repos/"+process.env.GITHUB_REPOSITORY+"/actions/runs/"+process.env.STAGING_RUN;
+          const r=await fetch(url,{headers:{authorization:"Bearer "+process.env.GH_TOKEN,accept:"application/vnd.github+json"},signal:AbortSignal.timeout(30000)});
+          if(!r.ok)throw Error("Cannot verify staging run");
+          const run=await r.json();
+          if(run.head_sha!==process.env.STAGING_SHA||run.head_branch!=="deploy/ee-backend-stage-0.1.111"||run.workflow_id!==475773061||run.conclusion!=="success"||run.status!=="completed")throw Error("Staging gate failed");
+          console.log("Verified successful staging run "+run.id+" for "+run.head_sha);
+          JS
+          echo "EE_STAGING_GATE=verified" >> "$GITHUB_ENV"
+      - name: Regression tests (no deployment secrets)
+        run: node --test tes/online-*.test.mjs
+      - name: Install pinned Wrangler (no deployment secrets)
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ee-wrangler" --no-save wrangler@4.177.0
+          "$RUNNER_TEMP/ee-wrangler/node_modules/.bin/wrangler" --version
+      - name: Backup bookmark, additive migration, verified deployment and rollback guard
+        env:
+          CF_EE_API_TOKEN: ${{ secrets.CF_EE_API_TOKEN }}
+          CF_EE_ACCOUNT_ID: ${{ secrets.CF_EE_ACCOUNT_ID }}
+        run: |
+          export WRANGLER_BIN="$RUNNER_TEMP/ee-wrangler/node_modules/.bin/wrangler"
+          node server/deploy/production.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: EE-backend-production-result
+          path: ee-production-result.json
+          if-no-files-found: warn
