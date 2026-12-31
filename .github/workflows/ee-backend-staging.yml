@@ -1,0 +1,36 @@
+name: Esports Empire backend staging (isolated)
+on:
+  push:
+    branches: ['deploy/ee-backend-stage-0.1.111']
+permissions:
+  contents: read
+concurrency:
+  group: ee-backend-staging
+  cancel-in-progress: false
+jobs:
+  staging:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Regression tests (no secrets)
+        run: node --test tes/online-*.test.mjs
+      - name: Install pinned Wrangler (no secrets)
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ee-wrangler" --no-save wrangler@4.177.0
+          "$RUNNER_TEMP/ee-wrangler/node_modules/.bin/wrangler" --version
+      - name: Isolated staging deploy and real HTTP game smoke
+        env:
+          CF_EE_API_TOKEN: ${{ secrets.CF_EE_API_TOKEN }}
+          CF_EE_ACCOUNT_ID: ${{ secrets.CF_EE_ACCOUNT_ID }}
+        run: |
+          export WRANGLER_BIN="$RUNNER_TEMP/ee-wrangler/node_modules/.bin/wrangler"
+          node server/deploy/stage.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EE-backend-staging-result
+          path: ee-staging-result.json
+          if-no-files-found: error
