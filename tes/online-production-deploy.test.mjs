@@ -10,7 +10,7 @@ test("production config retains original exact DB, vars, existing moderation cre
  for(const bad of [{...base,stageDbId:id},{...base,db:{uuid:stage,name:"esports-empire-staging-01111"}},{...base,subdomain:{enabled:false}},{...base,settings:{...settings,bindings:[...settings.bindings,{name:"other",type:"kv_namespace"}]}},{...base,settings:{...settings,bindings:[{name:"DB",type:"d1",id},{name:"MODERATION_KEY",type:"plain_text"}]}}])assert.throws(()=>makeProdConfig(bad));
 });
 test("schema must be exclusively additive; snapshot active Worker is a single full version; uploaded ID is exact",()=>{
- const sql=readFileSync(new URL("../server/skema.sql",import.meta.url),"utf8");assert.equal(assertAdditive(sql),24);
+ const sql=readFileSync(new URL("../server/skema.sql",import.meta.url),"utf8");assert.equal(assertAdditive(sql),32);
  for(const bad of ["DROP TABLE akun;","DELETE FROM akun;","ALTER TABLE akun ADD x;","INSERT INTO akun VALUES (1);"])assert.throws(()=>assertAdditive(sql+bad),/additive/);
  assert.equal(activeVersion({deployments:[{versions:[{percentage:100,version_id:version}]}]}),version);
  assert.throws(()=>activeVersion({deployments:[{versions:[{percentage:50,version_id:version},{percentage:50,version_id:stage}]}]}));

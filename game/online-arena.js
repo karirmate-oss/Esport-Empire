@@ -23,6 +23,7 @@ const OnlineArena = (() => {
     undangan_tidak_ada: "Undangan sudah tidak berlaku.",
     terlalu_sering: "Terlalu banyak permintaan. Coba lagi nanti.",
     server: "Server Online Arena belum dapat dihubungi.",
+    perbaikan: "Online Arena sedang diperbaiki. Coba lagi nanti.",
     fase_berubah:"Fase sudah berubah. Data pertandingan disinkronkan ulang.", perintah_salah:"Pilihan ini tidak tersedia pada fase tersebut.",
     bukan_peserta:"Hanya peserta yang bisa memberi perintah.", sibuk:"Server sedang menyinkronkan pertandingan. Coba lagi."
   };
