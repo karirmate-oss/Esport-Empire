@@ -71,11 +71,28 @@ function applyMoba(g,side,value){
  if(type==="decision"&&g.mo[side]?.o.some(o=>o.k===i)){Sim.putus(g,side,i);return true}
  return false;
 }
+// Commit live manager input against the same authoritative engine checkpoint,
+// without advancing the simulation clock. The replay records the exact order
+// at the current step; duplicate delivery in the same stage is a no-op.
+export function applySharedCommand(s,key,value){
+ if(s.event.divisi==="m"){
+  const p=s.pairs?.find(p=>p.keys.includes(key)&&!p.winner&&!p.gameOver);
+  if(!p?.engine)return false;
+  const side=p.keys.indexOf(key),g=restoreMatch("m",p.engine);
+  if(!applyMoba(g,side,value))return false;
+  p.engine=saveMatch("m",g);p.commandsLog.push({step:p.steps,side,value});return true;
+ }
+ const side=s.brConfig?.keys.indexOf(key)??-1;
+ if(side<0||!s.brEngine)return false;
+ const g=restoreMatch("b",s.brEngine);
+ if(!royaleCommands.includes(value)||!BR.perintah(g,g.W[side],value))return false;
+ s.brEngine=saveMatch("b",g);s.brCommands.push({step:s.brSteps,side,value});return true;
+}
 export function tickSharedMoba(s,p){
  const g=restoreMatch("m",p.engine);
  for(let side=0;side<2;side++){
   const value=s.commands[p.keys[side]];
-  if(value&&applyMoba(g,side,value))p.commandsLog.push({step:p.steps,side,value});
+  if(value&&!s.appliedCommands?.[p.keys[side]]&&applyMoba(g,side,value))p.commandsLog.push({step:p.steps,side,value});
  }
  p.steps+=advanceMatch("m",g,60);
  p.score=[0,1].map(side=>({kills:g.kills[side],gold:Math.round(Sim.total(g,side)),towers:g.T.filter(t=>t.s!==side&&!t.base&&t.down).length,objectives:g.turtle[side]+g.lord[side],base:Math.max(0,Math.round(g.T.find(t=>t.base&&t.s===side).hp/g.T.find(t=>t.base&&t.s===side).max*100))}));
@@ -90,7 +107,7 @@ export function tickSharedMoba(s,p){
 }
 export function tickSharedBR(s){
  const g=restoreMatch("b",s.brEngine);
- for(let i=0;i<s.brConfig.keys.length;i++){const k=s.brConfig.keys[i],value=s.commands[k];if(value&&royaleCommands.includes(value)&&BR.perintah(g,g.W[i],value))s.brCommands.push({step:s.brSteps,side:i,value})}
+ for(let i=0;i<s.brConfig.keys.length;i++){const k=s.brConfig.keys[i],value=s.commands[k];if(value&&!s.appliedCommands?.[k]&&royaleCommands.includes(value)&&BR.perintah(g,g.W[i],value))s.brCommands.push({step:s.brSteps,side:i,value})}
  s.brSteps+=advanceMatch("b",g,32);
  s.remaining=g.W.filter(w=>!w.pos||w.pos===1).length;s.zone=g.cz.r/10;
  for(let i=0;i<g.W.length;i++){

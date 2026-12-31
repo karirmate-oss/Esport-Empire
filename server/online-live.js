@@ -18,7 +18,7 @@ const rnd=(seed,stage,tag)=>{
  return ()=>{n=(n+0x6D2B79F5)|0;let t=Math.imul(n^n>>>15,1|n);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};
 };
 const shuffle=(a,r)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
-const next=(s,phase,at,ms)=>{s.phase=phase;s.stage++;s.deadline=at+(phase==="draft"&&s.draftFormat===2&&activePairs(s).every(p=>s.teams[p.keys[draftSide(s,p)]].account===null)?2000:ms);s.commands={};};
+const next=(s,phase,at,ms)=>{s.phase=phase;s.stage++;s.deadline=at+(phase==="draft"&&s.draftFormat===2&&activePairs(s).every(p=>s.teams[p.keys[draftSide(s,p)]].account===null)?2000:ms);s.commands={};s.appliedCommands={};};
 const log=(s,text)=>{s.feed.push({stage:s.stage,text});if(s.feed.length>20)s.feed.shift();};
 const name=(s,key)=>s.teams[key].name;
 const activePairs=s=>(s.pairs||[]).filter(p=>!p.winner);

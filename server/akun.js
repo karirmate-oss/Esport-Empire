@@ -1,3 +1,6 @@
+import {billingCleanup} from "./play-billing.mjs";
+import {moderationRoute} from "./online-safety.mjs";
+import {publicPage} from "./public-pages.mjs";
 import { onlineRoute, cleanupOnline, maintenance } from "./online-arena.js";
 // Server akun Esports Empire (Cloudflare Worker + D1). Hanya menyimpan username, sidik password, dan simpanan game.
 // Password asli tidak pernah dikirim: HP mengolahnya dulu dengan PBKDF2, server menyimpan sidik bergaram dari hasilnya.
@@ -25,15 +28,19 @@ const RUTE={
 "POST /pulih":async(r,db,ip)=>{const b=await badan(r),n=cekNama(b.nama),k=cekKunci(b.kunci);await batas(db,"p:"+ip+n,8,30);await batas(db,"q:"+n,30,60);const a=await db.prepare("SELECT id,nama,pulih FROM akun WHERE kunci_nama=?").bind(n).first();if(!sama(a?.pulih||"0".repeat(64),await sidik(n+rapiK(b.kode)))||!a)throw new Gagal("kode_salah",401);const g=acak(16),p=kodeP();await db.batch([db.prepare("UPDATE akun SET garam=?,sidik=?,pulih=? WHERE id=?").bind(g,await sidik(g+k),await sidik(n+rapiK(p)),a.id),db.prepare("DELETE FROM sesi WHERE akun=?").bind(a.id)]);return jwb({token:await buatSesi(db,a.id),nama:a.nama,id:a.id,pulih:p})},
 "POST /sandi":async(r,db,ip)=>{const a=await siapa(r,db),b=await badan(r);await batas(db,"s:"+a.id,10,10);if(!await cekSandi(a,cekKunci(b.lama)))throw new Gagal("salah",403);const g=acak(16);await db.batch([db.prepare("UPDATE akun SET garam=?,sidik=? WHERE id=?").bind(g,await sidik(g+cekKunci(b.kunci)),a.id),db.prepare("DELETE FROM sesi WHERE akun=? AND sidik<>?").bind(a.id,a.sesi)]);return jwb({ok:1})},
 "POST /keluar":async(r,db)=>{const a=await siapa(r,db);await db.prepare("DELETE FROM sesi WHERE sidik=?").bind(a.sesi).run();return jwb({ok:1})},
-"POST /hapus":async(r,db)=>{const a=await siapa(r,db),b=await badan(r);await batas(db,"h:"+a.id,10,10);if(!await cekSandi(a,cekKunci(b.kunci)))throw new Gagal("salah",403);await db.batch([...cleanupOnline(db,a.id),db.prepare("DELETE FROM simpan WHERE akun=?").bind(a.id),db.prepare("DELETE FROM sesi WHERE akun=?").bind(a.id),db.prepare("DELETE FROM akun WHERE id=?").bind(a.id)]);return jwb({ok:1})},
+"POST /hapus":async(r,db)=>{const a=await siapa(r,db),b=await badan(r);await batas(db,"h:"+a.id,10,10);if(!await cekSandi(a,cekKunci(b.kunci)))throw new Gagal("salah",403);await db.batch([...cleanupOnline(db,a.id),billingCleanup(db,a.id),db.prepare("DELETE FROM simpan WHERE akun=?").bind(a.id),db.prepare("DELETE FROM sesi WHERE akun=?").bind(a.id),db.prepare("DELETE FROM coba WHERE k=? OR k=? OR k=? OR k=? OR k=? OR k=? OR (substr(k,1,2) IN ('m:','p:') AND substr(k,27)=?)").bind("n:"+a.nama.toLowerCase(),"q:"+a.nama.toLowerCase(),"s:"+a.id,"h:"+a.id,"oa:"+a.id,"oa-live:"+a.id,a.nama.toLowerCase()),db.prepare("DELETE FROM akun WHERE id=?").bind(a.id)]);return jwb({ok:1})},
 "GET /simpan":async(r,db)=>{const a=await siapa(r,db),x=await db.prepare(new URL(r.url).searchParams.has("ringkas")?"SELECT ver,ket,waktu FROM simpan WHERE akun=?":"SELECT ver,ket,waktu,data FROM simpan WHERE akun=?").bind(a.id).first();return jwb(x||{ver:0})},
 // ver: nomor simpanan server yang terakhir dilihat HP ini. Kalau server sudah lebih baru, ditolak supaya tidak menimpa HP lain
 "PUT /simpan":async(r,db)=>{const a=await siapa(r,db);await batas(db,"w:"+a.id,60,10);const b=await badan(r,MAKS);if(typeof b.data!=="string"||!b.data||!Number.isInteger(b.ver)||b.ver<0||typeof b.ket!=="string"||b.ket.length>200)throw new Gagal("isi_salah");const t=Date.now(),x=await db.prepare("INSERT INTO simpan(akun,ver,data,ket,waktu) SELECT ?1,1,?2,?3,?4 WHERE ?5=0 OR EXISTS(SELECT 1 FROM simpan WHERE akun=?1) ON CONFLICT(akun) DO UPDATE SET ver=ver+1,data=?2,ket=?3,waktu=?4 WHERE ver=?5 RETURNING ver").bind(a.id,b.data,b.ket,t,b.ver).first();if(!x){const y=await db.prepare("SELECT ver,ket,waktu FROM simpan WHERE akun=?").bind(a.id).first();throw new Gagal("beda",409,y||{ver:0})}return jwb({ver:x.ver,waktu:t})}
 };
-export default{async scheduled(controller,env){await maintenance(env.DB,controller.scheduledTime||Date.now(),32)},async fetch(r,env){if(r.method==="OPTIONS")return new Response(null,{status:204,headers:HDR});try{const path=new URL(r.url).pathname;
+export default{async scheduled(controller,env){const now=controller.scheduledTime||Date.now();await env.DB.batch([env.DB.prepare("DELETE FROM coba WHERE sampai<?").bind(now),env.DB.prepare("DELETE FROM sesi WHERE sampai<?").bind(now)]);await maintenance(env.DB,now,32)},async fetch(r,env){if(r.method==="OPTIONS")return new Response(null,{status:204,headers:HDR});try{const page=publicPage(r,env);if(page)return page;const moderation=await moderationRoute(r,env);if(moderation)return moderation;const path=new URL(r.url).pathname;
 if(path.startsWith("/online/")){
  const a=await siapa(r,env.DB);
- if(r.method==="POST")await batas(env.DB,"oa:"+a.id,120,10);
- return jwb(await onlineRoute(r,env.DB,a,{body:badan,fail:(code,status)=>new Gagal(code,status)}));
+ if(r.method==="POST"){
+   // A live manager must not exhaust the room-management quota through play.
+   if(path==="/online/command")await batas(env.DB,"oa-live:"+a.id,120,1);
+   else await batas(env.DB,"oa:"+a.id,120,10);
+ }
+ return jwb(await onlineRoute(r,env.DB,a,{body:badan,fail:(code,status)=>new Gagal(code,status),requireTerms:env.REQUIRE_ONLINE_TERMS==="1"}));
 }
 const f=RUTE[r.method+" "+path];if(!f)throw new Gagal("tidak_ada",404);const ip=(await sidik((r.headers.get("cf-connecting-ip")||"-")+new Date().toISOString().slice(0,10))).slice(0,24);return await f(r,env.DB,ip)}catch(e){if(e instanceof Gagal)return jwb({galat:e.message,...e.x},e.s);console.error(e?.message);return jwb({galat:"server"},500)}}};

@@ -27,7 +27,7 @@ const ukur=()=>{const r=el,d=Math.min(2,(window.devicePixelRatio||1)*1.1);cv.wid
 // perintah pemilik regu ke IGL
 const PRN=[["zona","Ke zona","g_cepat"],["tahan","Tahan","c_tahan"],["serbu","Serbu","duel"],["mundur","Mundur",""],["asap","Asap","asap"],["peti","Ambil peti","peti"]],
 IKM=`<svg viewBox="0 0 96 96"><defs><linearGradient id="gmd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9f0c0"/><stop offset=".5" stop-color="#4fc27a"/><stop offset="1" stop-color="#1f7f4c"/></linearGradient></defs><path d="M34 8 6 34l28 26V44h22c9 0 15 6 15 14s-6 14-15 14H30v16h27c18 0 31-13 31-30S75 26 57 26H34z" fill="url(#gmd)" stroke="#0d3a24" stroke-width="5" stroke-linejoin="round"/><path d="M33 17 14 34M36 31h21c13 0 23 8 26 19" fill="none" stroke="#e9fff0" stroke-width="4" stroke-linecap="round" opacity=".75"/></svg>`,PRB={zona:"siap, geser ke zona",tahan:"siap, tahan di sini",serbu:"siap, serbu bareng",mundur:"siap, mundur",asap:"siap, asap keluar",peti:"siap, ambil peti"};let prk="",prt=0;
-const perintah=k=>{if(o.remote)return o.remote.command?.(k);const w=saya(),x=BR.bisaP(g,w,k),c=w.pcd-g.t;if(x||c>0){prk=x||"Tunggu, IGL masih bicara";prt=performance.now()}else if(BR.perintah(g,w,k)){prk=`${w.ig.st==="d"?BR.hidup(w)[0]?.n:w.ig.n}: ${PRB[k]}`;prt=performance.now();fl=w.i;fp=-1;ikut=true}panel()};
+const perintah=k=>{if(o.remote){if(!o.remote.pending)return o.remote.command?.(k);return;}const w=saya(),x=BR.bisaP(g,w,k),c=w.pcd-g.t;if(x||c>0){prk=x||"Tunggu, IGL masih bicara";prt=performance.now()}else if(BR.perintah(g,w,k)){prk=`${w.ig.st==="d"?BR.hidup(w)[0]?.n:w.ig.n}: ${PRB[k]}`;prt=performance.now();fl=w.i;fp=-1;ikut=true}panel()};
 const klik=e=>{const b=e.target.closest("[data-b],[data-t],[data-p],[data-pr]");if(!b)return;Snd.play("click");if(b.dataset.pr)return perintah(b.dataset.pr);if(b.dataset.t!=null){fl=+b.dataset.t;fp=-1;ikut=true;panel();return}if(b.dataset.p!=null){fp=fp===+b.dataset.p?-1:+b.dataset.p;ikut=true;panel();return}const k=b.dataset.b;
  if(o.remote&&(k==="akhir"||k==="tutup")){const f=o.remote.back;stop();f?.();return}if(o.remote&&k!=="ikut")return;
  if(k==="ikut")ikut=!ikut;else if(k==="jeda")jeda=!jeda;else if(k.startsWith("sp")){sp=+k.slice(2);jeda=false}else if(k==="akhir"){for(let i=0;i<20000&&!g.over;i++)BR.step(g,BR.LK);akhir()}else if(k==="tutup"){const h=BR.hasil(g),f=o.end;stop();f?.(h,g)}else if(k==="lagi"){const f=o.lagi;stop();f?.()}if(el)panel()};
@@ -43,7 +43,7 @@ const bunyi=()=>{for(const s of g.tm)if(!s.b_){s.b_=1;dgr(BSJ[s.sj]||"ar",s.x0,s
  const w=target();if(w?.P)for(const p of w.P){if(p.b_&&p.b_!==p.st&&w===g.W[tfB]){if(p.st==="k"||p.st==="d")Snd.play("knock",{r:p.st==="d"?.9:1});else if(p.b_==="k"&&p.st==="h")Snd.play("bangkit")}p.b_=p.st}tfB=w?w.i:-1;
  if(g.fz!==zf){zf=g.fz;if(zf)Snd.play("zona")}};let tfB=-1;
 const suasanaB=d=>{const w=target();if(!w)return;const L=w.st==="pesawat"?["pesawat",.3]:w.st==="terjun"?["angin",.34]:["angin",.12];Snd.suasana(L[0],L[1])};
-const loop=t=>{raf=requestAnimationFrame(loop);if(!el)return;const d=Math.min(.1,(t-(lt||t))/1000);lt=t;if(o.remote){al=Math.min(1,al+d*3)}else if(!slesai&&!jeda){tp+=(tempo()-tp)*Math.min(1,d*2.5);acc+=d*sp*tp;let n=0;while(acc>=BR.LK&&n++<24){acc-=BR.LK;langkah();if(g.over)break}al=Math.min(1,acc/BR.LK);if(g.over)akhir()}
+const loop=t=>{raf=requestAnimationFrame(loop);if(!el)return;const d=Math.min(.1,(t-(lt||t))/1000);lt=t;if(o.remote){al=Math.min(1,al+d*(o.remote.replay?3:1/2.2))}else if(!slesai&&!jeda){tp+=(tempo()-tp)*Math.min(1,d*2.5);acc+=d*sp*tp;let n=0;while(acc>=BR.LK&&n++<24){acc-=BR.LK;langkah();if(g.over)break}al=Math.min(1,acc/BR.LK);if(g.over)akhir()}
  ALN.maju(jeda?0:d);pt+=d;if(pt>.25){pt=0;panel()}kabarin(d);kamera(jeda?0:d);suasanaB(d);gambar()};
 // tim yang ditonton. Kalau tim pilihan sudah habis, pindah ke tim lain dan bertahan di sana: tidak loncat-loncat walau banyak tim sedang war
 const target=()=>{const w=g.W[fl];if(w&&!w.pos||w?.pos===1)return w;const c=g.W[tfl],L=g.W.filter(x=>!x.pos);if(c&&(!c.pos||c.pos===1)){if(g.t-c.tb<14||performance.now()-tT<8000)return c;if(!L.some(x=>x!==c&&g.t-x.tb<4))return c}const n=L.sort((a,b)=>(g.t-a.tb)-(g.t-b.tb)||b.kill-a.kill)[0]||w||g.W[0];tfl=n.i;tT=performance.now();return n},
@@ -128,7 +128,7 @@ const ST=w=>{if(w.pos)return w.pos===1?"Juara":`Gugur di posisi ${w.pos}`;if(w.s
  SP=(p,w)=>{if(p.st==="d")return"Gugur";if(p.st==="k")return p.dit?"Sedang ditolong":"Knock, merangkak";if(w.st!=="darat")return w.st==="pesawat"?"Di pesawat":"Terjun";if(p.buta>g.t)return"Silau";if(p.akt==="lempar")return{s:"Lempar asap",f:"Lempar granat",l:"Lempar flash",m:"Lempar molotov"}[p.lpk]||"Melempar";if(p.akt==="revive")return"Menolong";if(p.akt==="obati")return"Memulihkan";if(g.t-p.te<1.5)return"Menembak";if(w.mb)return"Di kendaraan";if(p.sp&&p.diam)return{dalam:w.md==="jarah"?"Menjarah rumah":"Di dalam rumah",atap:"Di atap",menara:"Di menara",batu:"Di balik batu",pohon:"Di balik pohon",kontainer:"Di balik karung",sudut:"Di sudut rumah",bukit:"Di atas bukit",tiarap:"Tiarap"}[p.sp.j];return"Bergerak"};
 const isi=(q,h)=>{const e=$(q);if(e&&e._h!==h){e._h=h;e.innerHTML=h}};
 const LMP={s:'<path d="M3 10a3 3 0 0 1 1-5.6A3.4 3.4 0 0 1 10.300 3.800 2.900 2.900 0 0 1 11 10z" fill="#dfe6ea"/>',f:'<path d="M4 5h6v5.500a3 3 0 0 1-6 0z" fill="#8fc27a"/><path d="M5.500 2h4l1 2h-5z" fill="#d6dde1"/>',l:'<path d="M7 1l1.500 4 4.500 1-4 2.200L10 13 7 9.700 4 13l1-4.800L1 6l4.500-1z" fill="#ffe98a"/>',m:'<path d="M7 1c1 3 4 4 4 7.500a4 4 0 0 1-8 0C3 6 5 5 7 1z" fill="#ff8a3c"/>'},LMN={s:"bom asap",f:"granat",l:"flashbang",m:"molotov"};
-const panel=()=>{if(!el)return;{const w=saya(),e=$("#b_pi"),on=w&&!w.pos&&w.st==="darat"&&!g.over;e.hidden=!on;isi("#b_ps",on&&performance.now()-prt<2600&&prk?`<span>${es(prk)}</span>`:"");if(on){const ig=w.ig.st==="d"?BR.hidup(w)[0]||w.ig:w.ig;isi("#b_ig",`${o.face(ig.pl||ig)}<b>IGL</b>`);$("#b_ig").style.setProperty("--cd",Math.max(0,Math.min(1,(w.pcd-g.t)/6)))}if(on)isi("#b_pr",`${PRN.map(([k,n,ik])=>{const j=k==="asap"?w.P.reduce((m,p)=>m+(p.st==="h"?p.g.s:0),0):0;return`<button data-pr="${k}" class="${BR.bisaP(g,w,k)||w.pcd>g.t&&w.pr?.k!==k?"tm":""}" aria-pressed="${w.pr?.k===k}"><span>${ik?`<img src="b/${ik}.webp" alt="" draggable="false">`:IKM}${n}</span>${k==="asap"?`<i>${j}</i>`:""}</button>`}).join("")}`)}const s=g.W[fl]&&(!g.W[fl].pos||g.W[fl].pos===1||g.W[fl].me&&g.t-g.W[fl].th<12)?g.W[fl]:target(),L=g.W.filter(w=>!w.pos),nh=w=>w.P.filter(p=>p.st!=="d").length;isi("#b_t",`${L.length}`);isi("#b_p",`${L.reduce((n,w)=>n+nh(w),0)}`);isi("#b_w",mm(g.t));isi("#b_tm",`${o.crest(s.i)}<div><b>${es(s.n)}</b><small>${es(ST(s))}</small></div>`);
+const panel=()=>{if(!el)return;{const w=saya(),e=$("#b_pi"),on=w&&!w.pos&&w.st==="darat"&&!g.over;e.hidden=!on;isi("#b_ps",o.remote?.notice?`<span>${es(o.remote.notice)}</span>`:o.remote?.pending?"<span>Mengirim instruksi…</span>":on&&performance.now()-prt<2600&&prk?`<span>${es(prk)}</span>`:"");if(on){const ig=w.ig.st==="d"?BR.hidup(w)[0]||w.ig:w.ig;isi("#b_ig",`${o.face(ig.pl||ig)}<b>IGL</b>`);$("#b_ig").style.setProperty("--cd",Math.max(0,Math.min(1,(w.pcd-g.t)/6)))}if(on)isi("#b_pr",`${PRN.map(([k,n,ik])=>{const j=k==="asap"?w.P.reduce((m,p)=>m+(p.st==="h"?p.g.s:0),0):0;return`<button data-pr="${k}" class="${BR.bisaP(g,w,k)||w.pcd>g.t&&w.pr?.k!==k?"tm":""}" aria-pressed="${w.pr?.k===k}"${o.remote?.pending?" disabled":""}><span>${ik?`<img src="b/${ik}.webp" alt="" draggable="false">`:IKM}${n}</span>${k==="asap"?`<i>${j}</i>`:""}</button>`}).join("")}`)}const s=g.W[fl]&&(!g.W[fl].pos||g.W[fl].pos===1||g.W[fl].me&&g.t-g.W[fl].th<12)?g.W[fl]:target(),L=g.W.filter(w=>!w.pos),nh=w=>w.P.filter(p=>p.st!=="d").length;isi("#b_t",`${L.length}`);isi("#b_p",`${L.reduce((n,w)=>n+nh(w),0)}`);isi("#b_w",mm(g.t));isi("#b_tm",`${o.crest(s.i)}<div><b>${es(s.n)}</b><small>${es(ST(s))}</small></div>`);
  isi("#b_sq",s.P.map(p=>{const w=BR.SJT[p.w],m=p.st!=="h";return`<button data-p="${p.i}" aria-pressed="${fp===p.i}" class="bpl ${p.st}"><span class="bft">${o.face(p.pl||p)}${m||p.w>14?"":`<img class="bsj" src="b/w${w[6]}.webp" alt="">`}</span><div><b><img src="b/r_${p.rl}.webp" alt="${RLN[p.rl]}" onerror="this.remove()">${es(tag(p.n))}<em>${p.k} kill</em></b><i class="bhp"><u style="width:${p.st==="d"?0:Math.max(0,p.st==="k"&&p.dit?p.rv*10:p.hp)}%" class="${p.st==="k"?p.dit?"r":"k":p.hp<35?"d":p.hp<70?"w":""}"></u></i><small>${SP(p,s)}</small>${m||s.st!=="darat"?"":`<span class="blm">${["s","f","l","m"].filter(k=>p.g[k]).map(k=>`<span aria-label="${p.g[k]} ${LMN[k]}"><svg viewBox="0 0 14 14">${LMP[k]}</svg>${p.g[k]}</span>`).join("")}</span>`}</div></button>`}).join(""));
  const n=BR.ZN[g.z+1];isi("#b_zn",`<s>${BR.nama(g.mp)}</s>`+(g.t<75?`Zona muncul ${mm(75-g.t)}`:!n?"Zona terakhir":g.fz?`<b>Zona ${g.z+1} mengecil</b> ${mm(Math.max(0,n[2]-g.tz))}`:`Zona ${g.z+1} mengecil dalam ${mm(Math.max(0,n[1]-g.tz))}`));
  isi("#b_fd",g.fd.filter(f=>g.t-f.t<(sp>2?40:18)&&["gugur","knock","habis","peti"].includes(f.j)||g.t-f.t<14&&f.j==="revive"&&f.aw===s.i).slice(0,5).map(f=>{const c=i=>i>=0?`style="color:${warna(g.W[i])}"`:"";return`<li class="${f.aw===s.i||f.bw===s.i?"me":""}">${f.j==="peti"?"Peti bantuan jatuh":f.j==="habis"?`<b ${c(f.aw)}>${es(tag(g.W[f.aw].n))}</b> habis, posisi ${f.pos}`:`${f.a?`<b ${c(f.aw)}>${es(f.a)}</b>`:""} <i>${f.j==="knock"?"knock":f.j==="revive"?"menolong":"kill"}</i> <b ${c(f.j==="revive"?f.aw:f.bw)}>${es(f.b)}</b>${f.s==="granat"||f.s==="molotov"?` <i>${f.s}</i>`:""}`}</li>`}).join(""));
@@ -139,16 +139,27 @@ const akhir=(result=null)=>{if(slesai)return;slesai=true;jeda=false;ikut=true;if
 function onlineGame(l,cfg){
  if(!l.snapshot&&!l.state)return false;
  const key=cfg.roomId+":"+l.matchId;
- if(el&&o.remote?.key===key&&o.remote.stage===l.stage){o.remote={...cfg,key,stage:l.stage};return true}
+ if(el&&o.remote?.key===key&&o.remote.stage===l.stage&&o.remote.revision===cfg.revision){
+  const changed=o.remote.pending!==cfg.pending||o.remote.notice!==cfg.notice;o.remote={...cfg,key,stage:l.stage};if(changed)panel();return true
+ }
  const next=l.state||NetworkState.decode(l.snapshot,"b"),first=!el||o.remote?.key!==key||slesai;
+ const sameStage=!first&&o.remote.stage===l.stage;
  const side=l.teamKeys.indexOf(l.you);
- next.W.forEach((w,i)=>{w.me=i===side?1:0;if(!first){const prev=g.W[i];w.P.forEach((p,j)=>{p.qx=prev.P[j].x;p.qy=prev.P[j].y});w.fx=prev.fx}});
+ next.W.forEach((w,i)=>{w.me=i===side?1:0;if(!first){const prev=g.W[i];w.P.forEach((p,j)=>{
+   const old=prev.P[j];p.qx=sameStage?(old.qx??old.x):px(old);p.qy=sameStage?(old.qy??old.y):py(old);
+   p.b_=old.b_;
+ });w.fx=prev.fx}});
  const remote={...cfg,key,stage:l.stage};
  if(first){
   start({T:next.W.map(w=>({fx:0})),mp:l.map,remoteState:next,remote,judul:cfg.round,crest:i=>cfg.crest(l.teams[l.teamKeys[i]]),face:cfg.face});
   if(side<0)fl=0;nn=Math.max(0,g.nt.length-2);al=1;g.tm.forEach(s=>{s.b_=1;s.f_=1});g.ef.forEach(e=>{e.b_=1});
- }else{g=next;o.remote=remote;al=0}
- while(nn<g.nt.length)nq.push(g.nt[nn++]);bunyi();efek();panel();return true;
+ }else{
+  // A command acknowledgement may change only the instruction, not the
+  // simulation tick. Do not restart interpolation or replay old effects.
+  if(sameStage){for(const k of ["tm","ef","fd"])next[k].forEach((v,i)=>{if(g[k][i]){v.b_=g[k][i].b_;v.f_=g[k][i].f_}})}
+  g=next;o.remote=remote;if(!sameStage)al=0;
+ }
+ while(nn<g.nt.length)nq.push(g.nt[nn++]);if(!sameStage){bunyi();efek()}panel();return true;
 }
 function onlineResult(l,cfg){
  if(!l.final?.length)return false;const key=cfg.roomId+":"+l.matchId;

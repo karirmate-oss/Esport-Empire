@@ -5,8 +5,9 @@
         android:label="Esports Empire"
         android:icon="@mipmap/ic_launcher"
         android:theme="@style/Game"
-        android:allowBackup="true"
-        android:appCategory="game">
+        android:allowBackup="${allowBackup}"
+        android:appCategory="game"
+        android:usesCleartextTraffic="false">
         <activity
             android:name=".MainActivity"
             android:exported="true"

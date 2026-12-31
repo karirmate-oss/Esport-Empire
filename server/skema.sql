@@ -67,3 +67,47 @@ CREATE TABLE IF NOT EXISTS oa_live (
   payload TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS oa_live_deadline ON oa_live(deadline);
+
+-- Online community safety. Apply additively before enabling production moderation.
+CREATE TABLE IF NOT EXISTS oa_terms (
+  akun INTEGER PRIMARY KEY,
+  version INTEGER NOT NULL,
+  accepted INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS oa_block (
+  blocker INTEGER NOT NULL,
+  target INTEGER NOT NULL,
+  created INTEGER NOT NULL,
+  PRIMARY KEY(blocker,target),
+  CHECK(blocker<>target)
+);
+CREATE INDEX IF NOT EXISTS oa_block_target ON oa_block(target,blocker);
+CREATE TABLE IF NOT EXISTS oa_report (
+  id TEXT PRIMARY KEY,
+  reporter INTEGER NOT NULL,
+  target INTEGER NOT NULL,
+  kind TEXT NOT NULL CHECK(kind IN ('profile','room')),
+  subject TEXT NOT NULL,
+  reason TEXT NOT NULL,
+  evidence TEXT NOT NULL,
+  created INTEGER NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','dismissed','resolved')),
+  UNIQUE(reporter,kind,subject)
+);
+CREATE INDEX IF NOT EXISTS oa_report_status ON oa_report(status,created);
+CREATE TABLE IF NOT EXISTS oa_suspension (
+  akun INTEGER PRIMARY KEY,
+  created INTEGER NOT NULL,
+  reason TEXT NOT NULL
+);
+
+-- Play Billing foundation: disabled until verified native checkout and refund handling.
+CREATE TABLE IF NOT EXISTS play_purchase (
+  token_hash TEXT PRIMARY KEY,
+  akun INTEGER,
+  sku TEXT NOT NULL,
+  token TEXT,
+  state TEXT NOT NULL CHECK(state IN ('verified','active','revoked')),
+  updated INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS play_purchase_account ON play_purchase(akun,state);

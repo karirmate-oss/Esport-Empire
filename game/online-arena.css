@@ -288,3 +288,14 @@
 #st #mg .oa-lobby-footer>div:first-child { flex:1; min-width:130px; }
 #st #mg .oa-lobby-footer strong { color:var(--oa-navy); font-size:13px; }
 #st #mg .oa-lobby-footer .oa-links { max-width:100%; justify-content:flex-end; }
+
+/* Community safety — dedicated, scrollable forms, explicit confirmation. */
+#st #mg .oa-safety { display:flex; flex-direction:column; gap:12px; background:#fff; color:#14254c; padding:14px; border:1px solid var(--oa-line); border-radius:6px; flex:none; }
+#st #mg .oa-safety h3 { font:800 italic 19px/1.15 var(--cp-display,Barlow,sans-serif); }
+#st #mg .oa-safety p,#st #mg .oa-safety li { color:#425577; font-size:12px; line-height:1.45; }
+#st #mg .oa-safety ul { margin:0; padding-left:20px; }
+#st #mg .oa-safety .oa-event { justify-content:space-between; }
+#st #mg .oa-lobby-team .oa-btn { margin-top:4px; min-height:23px; padding:3px 7px; font-size:10px; }
+/* Legal links on login and account screens, including narrow landscape devices. */
+.msk-legal{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 7px;margin-top:8px;font-size:11px;line-height:1.2}
+.msk-legal .msku{padding:5px 6px;min-height:28px;white-space:normal}

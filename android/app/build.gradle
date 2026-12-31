@@ -1,6 +1,17 @@
 plugins { id 'com.android.application' }
 
 def nomor = (System.getenv('NO') ?: System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+def playRelease = System.getenv('PLAY_RELEASE') == '1'
+if (playRelease) {
+    ['KUNCI_FILE','KUNCI_SANDI','KUNCI_ALIAS','NO'].each { k ->
+        if (!System.getenv(k)) throw new GradleException("Play release requires "+k)
+    }
+    if (nomor <= 110) throw new GradleException("Play release versionCode must exceed latest distributed APK (110)")
+    if (!file(System.getenv('KUNCI_FILE')).isFile() || file(System.getenv('KUNCI_FILE')).canonicalFile == file('../uji.keystore').canonicalFile) {
+        throw new GradleException("Play release requires a private upload keystore, not uji.keystore")
+    }
+    if (System.getenv('KUNCI_ALIAS') == 'uji' || System.getenv('KUNCI_SANDI') == 'android') throw new GradleException("Test signing credentials are forbidden in Play release")
+}
 
 android {
     namespace 'id.esportsempire.game'
@@ -9,6 +20,8 @@ android {
         applicationId 'id.esportsempire.game'
         minSdk 26
         targetSdk 36
+        buildConfigField 'boolean', 'PLAY_RELEASE', playRelease.toString()
+        manifestPlaceholders = [allowBackup: playRelease ? 'false' : 'true']
         versionCode nomor
         versionName "0.1.$nomor"
     }
@@ -17,7 +30,7 @@ android {
     // Kunci khusus versi uji supaya APK baru bisa menimpa APK lama. Rilis Play Store wajib pakai kunci lain.
     signingConfigs {
         // Kunci rilis Play Store tidak disimpan di repo ini. Diisi lewat variabel lingkungan saat membuat AAB.
-        if (System.getenv('KUNCI_FILE')) {
+        if (playRelease) {
             toko {
                 storeFile file(System.getenv('KUNCI_FILE'))
                 storePassword System.getenv('KUNCI_SANDI')
@@ -32,6 +45,7 @@ android {
             keyPassword 'android'
         }
     }
-    buildTypes { release { minifyEnabled false; signingConfig System.getenv('KUNCI_FILE') ? signingConfigs.toko : signingConfigs.uji } }
+    buildTypes { release { minifyEnabled false; signingConfig playRelease ? signingConfigs.toko : signingConfigs.uji } }
+    buildFeatures { buildConfig true }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }

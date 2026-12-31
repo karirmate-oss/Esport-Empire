@@ -7,6 +7,8 @@ const NetworkState=(()=>{
   data.nodes.forEach((n,i)=>{const o=objects[i];if(n[0]==="set")n[1].forEach(v=>o.add(value(v)));else if(n[0]==="map")n[1].forEach(([k,v])=>o.set(value(k),value(v)));else n[2].forEach(([k,v])=>Object.defineProperty(o,k,{value:value(v),enumerable:true,writable:true,configurable:true}))});
   return value(data.root);
  }
- return {decode};
+ // Display-only interpolation: never advance RNG, health, score or clock.
+ const blend=(from,to,elapsed,duration)=>from+(to-from)*Math.max(0,Math.min(1,elapsed/Math.max(1,duration)));
+ return {decode,blend};
 })();
 if(typeof module!=="undefined")module.exports=NetworkState;

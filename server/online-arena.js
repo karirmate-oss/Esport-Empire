@@ -1,3 +1,5 @@
+import {applySharedCommand} from "./online-shared-engine.mjs";
+import {safetyRoute,safetyCleanup,blockedIds,blockBetween,suspended,accepted} from "./online-safety.mjs";
 // Online Arena: authenticated room membership and server-owned competition results.
 // Live manager commands and final scores are resolved on the server.
 import {initLive, advanceLive, validCommand, lockDraft, liveResults, liveView, replayView, matchToken} from "./online-live.js";
@@ -71,12 +73,14 @@ const eventById = (db, id) => first(db, eventQuery + " WHERE e.id=?", id);
 const getEntries = (db, id) => all(db, "SELECT * FROM oa_entry WHERE event=? ORDER BY gabung,peserta", id);
 const hasEntry = (db, id, akun) => first(db, "SELECT 1 AS yes FROM oa_entry WHERE event=? AND akun=?", id, akun);
 const getOrg = (db, akun) => first(db, "SELECT * FROM oa_org WHERE akun=?", akun);
+const getStateOrg=(db,akun)=>first(db,"SELECT o.*,EXISTS(SELECT 1 FROM oa_suspension z WHERE z.akun=o.akun) AS restricted, (SELECT json_group_array(CASE WHEN b.blocker=o.akun THEN b.target ELSE b.blocker END) FROM oa_block b WHERE b.blocker=o.akun OR b.target=o.akun) AS blocked_json FROM oa_org o WHERE o.akun=?",akun);
 const registration = (db, entry, event, timestamp) =>
   q(db, `INSERT INTO oa_entry(event,peserta,akun,profil,gabung)
     SELECT e.id,?,?,?,? FROM oa_event e
     WHERE e.id=? AND e.status='open' AND (e.jenis='scrim' OR e.mulai>?)
       AND (SELECT COUNT(*) FROM oa_entry WHERE event=e.id)<e.maksimum
       AND NOT EXISTS(SELECT 1 FROM oa_entry x WHERE x.event=e.id AND x.akun IS NOT NULL AND COALESCE(json_extract(x.profil,'$.playVersion'),1)<>?)
+      AND (e.jenis<>'scrim' OR NOT EXISTS(SELECT 1 FROM oa_entry x JOIN oa_block b ON (b.blocker=x.akun AND b.target=?2) OR (b.target=x.akun AND b.blocker=?2) WHERE x.event=e.id))
     ON CONFLICT(event,peserta) DO NOTHING`, own(entry.akun), entry.akun, entry.profil, timestamp, event.id, timestamp, parse(entry.profil).playVersion||1);
 const calendar = async (db, now) => {
   // Official daily registration closes at 20:00 WIB (13:00 UTC).
@@ -132,7 +136,14 @@ const settle = async (db, event, now, command = null, fail = null, tickBudget=12
       if(s.done||command.stage!==s.stage&&!(command.matchId&&command.matchId===matchToken(s,command.key)&&command.stage<s.stage&&s.stage-command.stage<=3&&s.deadline>now))rejection="fase_berubah";
       else if(!validCommand(s,command.key,command.value))rejection="perintah_salah";
       else if(s.draftFormat===2&&s.phase==="draft"&&s.commands[command.key]&&s.commands[command.key]!==command.value)rejection="perintah_salah";
-      else if(s.commands[command.key]!==command.value){s.commands[command.key]=command.value;lockDraft(s,now);modified=true;}
+      else if(s.commands[command.key]!==command.value){
+        if(s.engineVersion===2&&s.phase==="match"){
+          // Acknowledgement means the command has actually been applied; a
+          // second instruction in this tick cannot overwrite the first.
+          if(!applySharedCommand(s,command.key,command.value))rejection="perintah_salah";
+          else{(s.appliedCommands??={})[command.key]=true;s.commands[command.key]=command.value;modified=true;}
+        }else{s.commands[command.key]=command.value;lockDraft(s,now);modified=true;}
+      }
     }
     if(!modified){if(rejection)throw fail(rejection,409);return;}
     const nonce=crypto.randomUUID(),write=q(db,`UPDATE oa_live SET revision=revision+1,nonce=?,deadline=?,payload=?
@@ -156,19 +167,23 @@ const settle = async (db, event, now, command = null, fail = null, tickBudget=12
   }
   if(command)throw fail("sibuk",409);
 };
-export const maintenance = async (db, now, tickBudget=12) => {
+export const maintenance = async (db, now, tickBudget=12, viewer=null) => {
   await calendar(db, now);
   await q(db, "UPDATE oa_event SET status='cancelled' WHERE jenis='scrim' AND status='open' AND dibuat<?", now - SCRIM_TTL).run();
+  // Foreground reads/writes catch up cups (global ranking) and the viewer's
+  // own scrims. Do not simulate unrelated private/public scrims on a menu
+  // request. Room polls and the scheduled worker still advance those rooms.
+  const scope=viewer===null?"":" AND (e.jenis='cup' OR e.host=? OR EXISTS(SELECT 1 FROM oa_entry x WHERE x.event=e.id AND x.akun=?))";
   const due = await all(db, `SELECT e.* FROM oa_event e LEFT JOIN oa_live l ON l.event=e.id
-    WHERE (e.status='running' AND l.deadline<=?) OR (e.jenis='cup' AND e.status='open' AND e.mulai<=?)
-    ORDER BY e.mulai LIMIT 12`, now,now);
+    WHERE ((e.status='running' AND l.deadline<=?) OR (e.jenis='cup' AND e.status='open' AND e.mulai<=?))${scope}
+    ORDER BY e.mulai LIMIT 12`, now,now,...(viewer===null?[]:[viewer,viewer]));
   for (const event of due) await settle(db, event, now,null,null,tickBudget);
 };
 const totalSQL = `SELECT o.akun,o.profil,o.hadir,COALESCE(SUM(CASE WHEN e.jenis='cup' AND e.status='done' THEN r.poin ELSE 0 END),0) AS poin,
   COALESCE(SUM(CASE WHEN e.jenis='cup' AND e.status='done' AND r.posisi=1 THEN 1 ELSE 0 END),0) AS juara
   FROM oa_org o LEFT JOIN oa_result r ON r.akun=o.akun LEFT JOIN oa_event e ON e.id=r.event`;
 const leaderboard = async (db) => {
-  const rows = await all(db, totalSQL + " GROUP BY o.akun ORDER BY poin DESC,juara DESC,o.akun LIMIT 200");
+  const rows = await all(db, totalSQL + " WHERE NOT EXISTS(SELECT 1 FROM oa_suspension z WHERE z.akun=o.akun) GROUP BY o.akun ORDER BY poin DESC,juara DESC,o.akun LIMIT 200");
   return rows.map((row, i) => {
     const p = readProfile(row);
     return { id: p.id, nama: p.nama, manajer: p.manajer, jabatan: p.jabatan, logo: p.logo, warna: p.warna,
@@ -188,14 +203,18 @@ const completedGames = ls => (ls?.replay||[]).map((r,index)=>{
   if(r.kind==="b"&&Array.isArray(r.final)){summary.placements=r.final.map(w=>({key:summary.keys[w.i],pos:w.pos,kill:w.kill,poin:w.poin}));summary.time=r.time;}
   return summary;
 });
-const viewEvent = async (db, event, akun, now=Date.now(), knownRevision=null) => {
-  const invited = await first(db, "SELECT status FROM oa_invite WHERE event=? AND akun=?", event.id, akun);
-  const entries = await getEntries(db, event.id);
+const viewEvent = async (db, event, akun, now=Date.now(), knownRevision=null, deferDue=false) => {
+  const [invited,entries]=await Promise.all([
+    event.privat&&event.host!==akun?first(db,"SELECT status FROM oa_invite WHERE event=? AND akun=?",event.id,akun):null,
+    getEntries(db,event.id)
+  ]);
   const inside = entries.some(e => e.akun === akun);
   if (event.privat && !inside && event.host !== akun && invited?.status !== "pending") return null;
+  if(!inside&&event.jenis==="scrim"&&event.host!==akun){const blocks=await blockedIds(db,akun);if(blocks.has(event.host)||entries.some(x=>x.akun!=null&&blocks.has(x.akun)))return null;}
   const live=event.status==="running"&&knownRevision!==null
     ?await first(db,"SELECT revision,deadline,CASE WHEN revision=? AND deadline>? THEN NULL ELSE payload END AS payload FROM oa_live WHERE event=?",knownRevision,now,event.id)
     :event.status==="running"||event.status==="done"?await liveRow(db,event.id):null;
+  if(deferDue&&live&&event.status==="running"&&live.deadline<=now)return {due:true};
   if(live&&live.payload===null&&event.status==="running"&&live.revision===knownRevision&&live.deadline>now)return {unchanged:true,revision:live.revision,now,deadline:live.deadline};
   const results = event.status === "done" ? await all(db, "SELECT * FROM oa_result WHERE event=? ORDER BY posisi,peserta", event.id) : [];
   const ls=live?parse(live.payload):null;
@@ -216,6 +235,9 @@ const viewEvent = async (db, event, akun, now=Date.now(), knownRevision=null) =>
 };
 export function cleanupOnline(db, akun) {
   return [
+    ...safetyCleanup(db,akun),
+    q(db,"UPDATE oa_result SET detail=(SELECT COALESCE(json_group_array(json(CASE WHEN json_extract(x.value,'$.lawanKey')=? OR json_extract(x.value,'$.lawan')=(SELECT json_extract(y.profil,'$.nama') FROM oa_entry y WHERE y.event=oa_result.event AND y.akun=?) THEN json_remove(json_set(x.value,'$.lawan','Tim dihapus'),'$.lawanKey') ELSE x.value END)),'[]') FROM json_each(oa_result.detail) x) WHERE akun IS NOT ? AND event IN (SELECT event FROM oa_entry WHERE akun=?)",own(akun),akun,akun,akun),
+    q(db,"UPDATE oa_event SET nama='Room dihapus' WHERE host=?",akun),
     q(db,"UPDATE oa_event SET status='cancelled' WHERE status='running' AND id IN (SELECT event FROM oa_entry WHERE akun=?)",akun),
     q(db,"DELETE FROM oa_live WHERE event IN (SELECT event FROM oa_entry WHERE akun=?)",akun),
     q(db, "UPDATE oa_event SET status='cancelled' WHERE host=? AND status='open'", akun),
@@ -226,7 +248,7 @@ export function cleanupOnline(db, akun) {
     q(db, "DELETE FROM oa_org WHERE akun=?", akun)
   ];
 }
-export async function onlineRoute(request, db, account, { body, fail, now = Date.now() }) {
+export async function onlineRoute(request, db, account, { body, fail, now = Date.now(), requireTerms=false }) {
   const url = new URL(request.url), route = request.method + " " + url.pathname;
   const error = (message, status = 400) => { throw fail(message, status); };
   const requireOrg = async () => {
@@ -239,6 +261,13 @@ export async function onlineRoute(request, db, account, { body, fail, now = Date
     if (!e) error("room_tidak_ada", 404);
     return e;
   };
+  // Safety endpoints remain available to review/undo blocks even for suspended accounts.
+  if(["GET /online/safety","POST /online/terms","POST /online/block","POST /online/report"].includes(route)){
+    return await safetyRoute(route,request,db,account,{body,error,now,visibleRoom:async id=>{const e=await requireEvent(id);return await viewEvent(db,e,account.id,now)?e:null}});
+  }
+  // Keep fast live polling unchanged: suspension denies new profile and social actions.
+  if(route!=="GET /online/room"&&route!=="POST /online/command"&&route!=="GET /online/replay"&&route!=="GET /online/state"&&await suspended(db,account.id))error("akun_dibatasi",403);
+  if(requireTerms&&["POST /online/profile","POST /online/room/create","POST /online/room/join","POST /online/room/invite","POST /online/invite/respond"].includes(route)&&!await accepted(db,account.id))error("pedoman_belum",403);
   const hostOpen = async id => {
     const e = await requireEvent(id);
     if (e.host !== account.id || e.jenis !== "scrim") error("bukan_host", 403);
@@ -251,6 +280,7 @@ export async function onlineRoute(request, db, account, { body, fail, now = Date
     if (e.status !== "open" || e.jenis === "cup" && e.mulai <= now) error("room_ditutup", 409);
     if (e.privat && e.kode !== key && !invited) error("kode_room_salah", 403);
     const v=parse(org.profil).playVersion||1, others=await getEntries(db,e.id);
+    if(e.jenis==="scrim"){const blocks=await blockedIds(db,account.id);if(others.some(x=>x.akun!=null&&blocks.has(x.akun)))error("pengguna_diblokir",403);}
     if(others.some(x=>x.akun!=null&&(parse(x.profil).playVersion||1)!==v))error("versi_room",409);
     const result = await registration(db, org, e, now).run();
     if (!changes(result) && !await hasEntry(db, e.id, account.id)) error("room_penuh", 409);
@@ -268,7 +298,7 @@ export async function onlineRoute(request, db, account, { body, fail, now = Date
     if (!org) return { jumlah: 0, registered: false };
     await q(db, "UPDATE oa_org SET hadir=? WHERE akun=?", now, account.id).run();
     const row = await first(db, `SELECT COUNT(*) AS jumlah FROM oa_invite i JOIN oa_event e ON e.id=i.event
-      WHERE i.akun=? AND i.status='pending' AND e.status='open' AND e.dibuat>=?`, account.id, now-SCRIM_TTL);
+      WHERE i.akun=? AND i.status='pending' AND e.status='open' AND e.dibuat>=? AND NOT EXISTS(SELECT 1 FROM oa_block b WHERE (b.blocker=i.akun AND b.target=i.pengirim) OR (b.target=i.akun AND b.blocker=i.pengirim)) AND NOT EXISTS(SELECT 1 FROM oa_suspension z WHERE z.akun=i.pengirim)`, account.id, now-SCRIM_TTL);
     return { jumlah: row.jumlah, registered: true };
   }
   // Frequent match polling only advances the requested authorized room.
@@ -282,26 +312,40 @@ export async function onlineRoute(request, db, account, { body, fail, now = Date
   if(route==="GET /online/room"||route==="POST /online/command"){
     const input=route.startsWith("POST")?await body(request,2048):{id:url.searchParams.get("id")};
     let e=await requireEvent(input.id);
-    const rev=route.startsWith("GET")?url.searchParams.get("revision"):null;
-    const visible=await viewEvent(db,e,account.id,now,rev!==null&&/^\d+$/.test(rev)&&Number.isSafeInteger(Number(rev))?Number(rev):null);
-    if(!visible)error("room_tidak_ada",404);
-    await q(db,"UPDATE oa_org SET hadir=? WHERE akun=? AND hadir<?",now,account.id,now-45000).run();
-    // The authorized view is already current until the next deadline.
-    // No repeated live query, settlement or event read for ordinary polls.
-    if(visible.unchanged)return visible;
-    if(route==="GET /online/room"&&(e.status==="running"&&visible.live?.deadline>now||e.status==="done"||e.status==="cancelled"||e.status==="open"&&(e.jenis!=="cup"||e.mulai>now)))return visible;
     if(route.startsWith("POST")){
-      if(!visible.inside)error("bukan_peserta",403);
+      // Verify membership without decoding/serializing an unused pre-command
+      // engine snapshot. Only the committed response becomes a public view.
+      const member=await hasEntry(db,e.id,account.id);
+      if(!member){
+        if(e.privat&&e.host!==account.id){
+          const invite=await first(db,"SELECT status FROM oa_invite WHERE event=? AND akun=?",e.id,account.id);
+          if(invite?.status!=="pending")error("room_tidak_ada",404);
+        }
+        if(e.jenis==="scrim"&&e.host!==account.id){
+          const blocks=await blockedIds(db,account.id);
+          if(blocks.has(e.host)||(await getEntries(db,e.id)).some(x=>x.akun!=null&&blocks.has(x.akun)))error("room_tidak_ada",404);
+        }
+        error("bukan_peserta",403);
+      }
       if(!Number.isSafeInteger(input.stage)||typeof input.value!=="string"||input.value.length>42)error("isi_salah");
+      await q(db,"UPDATE oa_org SET hadir=? WHERE akun=? AND hadir<?",now,account.id,now-45000).run();
       await settle(db,e,now,{key:own(account.id),stage:input.stage,value:input.value,matchId:typeof input.matchId==="string"?input.matchId.slice(0,120):null},fail);
-    }else if(e.status==="running"||e.status==="open"&&e.jenis==="cup"&&e.mulai<=now)await settle(db,e,now);
+    }else{
+      const rev=url.searchParams.get("revision");
+      const visible=await viewEvent(db,e,account.id,now,rev!==null&&/^\d+$/.test(rev)&&Number.isSafeInteger(Number(rev))?Number(rev):null,true);
+      if(!visible)error("room_tidak_ada",404);
+      await q(db,"UPDATE oa_org SET hadir=? WHERE akun=? AND hadir<?",now,account.id,now-45000).run();
+      if(visible.unchanged)return visible;
+      if(!visible.due&&(e.status==="running"&&visible.live?.deadline>now||e.status==="done"||e.status==="cancelled"||e.status==="open"&&(e.jenis!=="cup"||e.mulai>now)))return visible;
+      if(e.status==="running"||e.status==="open"&&e.jenis==="cup"&&e.mulai<=now)await settle(db,e,now);
+    }
     e=await requireEvent(e.id);
     return await viewEvent(db,e,account.id,now);
   }
   // Presence and tournament processing are tied to authenticated requests.
-  await maintenance(db, now);
+  await maintenance(db, now,12,account.id);
   if (route === "GET /online/state") {
-    const org = await requireOrg();
+    const org=await getStateOrg(db,account.id);if(!org)error("profil_online_belum",409);if(org.restricted)error("akun_dibatasi",403);const blocks=new Set(parse(org.blocked_json||"[]"));
     await q(db, "UPDATE oa_org SET hadir=? WHERE akun=?", now, account.id).run();
     const [rows,invites,memberships,ranking]=await Promise.all([all(db, eventQuery + ` WHERE e.status IN ('open','running') AND
       (e.privat=0 OR e.host=? OR EXISTS(SELECT 1 FROM oa_entry s WHERE s.event=e.id AND s.akun=?))
@@ -312,11 +356,12 @@ export async function onlineRoute(request, db, account, { body, fail, now = Date
     all(db,"SELECT event FROM oa_entry s JOIN oa_event e ON e.id=s.event WHERE s.akun=? AND e.status IN ('open','running')",account.id),leaderboard(db)]);
     const completed=parse(org.profil).playVersion===2?await all(db,"SELECT e.id,e.nama,e.divisi,e.jenis,e.mulai,r.posisi FROM oa_result r JOIN oa_event e ON e.id=r.event WHERE r.akun=? AND e.status='done' ORDER BY e.mulai DESC LIMIT 5",account.id):[];
     const mine=new Set(memberships.map(r=>r.event));
-    return { now, completed, me: readProfile({ ...org, hadir: now }), rooms: rows.map(r=>({...meta(r),inside:mine.has(r.id)})), ranking,
-      undangan: invites.map(i => ({ event: i.event, divisi: i.divisi, nama: i.nama, pengirim: parse(i.profil).nama })) };
+    return { now, completed, me: readProfile({ ...org, hadir: now }), rooms: rows.filter(r=>mine.has(r.id)||!blocks.has(r.host)).map(r=>({...meta(r),inside:mine.has(r.id)})), ranking:ranking.filter(p=>!blocks.has(p.id)),
+      undangan: invites.filter(i=>!blocks.has(i.pengirim)).map(i => ({ event: i.event, divisi: i.divisi, nama: i.nama, pengirim: parse(i.profil).nama, pengirimId:i.pengirim })) };
   }
   if (route === "GET /online/profile") {
     const id = Number(url.searchParams.get("id"));
+    if(id!==account.id&&(await blockBetween(db,account.id,id)||await suspended(db,id)))error("profil_tidak_ada",404);
     const row = await first(db, totalSQL + " WHERE o.akun=? GROUP BY o.akun", id);
     if (!row) error("profil_tidak_ada", 404);
     const p = readProfile(row);
@@ -325,6 +370,7 @@ export async function onlineRoute(request, db, account, { body, fail, now = Date
   if (route === "GET /online/history") {
     const div = url.searchParams.get("divisi"), id = Number(url.searchParams.get("id")) || account.id;
     if (!ROLE[div] || !await getOrg(db, id)) error("isi_salah");
+    if(id!==account.id&&(await blockBetween(db,account.id,id)||await suspended(db,id)))error("profil_tidak_ada",404);
     return { history: await history(db, id, div, account.id) };
   }
   if (route === "POST /online/room/create") {
@@ -366,11 +412,13 @@ export async function onlineRoute(request, db, account, { body, fail, now = Date
   if (route === "POST /online/room/invite") {
     const input = await body(request), e = await hostOpen(input.id), target = Number(input.target);
     if (!int(target, 1, Number.MAX_SAFE_INTEGER) || target === account.id) error("isi_salah");
+    if(await blockBetween(db,account.id,target)||await suspended(db,target))error("pengguna_diblokir",403);
     const org = await getOrg(db, target);
     if (!org || !full(parse(org.profil), e.divisi)) error("skuad_belum_lengkap",409);
     if (await hasEntry(db, e.id, target)) return { ok: 1 };
     await q(db, `INSERT INTO oa_invite(event,akun,pengirim,status,dibuat)
       SELECT ?,?,?,'pending',? WHERE EXISTS(SELECT 1 FROM oa_event WHERE id=? AND status='open')
+      AND NOT EXISTS(SELECT 1 FROM oa_block b WHERE (b.blocker=?2 AND b.target=?3) OR (b.target=?2 AND b.blocker=?3))
       ON CONFLICT(event,akun) DO UPDATE SET status='pending',dibuat=excluded.dibuat`,
       e.id, target, account.id, now, e.id).run();
     return { ok: 1 };
@@ -378,6 +426,7 @@ export async function onlineRoute(request, db, account, { body, fail, now = Date
   if (route === "POST /online/invite/respond") {
     const input = await body(request), invite = await first(db, "SELECT * FROM oa_invite WHERE event=? AND akun=? AND status='pending'", input.id, account.id);
     if (!invite) error("undangan_tidak_ada",404);
+    if(await blockBetween(db,account.id,invite.pengirim)||await suspended(db,invite.pengirim))error("pengguna_diblokir",403);
     if (input.terima !== true) {
       await q(db, "UPDATE oa_invite SET status='declined' WHERE event=? AND akun=? AND status='pending'", input.id, account.id).run();
       return { ok: 1 };

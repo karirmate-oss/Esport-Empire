@@ -31,4 +31,42 @@ test("polling active room before deadline reuses authorized view and avoids extr
   assert.ok(advanced.live);assert.ok(advanced.revision>view.revision);
  }finally{Date.now=clock;}
  count=0;await api("GET","/online/state",t);assert.ok(count<=10,"state D1 calls: "+count);
+ let current=await api("GET","/online/room?id="+r.id,t);
+ if(!current.live.options.length){
+  try{Date.now=()=>current.live.deadline+1;current=await api("GET","/online/room?id="+r.id,t)}finally{Date.now=clock}
+ }
+ assert.ok(current.live.options.length);
+ count=0;
+ const ack=await api("POST","/online/command",t,{id:r.id,stage:current.live.stage,value:current.live.options[0]});
+ assert.ok(ack.live.selected);
+ console.log("Live command D1 calls:",count);
+ assert.ok(count<=10,"command D1 calls: "+count);
+});
+
+test("unrelated manager lobby and room creation never advance another manager's due scrim",async()=>{
+ const DB=localD1(),clock=Date.now;let now=clock();Date.now=()=>now;
+ async function call(method,path,token,data,status=200){
+  const r=await worker.fetch(new Request("https://local.test"+path,{method,headers:{"content-type":"application/json",...(token?{authorization:"Bearer "+token}:{})},...(data?{body:JSON.stringify(data)}:{})}),{DB});const j=await r.json();assert.equal(r.status,status,JSON.stringify(j).slice(0,300));return j
+ }
+ try{
+  const managers=[];
+  for(const name of ["DueOwner","OtherOwner"]){
+   const a=await call("POST","/daftar",null,{nama:name,kunci:"a".repeat(64)},201);
+   await call("POST","/online/profile",a.token,{nama:name,divisi:{m:Array.from({length:5},(_,i)=>({nama:"Player "+i,ovr:65}))}});
+   managers.push(a);
+  }
+  const [a,b]=managers;
+  const r=await call("POST","/online/room/create",a.token,{nama:"Due",divisi:"m",ronde:1});
+  await call("POST","/online/room/npc",a.token,{id:r.id,jumlah:1});
+  const started=await call("POST","/online/room/start",a.token,{id:r.id});
+  now=started.live.deadline+1;
+  const rev=DB.sqlite.prepare("SELECT revision FROM oa_live WHERE event=?").get(r.id).revision;
+  await call("GET","/online/state",b.token);
+  assert.equal(DB.sqlite.prepare("SELECT revision FROM oa_live WHERE event=?").get(r.id).revision,rev);
+  await call("POST","/online/room/create",b.token,{nama:"New Room",divisi:"m",ronde:1});
+  assert.equal(DB.sqlite.prepare("SELECT revision FROM oa_live WHERE event=?").get(r.id).revision,rev);
+  // Owner polling and the scheduled worker still catch up the authoritative game.
+  await worker.scheduled({scheduledTime:now},{DB});
+  assert.ok(DB.sqlite.prepare("SELECT revision FROM oa_live WHERE event=?").get(r.id).revision>rev);
+ }finally{Date.now=clock}
 });

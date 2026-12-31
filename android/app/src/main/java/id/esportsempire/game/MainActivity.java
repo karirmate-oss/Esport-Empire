@@ -82,7 +82,7 @@ public class MainActivity extends Activity {
         web.setWebChromeClient(new Pemilih());
         web.addJavascriptInterface(new Jembatan(), "EE");
         // uji: dipakai tes emulator supaya tidak membuat akun sungguhan. Tidak memberi akses ke server.
-        web.loadUrl(ASAL + "index.html" + (getIntent().getBooleanExtra("uji", false) ? "?uji=1" : ""));
+        web.loadUrl(ASAL + "index.html" + (!BuildConfig.PLAY_RELEASE && getIntent().getBooleanExtra("uji", false) ? "?uji=1" : ""));
 
         if (Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(0, this::kembali);
@@ -163,6 +163,18 @@ public class MainActivity extends Activity {
 
     /** Dipanggil game untuk menyimpan gambar buatan pemain. Lokasinya dipilih pemain sendiri. */
     private class Jembatan {
+        @JavascriptInterface
+        public boolean isTestBuild() { return !BuildConfig.PLAY_RELEASE; }
+
+        @JavascriptInterface
+        public void info(String page) {
+            if (!("privacy".equals(page) || "delete-account".equals(page) || "community".equals(page))) return;
+            runOnUiThread(() -> {
+                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(SERVER + page))); }
+                catch (ActivityNotFoundException e) { android.widget.Toast.makeText(MainActivity.this, "Browser tidak tersedia", android.widget.Toast.LENGTH_SHORT).show(); }
+            });
+        }
+
         @JavascriptInterface
         public void simpan(String nama, String b64) {
             byte[] isi = Base64.decode(b64, Base64.DEFAULT);

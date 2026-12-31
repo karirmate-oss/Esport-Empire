@@ -4,6 +4,11 @@ const OnlineArena = (() => {
   const mapNames = { arena: "Arena", rotasi: "Rotasi map", sawit: "Sawit", macet: "Macet", tambang: "Tambang" };
   const errors = {
  versi_room:"Versi engine berbeda. Gunakan versi aplikasi yang sama.",
+    pedoman_belum:"Terima Pedoman Komunitas untuk masuk Online Arena.",
+    akun_dibatasi:"Akses Online Arena dibatasi moderator. Karier offline tetap tersedia.",
+    pengguna_diblokir:"Tindakan tidak tersedia karena pengguna diblokir.",
+    profil_tidak_ada:"Profil tidak tersedia.",
+    terlalu_banyak_blokir:"Daftar blokir penuh. Buka blokir salah satu pengguna terlebih dahulu.",
     jaringan: "Koneksi terputus. Periksa internet dan coba lagi.",
     belum_masuk: "Masuk ke akun Esports Empire untuk bermain online.",
     tidak_ada: "Online Arena belum tersedia pada server ini.",
@@ -35,12 +40,14 @@ const OnlineArena = (() => {
   const presence = value => '<span class="oa-presence '+(value?"is-online":"")+'"><i></i>'+(value?"Online":"Offline")+'</span>';
   const request = (method, path, data) => Akun.onlineRequest(method, "/online/"+path, data);
   let root = null, snapshot = null, timer = null, backgroundTimer = null, backgroundSnapshot = null;
+  let policyAccepted="", safety=null, reportTarget=null, safetyOrigin="home", profileOrigin="leaderboard";
+  const production=globalThis.EE?.isTestBuild?.()===false;
   let session = "", published = "", publishing = null, lastBackground = 0, badge = 0;
   let page = "home", div = "m", data = null, room = null, viewedProfile = null, history = [], historyAccount = null, historyKind="scrim", historyOrigin="home", roomFocus=null;
   let playback=null,shownResult="",dropChoice=0,dropGaya="seimbang",dropKey="";
   let lastPoll=0,replay=null,replayMatch=0,replayFrame=0;
   let pollJob=null,epoch=0,rendered="",draftSelection="",draftKey="",draftRole=-1,draftAuto=false,autoAttempt="";
-  let waiting = false, connected = false, error = "", notice = "", inviteTarget = null, previous = "leaderboard";
+  let pendingCommand="", waiting = false, connected = false, error = "", notice = "", inviteTarget = null, previous = "leaderboard";
   const alive = () => root?.isConnected;
   const setBadge = n => {
     badge = n;
@@ -53,7 +60,8 @@ const OnlineArena = (() => {
   async function publish(getSnapshot) {
     const username = Akun.nama();
     if (!username || !getSnapshot) throw {kode:"belum_masuk"};
-    if (session !== username) { session = username; published = ""; publishing = null; }
+    if (session !== username) { session = username; published = ""; publishing = null; policyAccepted=""; }
+    if(production&&policyAccepted!==username){const p=await request("GET","safety");if(!p.accepted)throw{kode:"pedoman_belum"};if(p.suspended)throw{kode:"akun_dibatasi"};policyAccepted=username;}
     const s = getSnapshot();
     if (!s?.nama || !Object.values(s.divisi || {}).some(a => a.length === 5 || a.length === 4)) throw {kode:"skuad_belum_lengkap"};
     const key = JSON.stringify(s);
@@ -84,7 +92,29 @@ const OnlineArena = (() => {
     background();
     setBadge(badge);
   }
+  // Mutations already return an authoritative room. Retain only its list
+  // metadata locally; never infer participants, scores or tournament points.
+  const takeRoom = next => {
+    room=next;
+    if(!data||!next)return;
+    const index=data.rooms.findIndex(r=>r.id===next.id);
+    if(!["open","running"].includes(next.status)||next.privat&&!next.inside&&next.host!==data.me.id){
+      if(index>=0)data.rooms.splice(index,1);
+    }else{
+      const fields=["id","jenis","divisi","nama","host","privat","minimum","maksimum","ronde","peta","status","mulai","jumlah","inside"];
+      const meta=Object.fromEntries(fields.map(k=>[k,next[k]]));
+      if(index>=0)data.rooms[index]=meta;else data.rooms.unshift(meta);
+    }
+    if(next.inside&&data.undangan.some(i=>i.event===next.id)){
+      data.undangan=data.undangan.filter(i=>i.event!==next.id);setBadge(data.undangan.length);
+    }
+  };
   const refresh = async () => {
+    if((page==="room"||page==="inviteList")&&room){
+      takeRoom(await request("GET","room?id="+encodeURIComponent(room.id)));return;
+    }
+    if(page==="history"&&data){await readHistory();return;}
+    if(page==="profile"&&viewedProfile){viewedProfile=await request("GET","profile?id="+viewedProfile.id);return;}
     await publish(snapshot);
     data = await request("GET","state");
     connected = true;
@@ -93,15 +123,12 @@ const OnlineArena = (() => {
       const recent=data.completed?.find(r=>!globalThis.localStorage?.getItem("oa-result:"+(data?.me?.id||Akun.nama())+":"+r.id));
       if(recent){await openRoom(recent.id)}
     }
-    if(page==="room" && room) room=await request("GET","room?id="+encodeURIComponent(room.id));
-    if(page==="history") await readHistory();
-    if(page==="profile" && viewedProfile) viewedProfile=await request("GET","profile?id="+viewedProfile.id);
   };
   async function run(fn) {
     if(waiting || !alive()) return;
     ++epoch;waiting=true;error="";render();
     try {await fn();connected=true;error="";}
-    catch(e){ connected = !["jaringan","belum_masuk","server","tidak_ada"].includes(e.kode);error=errors[e.kode]||"Permintaan gagal. Coba lagi."; }
+    catch(e){ connected = !["jaringan","belum_masuk","server","tidak_ada"].includes(e.kode);error=errors[e.kode]||"Permintaan gagal. Coba lagi.";if(e.kode==="pedoman_belum"){page="terms";policyAccepted="";}if(e.kode==="akun_dibatasi")page="restricted"; }
     finally {waiting=false;if(alive()){render();maybeAuto();}}
   }
   // Polling is read-only and never owns the user-input lock. Discard responses
@@ -118,17 +145,16 @@ const OnlineArena = (() => {
         if(!valid())return;
         if(next.unchanged){
           if(room.live&&room.revision===next.revision)room={...room,live:{...room.live,now:next.now,deadline:next.deadline}};
-        }else room=next;
+        }else takeRoom(next);
         if(page==="inviteList"&&room.status!=="open")page="room";
+      }else if(token.page==="profile"&&viewedProfile&&data){
+        const next=await request("GET","profile?id="+viewedProfile.id);
+        if(!valid())return;viewedProfile=next;
       }else{
         const next=await request("GET","state");
         if(!valid())return;
         if(root.querySelector("input:focus,select:focus"))return;
         data=next;setBadge(next.undangan.length);
-        if(page==="profile"&&viewedProfile){
-          const p=await request("GET","profile?id="+viewedProfile.id);
-          if(!valid())return;viewedProfile=p;
-        }
       }
       if(!connected)error="";connected=true;render();maybeAuto();
     }catch(e){if(valid()){connected=![ "jaringan","belum_masuk","server","tidak_ada"].includes(e.kode);render()}}
@@ -141,7 +167,7 @@ const OnlineArena = (() => {
   const home = () => ((data?.completed||[]).slice(0,3).map(r=>'<div class="oa-resume"><div><strong>HASIL PERTANDINGAN</strong><small>'+esc(r.nama)+' · #'+r.posisi+'</small></div>'+btn("Lihat Hasil","room",r.id,true)+'</div>').join(""))+((data?.rooms||[]).filter(r=>r.inside&&r.status==="running").map(r=>'<div class="oa-resume"><div><strong>PERTANDINGAN BERLANGSUNG</strong><small>'+esc(r.nama)+' · '+names[r.divisi]+'</small></div>'+btn("Lanjutkan","room",r.id,true)+'</div>').join(""))+selectDiv()+'<div class="oa-modes">'+
     card("SCRIM ONLINE","Latihan melawan organisasi lain.",div==="m"?"g/pms_moba.webp":"g/pms_royale.webp",btn("Cari Room","page","scrim",true)+btn("Buat Room","create"))+
     card("TURNAMEN ONLINE","Kompetisi cup untuk poin organisasi.","g/lt6.webp",btn("Lihat Turnamen","page","cup",true))+
-    '</div><div class="oa-links">'+btn("Peringkat Organisasi","page","leaderboard",true)+btn("Riwayat Pertandingan","ownHistory")+btn("Undangan"+(badge?" ("+badge+")":""),"page","inbox")+'</div>';
+    '</div><div class="oa-links">'+btn("Peringkat Organisasi","page","leaderboard",true)+btn("Riwayat Pertandingan","ownHistory")+btn("Undangan"+(badge?" ("+badge+")":""),"page","inbox")+btn("Keamanan","safety")+'</div>';
   const events = kind => {
     const rows=(data?.rooms||[]).filter(r=>r.jenis===kind&&r.divisi===div);
     return selectDiv()+subhead(kind==="scrim"?"Room Scrim":"Turnamen Online",kind==="scrim"?btn("Buat Room","create","",true):"")+
@@ -163,7 +189,7 @@ const OnlineArena = (() => {
     if(!p)return empty("Profil belum tersedia.");
     const self=p.id===data?.me.id;
     return '<div class="oa-profile-top">'+mark(p)+'<div><h2>'+esc(p.nama)+'</h2><span>'+esc(p.manajer)+' · '+esc(p.jabatan)+'</span>'+presence(p.online)+'</div><div class="oa-total"><small>Total poin organisasi</small><strong>'+num(p.poin)+'</strong></div></div>'+
-      '<div class="oa-links">'+(self?"":btn("Undang Scrim","inviteProfile","",true))+btn("Riwayat Divisi","profileHistory")+'</div>'+
+      '<div class="oa-links">'+(self?"":btn("Undang Scrim","inviteProfile","",true)+btn("Laporkan Profil","reportProfile",p.id)+btn("Blokir Pengguna","blockProfile",p.id))+btn("Riwayat Divisi","profileHistory")+'</div>'+
       '<div class="oa-profile-grid">'+Object.entries(p.divisi||{}).map(([d,players])=>'<section class="oa-panel"><h3>'+names[d]+'</h3>'+players.map(pl=>'<div class="oa-player"><span>'+esc(pl.role)+'</span><b>'+esc(pl.nama)+'</b><strong>'+pl.ovr+'</strong></div>').join("")+'</section>').join("")+
       '<section class="oa-panel"><h3>Trofi</h3><div class="oa-player"><b>Juara Online</b><strong>'+num(p.juara)+'</strong></div>'+((p.trofi||[]).length?p.trofi.map(t=>'<div class="oa-player"><b>'+esc(t.nama)+'</b><strong>'+t.jumlah+'</strong></div>').join(""):'<small>Belum ada trofi karier.</small>')+'</section></div>';
   };
@@ -194,7 +220,7 @@ const OnlineArena = (() => {
     return selectDiv()+subhead(title)+kindTabs()+body;
   };
   const inbox = () => subhead("Undangan Scrim")+
-    (data?.undangan?.length?'<div class="oa-event-list">'+data.undangan.map(i=>'<article class="oa-event"><div class="oa-event-copy"><strong>'+esc(i.pengirim)+'</strong><small>'+esc(i.nama)+' · '+names[i.divisi]+'</small></div>'+btn("Tolak","reject",i.event)+btn("Terima","accept",i.event,true)+'</article>').join("")+'</div>':empty("Tidak ada undangan baru."));
+    (data?.undangan?.length?'<div class="oa-event-list">'+data.undangan.map(i=>'<article class="oa-event"><div class="oa-event-copy"><strong>'+esc(i.pengirim)+'</strong><small>'+esc(i.nama)+' · '+names[i.divisi]+'</small></div>'+(i.pengirimId?btn("Profil","profile",i.pengirimId):"")+btn("Tolak","reject",i.event)+btn("Terima","accept",i.event,true)+'</article>').join("")+'</div>':empty("Tidak ada undangan baru."));
   const actionLabels={seimbang:"Seimbang",serbu:"Serbu",objektif:"Ambil Objektif",bertahan:"Bertahan",split:"Split Push",zona:"Rotasi Zona",mundur:"Mundur",utara:"Utara",timur:"Timur",selatan:"Selatan",barat:"Barat",tengah:"Tengah"};
   const roles=["EXP","Jungle","Mid","Gold","Roam"];
   const roleOf=(l,h)=>l.heroRoles?.[h]??(typeof Sys!=="undefined"?Sys.H[h]?.role:undefined);
@@ -295,23 +321,35 @@ const OnlineArena = (() => {
       const t=r.peserta[i],nr=String(i+1).padStart(2,"0");
       if(!t)return '<div class="oa-lobby-slot oa-lobby-empty"><span class="oa-slot-no">'+nr+'</span><span class="oa-empty-crest">+</span><b>Slot kosong</b></div>';
       const caption=t.npc?"NPC":t.id===r.host?"Host":t.id===data?.me.id?"Tim kamu":"Peserta";
-      return '<div class="oa-lobby-slot'+(t.id===data?.me.id?" oa-lobby-self":"")+'"><span class="oa-slot-no">'+nr+'</span>'+mark(t)+'<div class="oa-lobby-team"><strong>'+esc(t.nama)+'</strong><small>'+esc(caption)+(t.id===r.host&&t.id===data?.me.id?" · Tim kamu":"")+'</small></div></div>';
+      return '<div class="oa-lobby-slot'+(t.id===data?.me.id?" oa-lobby-self":"")+'"><span class="oa-slot-no">'+nr+'</span>'+mark(t)+'<div class="oa-lobby-team"><strong>'+esc(t.nama)+'</strong><small>'+esc(caption)+(t.id===r.host&&t.id===data?.me.id?" · Tim kamu":"")+'</small>'+(t.id&&t.id!==data?.me.id?btn("Profil","profile",t.id):"")+'</div></div>';
     }).join("");
     const art=r.divisi==="m"?"g/pms_moba.webp":"g/pms_royale.webp";
     return '<section class="oa-lobby-hero" style="--oa-art:url('+art+')"><div class="oa-lobby-title"><span>'+names[r.divisi]+' · '+(scrim?"SCRIM ONLINE":"TURNAMEN ONLINE")+'</span><h2>'+esc(r.nama)+'</h2><small>'+esc(status(r.status))+' · '+esc(mapNames[r.peta]||r.peta)+' · '+(r.divisi==="m"?"BO"+r.ronde:r.ronde+" ronde")+(scrim?" · "+(r.privat?"Privat":"Publik"):" · "+date(r.mulai))+'</small></div>'+(r.kode?'<div class="oa-lobby-code"><small>KODE ROOM</small><strong>'+esc(r.kode)+'</strong></div>':'')+'</section>'+
       '<section class="oa-lobby-roster"><div class="oa-lobby-head"><h3>Tim Peserta</h3><b>'+r.jumlah+'/'+r.maksimum+' tim</b></div><div class="oa-lobby-capacity" role="progressbar" aria-valuenow="'+r.jumlah+'" aria-valuemin="0" aria-valuemax="'+r.maksimum+'"><i style="width:'+Math.min(100,100*r.jumlah/Math.max(1,r.maksimum))+'%"></i></div><div class="oa-lobby-grid '+(r.divisi==="m"?"oa-lobby-moba":"oa-lobby-royale")+'">'+slots+'</div></section>'+
-      '<div class="oa-lobby-footer"><div><strong>'+(open?(scrim?(r.jumlah<r.minimum?"Menunggu "+(r.minimum-r.jumlah)+" tim lagi":"Siap mulai"):"Pendaftaran terbuka"):esc(status(r.status)))+'</strong><small>'+(scrim?"Scrim tanpa poin peringkat.":"Poin peringkat diberikan setelah turnamen selesai.")+'</small></div><div class="oa-links">'+entryActions+inviteControls+'</div></div>';
+      '<div class="oa-lobby-footer"><div><strong>'+(open?(scrim?(r.jumlah<r.minimum?"Menunggu "+(r.minimum-r.jumlah)+" tim lagi":"Siap mulai"):"Pendaftaran terbuka"):esc(status(r.status)))+'</strong><small>'+(scrim?"Scrim tanpa poin peringkat.":"Poin peringkat diberikan setelah turnamen selesai.")+'</small></div><div class="oa-links">'+entryActions+inviteControls+(scrim&&r.host&&r.host!==data?.me.id?btn("Laporkan Room","reportRoom",r.id):"")+'</div></div>';
 
   };
   const invites = () => subhead("Undang Organisasi",btn("Kembali ke Room","page","room"))+
     '<div class="oa-event-list">'+(data?.ranking||[]).filter(p=>p.id!==data.me.id&&!room?.peserta.some(t=>t.id===p.id)).map(p=>'<article class="oa-event">'+mark(p)+'<div class="oa-event-copy"><strong>'+esc(p.nama)+'</strong><small>'+esc(p.jabatan)+'</small></div>'+presence(p.online)+btn("Undang","invite",p.id,true)+'</article>').join("")+'</div>';
-  const renderers = {home, scrim:()=>events("scrim"), cup:()=>events("cup"), create, leaderboard:leader, profile, history:historyView, inbox, room:roomView, inviteList:invites,replay:replayScreen};
+  const terms=()=>subhead("Pedoman Komunitas")+'<section class="oa-panel oa-safety"><h3>Aturan bermain online</h3><ul><li>Gunakan nama dan aset yang Anda berhak gunakan.</li><li>Jangan melecehkan, mengancam, menyamar, menipu, atau membagikan data pribadi orang lain.</li><li>Laporkan konten atau profil yang melanggar; blokir pengguna untuk menghentikan undangan dan scrim.</li><li>Moderator dapat membatasi pengguna dan room yang melanggar.</li></ul><div class="oa-links">'+btn("Baca Pedoman","community")+btn("Saya setuju","acceptTerms","",true)+'</div></section>';
+  const safetyView=()=>subhead("Keamanan Online",btn("Pedoman Komunitas","community"))+'<section class="oa-panel oa-safety"><h3>Pengguna diblokir</h3><p>Blokir menghentikan undangan dan pendaftaran scrim baru di antara kedua pengguna; pertandingan yang sudah berjalan dan turnamen resmi tetap mengikuti jadwal.</p>'+((safety?.blocked||[]).map(t=>'<article class="oa-event"><strong>'+esc(t.nama)+'</strong>'+btn("Buka blokir","unblock",t.id)+'</article>').join("")||empty("Belum ada pengguna diblokir."))+'</section>';
+  const reportView=()=>subhead(reportTarget?.kind==="room"?"Laporkan Room":"Laporkan Profil")+'<form data-form="report" class="oa-panel oa-safety"><h3>'+esc(reportTarget?.nama)+'</h3><label>Alasan laporan<select name="reason" required><option value="nama_tidak_pantas">Nama atau konten tidak pantas</option><option value="pelecehan">Pelecehan atau ancaman</option><option value="penyamaran">Penipuan atau penyamaran</option><option value="spam">Spam</option><option value="lainnya">Lainnya</option></select></label><div class="oa-links">'+btn("Batal","back")+'<button class="oa-btn oa-primary" type="submit">Kirim Laporan</button></div></form>';
+  const blockView=()=>subhead("Blokir pengguna")+'<section class="oa-panel oa-safety"><h3>'+esc(viewedProfile?.nama)+'</h3><p>Undangan dari dan ke pengguna ini akan dihentikan. Anda tidak dapat mendaftar scrim baru bersama pengguna ini.</p><div class="oa-links">'+btn("Batal","back")+btn("Blokir Pengguna","confirmBlock",viewedProfile?.id,true)+'</div></section>';
+  const restricted=()=>subhead("Akses Online Dibatasi")+'<section class="oa-panel oa-safety"><p>Karier offline tetap bisa dimainkan. Hubungi dukungan Triple K Studio melalui halaman Pedoman Komunitas.</p>'+btn("Pedoman Komunitas","community")+'</section>';
+  const renderers = {home,terms,safety:safetyView,report:reportView,block:blockView,restricted, scrim:()=>events("scrim"), cup:()=>events("cup"), create, leaderboard:leader, profile, history:historyView, inbox, room:roomView, inviteList:invites,replay:replayScreen};
   const stopReplay=()=>{if(playback)clearInterval(playback);playback=null};
   const leaveSharedDraft=()=>{stopReplay();if(typeof Match!=="undefined")Match.leaveOnlineDraft?.();if(typeof BrUI!=="undefined"&&BrUI.remotePlaying?.())BrUI.stop()};
   const crestFor=t=>typeof crest==="function"?crest(t.logo||0,t.warna||0):mark({nama:t.name,logo:t.logo,warna:t.warna});
   const personFace=p=>typeof face==="function"?face({...p,id:undefined,n:p.n||p.nama,k:0,a:0,draft:0}):'<svg viewBox="0 0 80 80"><circle cx="40" cy="28" r="16" fill="#9baac2"/><path d="M10 80a30 30 0 0 1 60 0" fill="#9baac2"/></svg>';
-  const sendCommand=value=>{if(waiting||!room?.live)return;return run(async()=>{const id=room.id,l=room.live;try{room=await request("POST","command",{id,stage:l.stage,matchId:l.matchId,value})}catch(e){if(["fase_berubah","perintah_salah"].includes(e.kode))room=await request("GET","room?id="+encodeURIComponent(id));throw e}})};
-  const cfgFor=l=>({roomId:room.id,rounds:room.ronde,round:room.nama,crest:crestFor,face:personFace,command:sendCommand,colors:(l.pair?.keys||[]).map(k=>typeof COL!=="undefined"?COL[l.teams[k]?.warna||0]?.[0]:null),back});
+  const sendCommand=value=>{
+    if(waiting||!room?.live)return;
+    pendingCommand=value;
+    return run(async()=>{const id=room.id,l=room.live;try{
+      takeRoom(await request("POST","command",{id,stage:l.stage,matchId:l.matchId,value}));
+    }catch(e){if(["fase_berubah","perintah_salah"].includes(e.kode))takeRoom(await request("GET","room?id="+encodeURIComponent(id)));throw e}
+    finally{pendingCommand=""}})
+  };
+  const cfgFor=l=>({roomId:room.id,revision:room.revision,pending:pendingCommand,notice:error||(!connected?"Koneksi terputus. Menunggu sinkronisasi.":""),rounds:room.ronde,round:room.nama,crest:crestFor,face:personFace,command:sendCommand,colors:(l.pair?.keys||[]).map(k=>typeof COL!=="undefined"?COL[l.teams[k]?.warna||0]?.[0]:null),back});
   function resultScreen(r,teams,cfg,matchId){
     if(!r?.final)return false;
     const you=r.keys?.find(k=>k===resultKey()), l={final:r.final,time:r.time,matchId,teams,you,eval:r.eval,pair:{keys:r.keys,wins:r.wins||[0,0]},teamKeys:r.keys,map:r.map};
@@ -361,7 +399,7 @@ const OnlineArena = (() => {
     leaveSharedDraft();
     const scroll=root.querySelector(".oa-content")?.scrollTop||0;
     const heroScroll=root.querySelector(".oa-hero-array")?.scrollTop||0;
-    const html='<header class="oa-header">'+(page==="home"?'<button class="oa-back" data-a="oaBack" aria-label="Kembali"'+(waiting?' disabled':'')+'>‹</button>':'<button class="oa-back" data-oa="back" aria-label="Kembali">‹</button>')+
+    const html='<header class="oa-header">'+(["home","terms","restricted"].includes(page)?'<button class="oa-back" data-a="oaBack" aria-label="Kembali"'+(waiting?' disabled':'')+'>‹</button>':'<button class="oa-back" data-oa="back" aria-label="Kembali">‹</button>')+
       '<img src="g/competitive-logo.svg" alt="Esports Empire"><h1>ONLINE ARENA</h1>'+'<span class="oa-sync-status">'+presence(connected)+'<small>'+(connected?"Sinkron otomatis":"Menyambung kembali")+'</small></span>'+'</header>'+
       '<main class="oa-content" aria-busy="'+waiting+'">'+(error?'<div role="alert" class="oa-error">'+esc(error)+'</div>':"")+(notice?'<div role="status" class="oa-note">'+esc(notice)+'</div>':"")+
       (waiting&&!data?empty("Menghubungkan ke server…"):(renderers[page]||home)())+'</main>';
@@ -369,13 +407,17 @@ const OnlineArena = (() => {
     root.querySelector(".oa-content").scrollTop=scroll;const grid=root.querySelector(".oa-hero-array");if(grid)grid.scrollTop=heroScroll;
   }
   async function readHistory(){ history=(await request("GET","history?divisi="+div+(historyAccount?"&id="+historyAccount:""))).history; }
-  const openRoom = async (id,focus=null) => {roomFocus=focus;room=await request("GET","room?id="+encodeURIComponent(id));div=room.divisi;page="room";};
+  const openRoom = async (id,focus=null) => {roomFocus=focus;takeRoom(await request("GET","room?id="+encodeURIComponent(id)));div=room.divisi;page="room";};
   const back = () => {
     if(waiting)return true;
     if(playback){leaveSharedDraft();render();return true}
     if(page==="home")return false;
     ++epoch;
-    if(page==="profile")page="leaderboard";
+    if(page==="terms"||page==="restricted")return false;
+    if(page==="profile")page=profileOrigin;
+    else if(page==="safety")page=safetyOrigin;
+    else if(page==="report")page=reportTarget?.origin||"home";
+    else if(page==="block")page="profile";
     else if(page==="history")page=historyOrigin;
     else if(page==="inviteList"||page==="replay")page="room";
     else if(page==="create")page=inviteTarget?"profile":"scrim";
@@ -416,6 +458,9 @@ const OnlineArena = (() => {
       else if(a==="replayFrame"&&replay?.matches[replayMatch]?.frames?.[n])replayFrame=n;
       render();return;
     }
+    if(a==="community"){if(globalThis.EE?.info)globalThis.EE.info("community");else globalThis.open?.("https://esports-empire.ilhamramdhani763-dc9.workers.dev/community","_blank","noopener,noreferrer");return;}
+    if(a==="reportProfile"||a==="reportRoom"){reportTarget=a==="reportProfile"?{kind:"profile",target:viewedProfile.id,nama:viewedProfile.nama,origin:page}:{kind:"room",event:room.id,nama:room.nama,origin:page};page="report";render();return;}
+    if(a==="blockProfile"){page="block";render();return;}
     if(a==="page"){page=v;render();return;}
     if(a==="create"){inviteTarget=null;page="create";render();return;}
     if(a==="historyKind"){if(["scrim","cup"].includes(v)){historyKind=v;render()}return;}
@@ -426,7 +471,11 @@ const OnlineArena = (() => {
       switch(a){
         case "refresh": await refresh();break;
         case "room": previous=priorPage;await openRoom(v,priorPage==="history"?historyAccount:null);break;
-        case "profile": viewedProfile=await request("GET","profile?id="+v);page="profile";break;
+        case "profile": viewedProfile=await request("GET","profile?id="+v);profileOrigin=priorPage==="profile"?"leaderboard":priorPage;page="profile";break;
+        case "safety": safetyOrigin=page;safety=await request("GET","safety");page="safety";break;
+        case "acceptTerms": await request("POST","terms",{version:1,accept:true});policyAccepted=Akun.nama();page="home";await refresh();break;
+        case "confirmBlock": await request("POST","block",{target:Number(v),block:true});page="leaderboard";viewedProfile=null;await refresh();notice="Pengguna diblokir.";break;
+        case "unblock": await request("POST","block",{target:Number(v),block:false});safety=await request("GET","safety");await refresh();notice="Blokir dibuka.";break;
         case "inviteProfile": {
           const p=viewedProfile;
           const shared=Object.keys(p.divisi||{}).filter(d=>data?.me.divisi?.[d]);
@@ -436,16 +485,16 @@ const OnlineArena = (() => {
           if(active){await request("POST","room/invite",{id:active.id,target:p.id});notice="Undangan dikirim ke "+p.nama+".";break;}
           inviteTarget=p;page="create";break;
         }
-        case "join": room=await request("POST","room/join",{id:v,kode:room?.kode});await refresh();break;
+        case "join": takeRoom(await request("POST","room/join",{id:v,kode:room?.kode}));break;
         case "leave": await request("POST","room/leave",{id:v});page=room.jenis==="cup"?"cup":"scrim";room=null;await refresh();break;
-        case "start": room=await request("POST","room/start",{id:v});await refresh();break;
+        case "start": takeRoom(await request("POST","room/start",{id:v}));break;
         case "matchDetail":
         case "replay": {const rep=await request("GET","replay?id="+encodeURIComponent(room.id)),idx=a==="matchDetail"?Number(v):rep.matches.findIndex(x=>x.kind==="b"||x.keys?.includes(resultKey()));replay=rep;replayMatch=rep.matches[idx]?idx:0;replayFrame=0;page="replay";break;}
         case "heroConfirm":
-        case "command": {const id=room.id;try{room=await request("POST","command",{id,stage:room.live.stage,matchId:room.live.matchId,value:v});}catch(e){if(e.kode==="fase_berubah"||e.kode==="perintah_salah"){room=await request("GET","room?id="+encodeURIComponent(id));}throw e;}break;}
+        case "command": {const id=room.id;try{takeRoom(await request("POST","command",{id,stage:room.live.stage,matchId:room.live.matchId,value:v}));}catch(e){if(e.kode==="fase_berubah"||e.kode==="perintah_salah"){room=await request("GET","room?id="+encodeURIComponent(id));}throw e;}break;}
         case "inviteList": page="inviteList";break;
         case "invite": await request("POST","room/invite",{id:room.id,target:Number(v)});notice="Undangan dikirim.";break;
-        case "accept": room=await request("POST","invite/respond",{id:v,terima:true});page="room";await refresh();break;
+        case "accept": takeRoom(await request("POST","invite/respond",{id:v,terima:true}));div=room.divisi;page="room";break;
         case "reject": await request("POST","invite/respond",{id:v,terima:false});await refresh();break;
       }
     });
@@ -456,14 +505,14 @@ const OnlineArena = (() => {
     if(waiting)return;
     const values=Object.fromEntries(new FormData(form));
     await run(async()=>{
+      if(form.dataset.form==="report"){await request("POST","report",{kind:reportTarget.kind,target:reportTarget.target,event:reportTarget.event,reason:values.reason});page=reportTarget.origin;notice="Laporan dikirim untuk ditinjau moderator.";return;}
       if(form.dataset.form==="code"){
-        room=await request("POST","room/join",{kode:values.kode.trim()});div=room.divisi;page="room";await refresh();
+        takeRoom(await request("POST","room/join",{kode:values.kode.trim()}));div=room.divisi;page="room";
       }else if(form.dataset.form==="create"){
-        room=await request("POST","room/create",{nama:values.nama,divisi:div,maksimum:div==="m"?2:Number(values.maksimum),
-          ronde:Number(values.ronde),peta:values.peta||"arena",privat:values.privat==="1"});
+        takeRoom(await request("POST","room/create",{nama:values.nama,divisi:div,maksimum:div==="m"?2:Number(values.maksimum),
+          ronde:Number(values.ronde),peta:values.peta||"arena",privat:values.privat==="1"}));
         page="room";
         if(inviteTarget){const target=inviteTarget;inviteTarget=null;await request("POST","room/invite",{id:room.id,target:target.id});notice="Undangan dikirim ke "+target.nama+".";}
-        await refresh();
       }
     });
   }
@@ -471,14 +520,14 @@ const OnlineArena = (() => {
     if(!element)return;
     if(root===element)return;
     root=element;++epoch;pollJob=null;rendered="";draftKey="";draftAuto=false;autoAttempt="";lastPoll=0;snapshot=getSnapshot;div=division==="b"?"b":"m";page="home";data=null;room=null;viewedProfile=null;
-    history=[];historyAccount=null;historyKind="scrim";historyOrigin="home";roomFocus=null;shownResult="";dropKey="";waiting=false;connected=false;error="";notice="";inviteTarget=null;
+    history=[];historyAccount=null;historyKind="scrim";historyOrigin="home";roomFocus=null;shownResult="";dropKey="";pendingCommand="";waiting=false;connected=false;error="";notice="";inviteTarget=null;
     root.addEventListener("click",click);root.addEventListener("submit",submit);
     clearInterval(timer);
     render();run(refresh);
     timer=setInterval(()=>{
       if(!alive()){leaveSharedDraft();clearInterval(timer);return;}
       if(waiting||pollJob||document.hidden)return;
-      if(["create","history","replay"].includes(page)||root.querySelector("input:focus,select:focus"))return;
+      if(["create","history","replay","terms","safety","report","block","restricted"].includes(page)||root.querySelector("input:focus,select:focus"))return;
       if(page==="room"&&["done","cancelled"].includes(room?.status))return;
       const live=page==="room"&&room?.status==="running";
       const lobby=(page==="room"||page==="inviteList")&&room?.status==="open";

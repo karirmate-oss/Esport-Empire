@@ -5,6 +5,8 @@ import {readFileSync} from "node:fs";
 import Sys from "../game/sys.js";
 import Sim from "../game/sim.js";
 import BR from "../game/br.js";
+import NetworkState from "../game/network-state.js";
+import {applySharedCommand} from "../server/online-shared-engine.mjs";
 import {initLive,advanceLive,liveView,replayView} from "../server/online-live.js";
 const entries=(d,n)=>Array.from({length:n},(_,i)=>({akun:i+1,peserta:"u:"+(i+1),profil:JSON.stringify({nama:"Club "+i,divisi:{[d]:Array.from({length:d==="m"?5:4},(_,j)=>({nama:"Player "+j,ovr:65,role:j}))}})}));
 const state=(d,n)=>initLive({id:"test",divisi:d,jenis:"scrim",ronde:1,seed:127,peta:d==="m"?"arena":"sawit",engineVersion:2},entries(d,n),0);
@@ -36,4 +38,57 @@ test("Royale actual live canvas and result screen render server squads rather th
  const h=harness(),s=state("b",4);advance(s);advance(s);
  const l=liveView(s,1,s.deadline-1);assert.ok(h.br.onlineGame(l,cfg));assert.equal(h.br._g().W.length,4);const t=h.br._g().t;assert.ok(h.br.onlineGame(l,cfg));assert.equal(h.br._g().t,t);
  for(let i=0;i<3000&&!s.done;i++)advance(s);const r=replayView(s).matches[0];assert.ok(h.br.onlineResult({...l,matchId:"result",final:r.final,time:r.time},cfg));
+});
+
+test("MOBA renderer reports sending immediately and consumes a newer revision of the same simulation tick",()=>{
+ const h=harness(),s=state("m",2);for(let i=0;i<20;i++)advance(s);advance(s);
+ const l=liveView(s,1,s.deadline-1);
+ assert.ok(h.match.onlineGame(l,{...cfg,revision:1}));
+ assert.match(h.node("tc").innerHTML,/data-t="1" aria-pressed="true"/);
+ assert.ok(h.match.onlineGame(l,{...cfg,revision:1,pending:"tactic:0"}));
+ assert.match(h.node("sp").innerHTML,/Mengirim instruksi/);
+ assert.match(h.node("tc").innerHTML,/data-t="1" aria-pressed="true"/,"pending must not fake confirmed authority");
+ assert.ok(applySharedCommand(s,l.you,"tactic:0"));
+ const ack=liveView(s,1,s.deadline-1);
+ assert.equal(ack.stage,l.stage);
+ assert.ok(h.match.onlineGame(ack,{...cfg,revision:2}));
+ assert.match(h.node("tc").innerHTML,/data-t="0" aria-pressed="true"/);
+ assert.doesNotMatch(h.node("sp").innerHTML,/Mengirim instruksi/);
+});
+
+test("Royale renderer consumes same-stage authoritative commands",()=>{
+ const h=harness(),s=state("b",4);advance(s);
+ for(let i=0;i<60;i++){const l=liveView(s,1,s.deadline-1),g=NetworkState.decode(l.snapshot,"b");if(g.W[0].st==="darat"&&!g.W[0].pos)break;advance(s)}
+ const l=liveView(s,1,s.deadline-1);
+ assert.ok(h.br.onlineGame(l,{...cfg,revision:1}));
+ assert.ok(applySharedCommand(s,l.you,"tahan"));
+ assert.ok(h.br.onlineGame(liveView(s,1,s.deadline-1),{...cfg,revision:2}));
+ assert.equal(h.br._g().W[0].pr.k,"tahan");
+});
+
+test("Royale command acknowledgements preserve in-progress movement between confirmed snapshots",()=>{
+ const h=harness(),s=state("b",4);advance(s);
+ let first=liveView(s,1,s.deadline-1);
+ for(let i=0;i<60;i++){const g=NetworkState.decode(first.snapshot,"b");if(g.W[0].st==="darat"&&!g.W[0].pos)break;advance(s);first=liveView(s,1,s.deadline-1)}
+ assert.ok(h.br.onlineGame(first,{...cfg,revision:1}));
+ const initial=h.br._g().W.flatMap(w=>w.P.map(p=>[p.x,p.y]));
+ advance(s);const next=liveView(s,1,s.deadline-1);
+ assert.ok(h.br.onlineGame(next,{...cfg,revision:2}));
+ const players=h.br._g().W.flatMap(w=>w.P);
+ const moving=players.findIndex((p,i)=>p.x!==initial[i][0]||p.y!==initial[i][1]);
+ assert.notEqual(moving,-1);
+ const from=[players[moving].qx,players[moving].qy];
+ assert.deepEqual(from,initial[moving]);
+ assert.ok(applySharedCommand(s,next.you,"tahan"));
+ assert.ok(h.br.onlineGame(liveView(s,1,s.deadline-1),{...cfg,revision:3}));
+ const p=h.br._g().W.flatMap(w=>w.P)[moving];
+ assert.deepEqual([p.qx,p.qy],from,"an ack must not snap movement to destination mid-interpolation");
+});
+
+test("online movement interpolation is bounded by confirmed server positions and elapsed wall time",()=>{
+ assert.equal(NetworkState.blend(10,30,0,2200),10);
+ assert.equal(NetworkState.blend(10,30,1100,2200),20);
+ assert.equal(NetworkState.blend(10,30,2200,2200),30);
+ assert.equal(NetworkState.blend(10,30,5000,2200),30);
+ assert.equal(NetworkState.blend(30,10,-100,2200),30);
 });

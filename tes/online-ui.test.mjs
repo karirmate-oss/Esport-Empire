@@ -275,3 +275,94 @@ test("lobby automatically syncs invitation acceptance and match start without ma
   assert.doesNotMatch(b.root.innerHTML,/Refresh|Tambah NPC|Isi NPC/);
  }finally{Date.now=clock;a.context.oa.unmount();b.context.oa.unmount();}
 });
+
+test("room creation, join and start complete on their authoritative response without waiting for global state",async()=>{
+ const calls=[];
+ const a=await client("FastHost","Fast Host",async(m,p,d,go)=>{calls.push(m+" "+p.split("?")[0]);return go()});
+ const b=await client("FastGuest","Fast Guest");
+ const only=async(fn,expected)=>{calls.length=0;await fn();await idle(a.root);assert.deepEqual(calls,expected)};
+ try{
+  await a.root.click("create");
+  await only(()=>a.root.submit("create",{nama:"Fast Room",ronde:"1",privat:"0"}),["POST /online/room/create"]);
+  assert.match(a.root.innerHTML,/1\/2 tim/);
+  const r=(await api("GET","/online/state",a.token)).rooms.find(r=>r.nama==="Fast Room");
+  await api("POST","/online/room/join",b.token,{id:r.id});
+  await only(()=>a.root.click("refresh"),["GET /online/room"]);
+  assert.match(a.root.innerHTML,/2\/2 tim/);
+  await only(()=>a.root.click("start",r.id),["POST /online/room/start"]);
+  assert.match(a.root.innerHTML,/BAN HERO/);
+  await a.root.click("back");assert.match(a.root.innerHTML,/Berlangsung/);
+  await a.root.click("back");assert.match(a.root.innerHTML,/PERTANDINGAN BERLANGSUNG/);
+  await only(()=>a.root.click("ownHistory"),["GET /online/history"]);
+ }finally{a.context.oa.unmount();b.context.oa.unmount()}
+});
+
+test("joining by code or accepting invite does not fetch state twice",async()=>{
+ const calls=[];
+ const a=await client("JoinHost","Join Host");
+ const b=await client("JoinGuest","Join Guest",async(m,p,d,go)=>{calls.push(m+" "+p.split("?")[0]);return go()});
+ try{
+  await a.root.click("create");await a.root.submit("create",{nama:"Join Room",ronde:"1",privat:"0"});
+  const r=(await api("GET","/online/state",a.token)).rooms.find(r=>r.nama==="Join Room");
+  const room=await api("GET","/online/room?id="+r.id,a.token);
+  await b.root.click("page","scrim");calls.length=0;
+  await b.root.submit("code",{kode:room.kode});await idle(b.root);
+  assert.deepEqual(calls,["POST /online/room/join"]);assert.match(b.root.innerHTML,/2\/2 tim/);
+  await b.root.click("leave",r.id);await idle(b.root);
+  await api("POST","/online/room/invite",a.token,{id:r.id,target:b.id});
+  await b.root.click("refresh");await b.root.click("page","inbox");calls.length=0;
+  await b.root.click("accept",r.id);await idle(b.root);
+  assert.deepEqual(calls,["POST /online/invite/respond"]);assert.match(b.root.innerHTML,/2\/2 tim/);
+  await b.root.click("back");await b.root.click("back");await b.root.click("page","inbox");
+  assert.match(b.root.innerHTML,/Tidak ada undangan baru/);
+ }finally{a.context.oa.unmount();b.context.oa.unmount()}
+});
+
+test("shared live UI displays pending input before the server replies and confirms only after response",async()=>{
+ let captured,release,started=false;
+ const renderer={onlineGame:(l,cfg)=>{captured={l,cfg};return true},onlineDraft:()=>true,leaveOnlineDraft(){}};
+ const a=await client("ImmediateUI","Immediate UI",async(m,p,d,go)=>{
+  if(m==="POST"&&p==="/online/command"){started=true;await new Promise(r=>release=r)}
+  return go()
+ },renderer,true);
+ const real=Date.now;let now=real();Date.now=()=>now;
+ try{
+  await a.root.click("create");await a.root.submit("create",{nama:"Input Delay",ronde:"1",privat:"0"});
+  const r=(await api("GET","/online/state",a.token)).rooms.find(r=>r.nama==="Input Delay");
+  await api("POST","/online/room/npc",a.token,{id:r.id,jumlah:1});
+  await a.root.click("refresh");await a.root.click("start",r.id);
+  let v=await api("GET","/online/room?id="+r.id,a.token);
+  for(let i=0;i<25&&v.live.phase!=="match";i++){now=v.live.deadline;v=await api("GET","/online/room?id="+r.id,a.token)}
+  await a.root.click("refresh");assert.equal(captured.l.phase,"match");
+  const before=captured.cfg.revision;
+  const submitted=captured.cfg.command("tactic:0");
+  assert.equal(started,true);
+  assert.equal(captured.cfg.pending,"tactic:0");
+  assert.equal(captured.cfg.revision,before);
+  assert.equal((await api("GET","/online/room?id="+r.id,a.token)).live.selected,null);
+  release();await submitted;
+  assert.equal(captured.cfg.pending,"");
+  assert.ok(captured.cfg.revision>before);
+  assert.equal(captured.l.selected,"tactic:0");
+ }finally{release?.();Date.now=real;a.context.oa.unmount()}
+});
+
+test("online player can report, block and unblock through UI",async()=>{
+ const a=await client("ReportUI","Safe Club A"), b=await client("BlockedUI","Safe Club B");
+ try{
+  await a.root.click("refresh");await idle(a.root);
+  await a.root.click("page","leaderboard");
+  await a.root.click("profile",String(b.id));await idle(a.root);
+  assert.match(a.root.innerHTML,/Laporkan Profil/);
+  await a.root.click("reportProfile");
+  await a.root.submit("report",{reason:"spam"});await idle(a.root);
+  assert.match(a.root.innerHTML,/Laporan/);
+  await a.root.click("blockProfile");
+  await a.root.click("confirmBlock",String(b.id));await idle(a.root);
+  assert.doesNotMatch(a.root.innerHTML,/Safe Club B/);
+  await a.root.click("safety");await idle(a.root);
+  assert.match(a.root.innerHTML,/Safe Club B/);
+  await a.root.click("unblock",String(b.id));await idle(a.root);
+  assert.match(a.root.innerHTML,/Belum ada pengguna diblokir/);
+ }finally{a.context.oa.unmount();b.context.oa.unmount();}
+});
