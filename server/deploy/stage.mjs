@@ -1,5 +1,5 @@
 // Run ONLY on the dedicated staging branch. No writes to the production Worker or D1.
-import {writeFileSync,unlinkSync,mkdtempSync,rmSync} from "node:fs";
+import {writeFileSync,unlinkSync,mkdtempSync,rmSync,readdirSync,readFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join,resolve} from "node:path";
 import {spawnSync} from "node:child_process";
@@ -41,6 +41,24 @@ export async function discoverStage(api,accountId){
  const config=makeStageConfig({accountId,productionSettings:settings,stagingDb:db});
  return {config,db,prodId};
 }
+export async function waitForPublicRoutes(origin,{get=fetch,sleep=ms=>new Promise(r=>setTimeout(r,ms)),attempts=30}={}){
+ const paths=["/","/privacy","/community","/delete-account","/delete-account.js"];
+ let status=[];
+ for(let i=0;i<attempts;i++){
+  status=await Promise.all(paths.map(async p=>{
+   try{const r=await get(origin+p,{headers:{"cache-control":"no-cache"},signal:AbortSignal.timeout(5000)});
+    const ct=r.headers.get("content-type")||"";
+    const expected=p==="/"?ct.includes("application/json"):p.endsWith(".js")?/(javascript|ecmascript)/.test(ct):ct.includes("text/html");
+    const body=await r.text();
+    const kind=r.ok?"ok":body.includes('"galat":"tidak_ada"')?"worker-route-not-found":ct.includes("text/html")?"edge-html":"other";
+    return {path:p,status:r.status,expected,kind};
+   }catch{return {path:p,status:0,expected:false,kind:"unreachable"}}
+  }));
+  if(status.every(r=>r.status===200&&r.expected))return status;
+  if(i<attempts-1)await sleep(2000);
+ }
+ throw Error("Staging propagation check failed: "+JSON.stringify(status));
+}
 function apiClient(token){
  return async(path,{method="GET",body,optional404=false}={})=>{
   const r=await fetch("https://api.cloudflare.com/client/v4"+path,{method,headers:{authorization:"Bearer "+token,"content-type":"application/json"},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(30000)});
@@ -72,14 +90,16 @@ async function main(){
   if(process.env.GITHUB_ACTIONS==="true")console.log("::add-mask::"+key);
   // Bundle all CJS/ESM engine dependencies before applying the isolated schema.
   wrangler(bin,rootConfig,["deploy","--dry-run","--outdir",join(temp,"bundle")]);
+  const bundle=join(temp,"bundle");
+  const code=readdirSync(bundle).filter(n=>n.endsWith(".js")).map(n=>readFileSync(join(bundle,n),"utf8")).join("\n");
+  if(!code.includes("/delete-account")||!code.includes("/delete-account.js")||!code.includes("/online/safety"))throw Error("Bundled entry missing expected public or safety routes");
   wrangler(bin,rootConfig,["d1","execute","DB","--remote","--yes","--file","server/skema.sql"]);
   wrangler(bin,rootConfig,["deploy","--secrets-file",secretFile]);
   const actual=await api("/accounts/"+account+"/workers/scripts/"+STAGE+"/settings");
   if(bindingId(actual)!==db.uuid)throw Error("Actual deployed binding mismatch");
   const origin="https://"+STAGE+"."+SUBDOMAIN+".workers.dev";
-  let ready=false;
-  for(let i=0;i<30;i++){try{const r=await fetch(origin+"/",{signal:AbortSignal.timeout(5000)});if(r.ok){ready=true;break}}catch{}await new Promise(r=>setTimeout(r,2000))}
-  if(!ready)throw Error("Staging is not reachable");
+  const publicRoutes=await waitForPublicRoutes(origin);
+  console.log("PASS staged public route propagation: "+JSON.stringify(publicRoutes));
   const result=await smoke({request:remoteRequest(origin),waitUntil:realWait,moderationKey:key});
   const report={...result,worker:STAGE,origin,commit:process.env.GITHUB_SHA,productionModified:false};
   writeFileSync("ee-staging-result.json",JSON.stringify(report,null,2)+"\n");
