@@ -2,7 +2,7 @@ import {billingCleanup} from "./play-billing.mjs";
 import {moderationRoute} from "./online-safety.mjs";
 import {publicPage} from "./public-pages.mjs";
 import { onlineRoute, cleanupOnline, maintenance } from "./online-arena.js";
-import { adminRoute, halamanAdmin, hapusAdmin, diblokir, detak, catatBeli, pengaturan } from "./admin.js";
+import { adminRoute, halamanAdmin, hapusAdmin, diblokir, detak, catatBeli } from "./admin.js";
 // Server akun Esports Empire (Cloudflare Worker + D1). Hanya menyimpan username, sidik password, dan simpanan game.
 // Password asli tidak pernah dikirim: HP mengolahnya dulu dengan PBKDF2, server menyimpan sidik bergaram dari hasilnya.
 const HARI=864e5,UMUR=180*HARI,MAKS=1.6e6,te=new TextEncoder;
@@ -19,7 +19,7 @@ const cekNama=(n,daftar=false)=>{if(typeof n!=="string"||!/^[A-Za-z0-9_]{4,14}$/
 // batas percobaan. Alamat IP hanya disimpan sebagai sidik harian yang kedaluwarsa sendiri
 const batas=async(db,k,maks,menit)=>{const t=Date.now(),r=await db.prepare("INSERT INTO coba(k,n,sampai) VALUES(?1,1,?2) ON CONFLICT(k) DO UPDATE SET n=CASE WHEN sampai<?3 THEN 1 ELSE n+1 END,sampai=CASE WHEN sampai<?3 THEN ?2 ELSE sampai END RETURNING n,sampai").bind(k,t+menit*6e4,t).first();if(r.n>maks)throw new Gagal("terlalu_sering",429,{tunggu:Math.ceil((r.sampai-t)/6e4)})};
 const buatSesi=async(db,id)=>{const t=acak(32);await db.prepare("INSERT INTO sesi(sidik,akun,sampai) VALUES(?,?,?)").bind(await sidik(t),id,Date.now()+UMUR).run();return t};
-const siapa=async(r,db)=>{const m=/^Bearer ([0-9a-f]{64})$/.exec(r.headers.get("authorization")||"");if(!m)throw new Gagal("belum_masuk",401);const s=await sidik(m[1]),t=Date.now(),a=await db.prepare("SELECT a.id,a.nama,a.garam,a.sidik,s.sampai FROM sesi s JOIN akun a ON a.id=s.akun WHERE s.sidik=? AND s.sampai>?").bind(s,t).first();if(!a)throw new Gagal("belum_masuk",401);if(a.sampai<t+UMUR-7*HARI)await db.prepare("UPDATE sesi SET sampai=? WHERE sidik=?").bind(t+UMUR,s).run();return{...a,sesi:s}};
+const siapa=async(r,db)=>{const m=/^Bearer ([0-9a-f]{64})$/.exec(r.headers.get("authorization")||"");if(!m)throw new Gagal("belum_masuk",401);const s=await sidik(m[1]),t=Date.now(),a=await db.prepare("SELECT a.id,a.nama,a.garam,a.sidik,s.sampai,(SELECT v FROM atur WHERE k='perbaikan') AS perbaikan FROM sesi s JOIN akun a ON a.id=s.akun WHERE s.sidik=? AND s.sampai>?").bind(s,t).first();if(!a)throw new Gagal("belum_masuk",401);if(a.sampai<t+UMUR-7*HARI)await db.prepare("UPDATE sesi SET sampai=? WHERE sidik=?").bind(t+UMUR,s).run();return{...a,sesi:s}};
 const cekSandi=async(a,k)=>sama(a.sidik,await sidik(a.garam+k));
 const badan=async(r,maks=4096)=>{const n=+(r.headers.get("content-length")||0);if(n>maks)throw new Gagal("terlalu_besar",413);const t=await r.text();if(t.length>maks)throw new Gagal("terlalu_besar",413);try{const o=JSON.parse(t);if(o&&typeof o==="object")return o}catch{}throw new Gagal("isi_salah")};
 const RUTE={
@@ -44,7 +44,7 @@ if(path.startsWith("/admin/")){
 }
 if(path.startsWith("/online/")){
  const a=await siapa(r,env.DB);
- if((await pengaturan(env.DB)).perbaikan)throw new Gagal("perbaikan",503);
+ if(a.perbaikan)throw new Gagal("perbaikan",503);
  if(r.method==="POST"){
    // A live manager must not exhaust the room-management quota through play.
    if(path==="/online/command")await batas(env.DB,"oa-live:"+a.id,120,1);

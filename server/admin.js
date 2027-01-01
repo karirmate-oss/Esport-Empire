@@ -12,14 +12,9 @@ export const hapusAdmin = (db, akun) =>
 
 export const diblokir = (db, akun) => q(db, "SELECT alasan FROM blokir WHERE akun=?", akun).first();
 
-// disimpan sebentar di memori supaya polling pertandingan tidak menambah pembacaan D1 tiap permintaan
-const simpanan = new WeakMap(), UMUR_ATUR = 10e3;
-export async function pengaturan(db, now = Date.now()) {
-  const c = simpanan.get(db);
-  if (c && now >= c.waktu && now - c.waktu < UMUR_ATUR) return c.o;
+export async function pengaturan(db) {
   const o = { umum: null, perbaikan: null };
   for (const r of await semua(db, "SELECT k,v,waktu FROM atur")) if (r.k in o && r.v) o[r.k] = { id: r.waktu, teks: r.v };
-  simpanan.set(db, { waktu: now, o });
   return o;
 }
 
@@ -129,7 +124,6 @@ export async function adminRoute(r, db, akun, { body, Gagal, sidik, acak }, now 
     if (!["umum", "perbaikan"].includes(b.k) || typeof b.v !== "string" || b.v.length > 300) throw new Gagal("isi_salah");
     await db.batch([q(db, "INSERT INTO atur(k,v,waktu) VALUES(?1,?2,?3) ON CONFLICT(k) DO UPDATE SET v=?2,waktu=?3", b.k, b.v.trim(), now),
       tulis(b.v.trim() ? "pasang " + b.k : "cabut " + b.k, "")]);
-    simpanan.delete(db);
     return { ok: 1 };
   }
   throw new Gagal("tidak_ada", 404);
