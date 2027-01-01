@@ -115,7 +115,7 @@ async function main(){
   if(activeVersion(await api(prod+"/deployments"))!==previousVersion)throw Error("Production changed during schema migration");
   // New tables are additive; rollback never restores D1 destructively.
   attempted=true;
-  wrangler(bin,configPath,["versions","deploy",uploaded+"@100%","--yes","--message","Esports Empire Online Arena 0.1.111"]);
+  wrangler(bin,configPath,["versions","deploy",uploaded+"@100%","--yes","--message","Esports Empire Online Arena 0.1.111 + panel admin"]);
   await api(prod+"/schedules",{method:"PUT",body:config.triggers.crons.map(cron=>({cron}))});
   const actual=await api(prod+"/settings");
   if(bindingId(actual)!==id)throw Error("Production deployment D1 binding changed");

@@ -4,6 +4,7 @@ import {readFileSync} from "node:fs";
 import {makeProdConfig,activeVersion,assertAdditive,uploadedVersion} from "../server/deploy/production.mjs";
 const id="11111111-1111-4111-8111-111111111111",stage="22222222-2222-4222-8222-222222222222",version="33333333-3333-4333-8333-333333333333";
 const settings={bindings:[{name:"DB",type:"d1",id},{name:"MODERATION_KEY",type:"secret_text"},{name:"LEGACY",type:"plain_text",text:"not-real"}],compatibility_date:"2026-12-01",compatibility_flags:[]};
+// Skema kini 32 pernyataan: termasuk tabel panel admin.
 const base={accountId:"a".repeat(32),settings,db:{uuid:id,name:"ee-production"},stageDbId:stage,subdomain:{enabled:true,previews_enabled:false},schedules:{schedules:[{cron:"0 0 * * *"}]}};
 test("production config retains original exact DB, vars, existing moderation credential and cron; cannot use staging DB",()=>{
  const {config,existingModeration,previousCrons}=makeProdConfig(base);assert.equal(config.name,"esports-empire");assert.equal(config.keep_vars,true);assert.equal(config.d1_databases[0].database_id,id);assert.equal(existingModeration,true);assert.deepEqual(previousCrons,["0 0 * * *"]);assert.deepEqual(config.triggers.crons,["0 0 * * *","* * * * *"]);assert.equal(config.vars.PLAY_BILLING_ENABLED,"0");

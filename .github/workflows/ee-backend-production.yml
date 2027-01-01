@@ -22,8 +22,8 @@ jobs:
       - name: Verify exact successful staging run and unchanged game sources
         env:
           GH_TOKEN: ${{ github.token }}
-          STAGING_SHA: '4bf2d006139ad96280f7a2691bf9bdc13bd517d8'
-          STAGING_RUN: '52987065138'
+          STAGING_SHA: 'd0ab0b3edfc3a83ee855f5df38aa47f8ea03a3cf'
+          STAGING_RUN: '53065059594'
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD^)" = "$STAGING_SHA"
