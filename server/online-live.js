@@ -49,7 +49,7 @@ export function initLive(event,entries,start){
    // Ranked fairness: all squads use normalized equal ratings. No editable
    // save/OVR affects tournament results; scrim uses the frozen career squad.
    const rating=event.jenis==="cup"?65:players.reduce((n,p)=>n+p.ovr,0)/players.length;
-   return [e.peserta,{account:e.akun,name:p.nama,rating,logo:p.logo??0,warna:p.warna??0,players:players.map(x=>({nama:x.nama,role:x.role,ovr:event.jenis==="cup"?65:x.ovr,...(event.jenis!=="cup"&&x.stats?{stats:x.stats}:{})})),coach:event.jenis==="cup"?null:p.coach,detail:[],pos:0}];
+   return [e.peserta,{account:e.akun,name:p.nama,rating,logo:p.logo??0,warna:p.warna??0,...(p.logoImage?{logoImage:p.logoImage}:{}),players:players.map(x=>({nama:x.nama,role:x.role,ovr:event.jenis==="cup"?65:x.ovr,...(x.photo?{photo:x.photo}:{}),...(event.jenis!=="cup"&&x.stats?{stats:x.stats}:{})})),coach:event.jenis==="cup"?null:p.coach,detail:[],pos:0}];
  }));
  const s={v:1,engineVersion:event.engineVersion===2?2:1,event:{id:event.id,jenis:event.jenis,divisi:event.divisi,ronde:event.ronde,peta:event.peta},seed:event.seed,teams,phase:"",stage:0,deadline:start,commands:{},feed:[],replay:[],round:0,tick:0,done:false};
  if(event.divisi==="m"){seedRound(s,shuffle(Object.keys(teams),rnd(s.seed,0,"bracket")));resetMoba(s);next(s,"draft",start,DRAFT_MS);}
@@ -291,7 +291,7 @@ export function liveView(s,account,now){
   ...(s.engineVersion===2?sharedView(s,p,key):{}),
   draftTotal:draftTotal(s),draftAction:s.phase==="draft"?draftStep(s)?.[1]:null,heroRoles:s.phase==="draft"?Object.fromEntries(HEROES.map(h=>[h.name,h.role])):null,recommended:s.phase==="draft"&&p?recommend(s,p,optionsList):[],
   you:yours?key:null, selected:s.commands[key]??null,options:optionsList,feed:s.feed.slice(-8),
-  teams:Object.fromEntries(Object.entries(s.teams).map(([k,t])=>[k,{name:t.name,logo:t.logo,warna:t.warna,players:t.players,coach:t.coach,pos:t.pos,points:t.detail.reduce((n,r)=>n+(r.poin||0),0)}])),
+  teams:Object.fromEntries(Object.entries(s.teams).map(([k,t])=>[k,{name:t.name,logo:t.logo,warna:t.warna,...(t.logoImage?{logoImage:t.logoImage}:{}),players:t.players,coach:t.coach,pos:t.pos,points:t.detail.reduce((n,r)=>n+(r.poin||0),0)}])),
   pair:p?{keys:p.keys,wins:p.wins,game:p.game,winner:p.winner,bans:p.bans,bansBySide:[0,1].map(side=>{let i=0;return Array.from({length:s.draft},(_,step)=>s.draftFormat===2?DRAFT_SEQ[step]:[step%2,step<2?"ban":"pick"]).filter(q=>q?.[1]==="ban").flatMap(q=>{const h=p.bans[i++];return ((q[0]+turn(p))%2===side&&h)?[h]:[]})}),picks:p.picks,draftHistory:p.draftHistory,score:p.score,units:p.units,turn:p.keys[draftSide(s,p)],gameOver:!!p.gameOver}:null,
   bracket:s.bracket, matches:s.pairs?.map(p=>({keys:p.keys,wins:p.wins,winner:p.winner})),
   squads:s.squads,zone:s.zone,remaining:s.remaining,map:s.map,

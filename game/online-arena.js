@@ -33,9 +33,12 @@ const OnlineArena = (() => {
   const status = value => ({open:"Pendaftaran",running:"Berlangsung",done:"Selesai",cancelled:"Dibatalkan"}[value] || value);
   const btn = (label, action, value = "", primary = false, disabled = false) =>
     '<button type="button" class="oa-btn'+(primary?' oa-primary':'')+'" data-oa="'+action+'" data-value="'+esc(value)+'"'+(disabled?' disabled':'')+'>'+esc(label)+'</button>';
+  // Defensive check before using a server-returned image as markup.
+  const identImage=v=>typeof v==="string"&&v.length<=3600&&/^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/.test(v)?v:"";
+  const identSvg=(v,cls="")=>'<svg class="'+cls+'" viewBox="0 0 80 80" aria-hidden="true"><image href="'+identImage(v)+'" width="80" height="80" preserveAspectRatio="xMidYMid meet"/></svg>';
   const mark = p => {
     const l = Math.max(0, Math.floor(Number(p.logo) || 0)), c = Math.max(0, Math.floor(Number(p.warna) || 0)) % 7;
-    const src = l >= 100 && l <= 9999 ? "l/"+l+".webp" : "l/a"+l%20+"_"+c+".webp";
+    const src = identImage(p.logoImage)||(l >= 100 && l <= 9999 ? "l/"+l+".webp" : "l/a"+l%20+"_"+c+".webp");
     return '<span class="oa-crest"><img src="'+src+'" alt="" onerror="this.hidden=true"><b>'+esc(String(p.nama || "?").slice(0,2).toUpperCase())+'</b></span>';
   };
   const presence = value => '<span class="oa-presence '+(value?"is-online":"")+'"><i></i>'+(value?"Online":"Offline")+'</span>';
@@ -63,10 +66,12 @@ const OnlineArena = (() => {
     if (!username || !getSnapshot) throw {kode:"belum_masuk"};
     if (session !== username) { session = username; published = ""; publishing = null; policyAccepted=""; }
     if(production&&policyAccepted!==username){const p=await request("GET","safety");if(!p.accepted)throw{kode:"pedoman_belum"};if(p.suspended)throw{kode:"akun_dibatasi"};policyAccepted=username;}
-    const s = getSnapshot();
+    const s = await getSnapshot();
+    if(Akun.nama()!==username)throw {kode:"belum_masuk"};
     if (!s?.nama || !Object.values(s.divisi || {}).some(a => a.length === 5 || a.length === 4)) throw {kode:"skuad_belum_lengkap"};
     const key = JSON.stringify(s);
     if (publishing) await publishing;
+    if(Akun.nama()!==username)throw {kode:"belum_masuk"};
     if (published === key) return;
     const account = username;
     const job = request("POST", "profile", s);
@@ -189,9 +194,9 @@ const OnlineArena = (() => {
     const p=viewedProfile;
     if(!p)return empty("Profil belum tersedia.");
     const self=p.id===data?.me.id;
-    return '<div class="oa-profile-top">'+mark(p)+'<div><h2>'+esc(p.nama)+'</h2><span>'+esc(p.manajer)+' · '+esc(p.jabatan)+'</span>'+presence(p.online)+'</div><div class="oa-total"><small>Total poin organisasi</small><strong>'+num(p.poin)+'</strong></div></div>'+
+    return '<div class="oa-profile-top">'+mark(p)+(identImage(p.managerPhoto)?identSvg(p.managerPhoto,'oa-ident-photo'):'')+'<div><h2>'+esc(p.nama)+'</h2><span>'+esc(p.manajer)+' · '+esc(p.jabatan)+'</span>'+presence(p.online)+'</div><div class="oa-total"><small>Total poin organisasi</small><strong>'+num(p.poin)+'</strong></div></div>'+
       '<div class="oa-links">'+(self?"":btn("Undang Scrim","inviteProfile","",true)+btn("Laporkan Profil","reportProfile",p.id)+btn("Blokir Pengguna","blockProfile",p.id))+btn("Riwayat Divisi","profileHistory")+'</div>'+
-      '<div class="oa-profile-grid">'+Object.entries(p.divisi||{}).map(([d,players])=>'<section class="oa-panel"><h3>'+names[d]+'</h3>'+players.map(pl=>'<div class="oa-player"><span>'+esc(pl.role)+'</span><b>'+esc(pl.nama)+'</b><strong>'+pl.ovr+'</strong></div>').join("")+'</section>').join("")+
+      '<div class="oa-profile-grid">'+Object.entries(p.divisi||{}).map(([d,players])=>'<section class="oa-panel"><h3>'+names[d]+'</h3>'+players.map(pl=>'<div class="oa-player"><span>'+esc(pl.role)+'</span><b class="oa-ident-player">'+(identImage(pl.photo)?identSvg(pl.photo,'oa-ident-photo'):'')+esc(pl.nama)+'</b><strong>'+pl.ovr+'</strong></div>').join("")+'</section>').join("")+
       '<section class="oa-panel"><h3>Trofi</h3><div class="oa-player"><b>Juara Online</b><strong>'+num(p.juara)+'</strong></div>'+((p.trofi||[]).length?p.trofi.map(t=>'<div class="oa-player"><b>'+esc(t.nama)+'</b><strong>'+t.jumlah+'</strong></div>').join(""):'<small>Belum ada trofi karier.</small>')+'</section></div>';
   };
   // Career match history uses .kr1, .who, .seg, .up/.dn and Royale's
@@ -340,8 +345,8 @@ const OnlineArena = (() => {
   const renderers = {home,terms,safety:safetyView,report:reportView,block:blockView,restricted, scrim:()=>events("scrim"), cup:()=>events("cup"), create, leaderboard:leader, profile, history:historyView, inbox, room:roomView, inviteList:invites,replay:replayScreen};
   const stopReplay=()=>{if(playback)clearInterval(playback);playback=null};
   const leaveSharedDraft=()=>{stopReplay();if(typeof Match!=="undefined")Match.leaveOnlineDraft?.();if(typeof BrUI!=="undefined"&&BrUI.remotePlaying?.())BrUI.stop()};
-  const crestFor=t=>typeof crest==="function"?crest(t.logo||0,t.warna||0):mark({nama:t.name,logo:t.logo,warna:t.warna});
-  const personFace=p=>typeof face==="function"?face({...p,id:undefined,n:p.n||p.nama,k:0,a:0,draft:0}):'<svg viewBox="0 0 80 80"><circle cx="40" cy="28" r="16" fill="#9baac2"/><path d="M10 80a30 30 0 0 1 60 0" fill="#9baac2"/></svg>';
+  const crestFor=t=>identImage(t.logoImage)?identSvg(t.logoImage,"cr"):typeof gbL==="function"?gbL((t.logo||0)>=100?"l/"+Math.floor(t.logo)+".webp":"l/a"+((t.logo||0)%20)+"_"+((t.warna||0)%7)+".webp"):mark({nama:t.name,logo:t.logo,warna:t.warna});
+  const personFace=p=>identImage(p.photo)?identSvg(p.photo,"oa-ident-photo"):typeof face==="function"?face({...p,id:undefined,n:p.n||p.nama,k:0,a:0,draft:0}):'<svg viewBox="0 0 80 80"><circle cx="40" cy="28" r="16" fill="#9baac2"/><path d="M10 80a30 30 0 0 1 60 0" fill="#9baac2"/></svg>';
   const sendCommand=value=>{
     if(waiting||!room?.live)return;
     pendingCommand=value;
@@ -360,7 +365,7 @@ const OnlineArena = (() => {
     if(page!=="room"||!room)return false;
     const l=room.live,latest=room.lastResult,token=latest?room.id+":"+(latest.keys||[]).join("/")+"/"+(latest.game||latest.round):"";
     if(latest&&token!==shownResult&&!(room.status==="done"&&previous==="history")&&!(room.status==="done"&&globalThis.localStorage?.getItem("oa-result:"+(data?.me?.id||Akun.nama())+":"+room.id))&&(room.status==="done"||l?.phase==="break"||l?.phase==="draft"||l?.phase==="prep"||l?.pair?.gameOver)){
-      const teams=l?.teams||Object.fromEntries(room.peserta.map(t=>[t.key,{name:t.nama,logo:t.logo,warna:t.warna}]));
+      const teams=l?.teams||Object.fromEntries(room.peserta.map(t=>[t.key,{name:t.nama,logo:t.logo,warna:t.warna,logoImage:t.logoImage}]));
       const cfg={...cfgFor({teams}),back:()=>{shownResult=token;if(room.status==="done")globalThis.localStorage?.setItem("oa-result:"+(data?.me?.id||Akun.nama())+":"+room.id,"1");leaveSharedDraft();render()}};
       return resultScreen(latest,teams,cfg,token);
     }
@@ -383,7 +388,7 @@ const OnlineArena = (() => {
     const teamKeys=l.pair?.keys||[],own=teamKeys.indexOf(l.you),keys=own===1?[teamKeys[1],teamKeys[0]]:teamKeys;
     return Match.onlineDraft(l,{
       roomId:id,rounds:room.ronde,kind:room.jenis,selected:draftContext(l),auto:draftAuto,waiting,notice:error||(!connected?"Koneksi terputus. Menunggu sinkronisasi.":""),
-      crest:t=>typeof crest==="function"?crest(t.logo||0,t.warna||0):mark({nama:t.name,logo:t.logo,warna:t.warna}),
+      crest:crestFor,
       colors:keys.map(k=>typeof COL!=="undefined"?COL[l.teams[k]?.warna||0]?.[0]:null),
       select:h=>{if(current()&&!waiting&&!l.selected&&l.options.includes(h)){draftSelection=h;++epoch;render()}},
       confirm:h=>{if(current()&&!waiting&&!l.selected&&l.options.includes(h)&&draftContext(l)===h)return run(async()=>{
@@ -436,7 +441,7 @@ const OnlineArena = (() => {
     if(a==="playReplay"){
       const m=replay?.matches[replayMatch];if(!m?.config||!m.steps)return;
       leaveSharedDraft();
-      const teams=Object.fromEntries(room.peserta.map(t=>[t.key,{name:t.nama,logo:t.logo,warna:t.warna}]));
+      const teams=Object.fromEntries(room.peserta.map(t=>[t.key,{name:t.nama,logo:t.logo,warna:t.warna,logoImage:t.logoImage}]));
       const r=NetworkReplay.create(m),keys=m.keys||m.config.keys,cfg={...cfgFor({teams}),replay:true,command:undefined,back:()=>{leaveSharedDraft();render()}};
       const l={teams,you:null,teamKeys:keys,pair:{keys,wins:m.wins?.map((w,i)=>w-(keys[i]===m.winner?1:0))||[0,0]},map:m.map,eval:m.eval,matchId:"replay:"+replayMatch};
       const frame=()=>{if(!alive()||page!=="replay"){leaveSharedDraft();return}r.go(m.kind==="m"?5:3);l.stage=r.step();l.state=r.view();if(r.done()){stopReplay();resultScreen({...m,keys},teams,cfg,room.id+":replay:"+replayMatch);return}if(m.kind==="m")Match.onlineGame(l,cfg);else BrUI.onlineGame(l,cfg)};
@@ -446,7 +451,7 @@ const OnlineArena = (() => {
       await run(async()=>{const rep=await request("GET","replay?id="+encodeURIComponent(room.id)),i=Number(v);if(!rep.matches[i]?.final)throw{kode:"tidak_ada"};replay=rep;replayMatch=i;replayFrame=0;page="replay"});
       if(error||page!=="replay")return;
     }
-    if(a==="viewReplayResult"||a==="scoreboardDetail"){const m=replay?.matches[replayMatch];if(!m?.final)return;const teams=Object.fromEntries(room.peserta.map(t=>[t.key,{name:t.nama,logo:t.logo,warna:t.warna}]));resultScreen({...m,keys:m.keys||m.config?.keys},teams,{...cfgFor({teams}),back:()=>{leaveSharedDraft();render()}},room.id+":replay:"+replayMatch);return}
+    if(a==="viewReplayResult"||a==="scoreboardDetail"){const m=replay?.matches[replayMatch];if(!m?.final)return;const teams=Object.fromEntries(room.peserta.map(t=>[t.key,{name:t.nama,logo:t.logo,warna:t.warna,logoImage:t.logoImage}]));resultScreen({...m,keys:m.keys||m.config?.keys},teams,{...cfgFor({teams}),back:()=>{leaveSharedDraft();render()}},room.id+":replay:"+replayMatch);return}
     if(a==="heroSelect"&&l?.phase==="draft"&&!l.selected&&l.options.includes(v)){draftContext(l);draftSelection=v;render();return}
     if(a==="heroRole"){draftRole=Number(v);render();return}
     if(a==="heroAuto"){draftAuto=!draftAuto;render();return maybeAuto()}

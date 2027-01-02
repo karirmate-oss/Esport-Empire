@@ -1080,3 +1080,13 @@ html,body { background:var(--cp-deep); color:var(--cp-ink); }
 #st #draft .hr .tnd{bottom:29px}
 #st #draft .hr .hmt{bottom:31px}
 #st #draft .pk p{min-width:0;overflow-wrap:anywhere;white-space:normal}
+
+/* Community Identity uses compact landscape-friendly controls. */
+.ee-id-dialog{width:min(680px,92vw)!important;max-width:92vw!important;max-height:88vh;display:flex;flex-direction:column}
+.ee-id-body{padding:10px 14px;overflow:auto;min-height:0;max-height:68vh;display:grid;gap:8px}
+.ee-id-body section{display:grid;gap:5px}.ee-id-body h3{margin:5px 0 1px}
+.ee-id-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:6px;border:1px solid var(--ln,#435570);border-radius:8px}
+.ee-id-row>span{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:8px;align-items:center}
+.ee-id-row>span svg{width:38px;height:38px;grid-row:1/3}.ee-id-row>span b,.ee-id-row>span small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ee-id-row button,.ee-id-controls button{min-height:34px;padding:6px 12px}.ee-id-controls{display:flex;gap:6px;flex-wrap:wrap}
+.ee-id-form{padding:14px;display:grid;gap:10px}.ee-id-form label{display:grid;gap:4px}.ee-id-form input,.ee-id-form select{padding:8px;min-height:36px}

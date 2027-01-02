@@ -20,6 +20,21 @@ const seed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 const code = () => [...crypto.getRandomValues(new Uint8Array(8))].map(x => (x % 32).toString(32).toUpperCase()).join("");
 const own = id => "u:" + id;
 const clean = (s, limit) => typeof s === "string" ? s.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, limit) : "";
+// Only tiny WebP raster thumbnails; never remote URLs, SVG, executable data or attributes.
+const webpSize=b=>{
+   if(b.length<25||b.slice(0,4)!=="RIFF"||b.slice(8,12)!=="WEBP")return null;
+   const u=i=>b.charCodeAt(i),n=(i,k)=>Array.from({length:k},(_,j)=>u(i+j)*2**(8*j)).reduce((a,x)=>a+x,0);
+   if(n(4,4)+8!==b.length||n(16,4)>b.length-20)return null;
+   const t=b.slice(12,16);
+   if(t==="VP8 "&&b.length>=30&&b.slice(23,26)==="\x9d\x01\x2a")return [n(26,2)&16383,n(28,2)&16383];
+   if(t==="VP8L"&&u(20)===47){const a=n(21,4);return [(a&16383)+1,((a>>>14)&16383)+1]}
+   if(t==="VP8X"&&b.length>=30&&!(u(20)&2))return [n(24,3)+1,n(27,3)+1];
+   return null;
+ };
+const media = v => {
+ if(typeof v!=="string"||v.length>3600||!/^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/.test(v))return "";
+ try{const b=atob(v.split(",")[1]);const d=webpSize(b);return d&&d.every(n=>n>0&&n<=128)?v:""}catch{return ""}
+};
 const int = (n, min, max) => Number.isInteger(n) && n >= min && n <= max;
 const readProfile = row => ({ ...parse(row.profil), id: row.akun, online: Date.now() - row.hadir <= PRESENCE });
 const stats = p => {
@@ -37,7 +52,7 @@ const publicProfile = (input, account) => {
     if (!Array.isArray(squad) || squad.length !== ROLE[div].length) continue;
     if (!squad.every(p => clean(p?.nama, 28) && int(p?.ovr, 1, 99))) continue;
     divisi[div] = squad.map((p, i) => ({
-      nama: clean(p.nama, 28), role: ROLE[div][i], ovr: p.ovr, ...(input.playVersion===2?{stats:stats(p)}:{})
+      nama: clean(p.nama, 28), role: ROLE[div][i], ovr: p.ovr, ...(media(p.photo)?{photo:media(p.photo)}:{}), ...(input.playVersion===2?{stats:stats(p)}:{})
     }));
   }
   return {
@@ -47,6 +62,8 @@ const publicProfile = (input, account) => {
     jabatan: input.jabatan === "Pemilik" ? "Pemilik" : "Manager",
     logo: int(input.logo, 0, 9999) ? input.logo : 0,
     warna: int(input.warna, 0, 6) ? input.warna : 0,
+    ...(media(input.logoImage)?{logoImage:media(input.logoImage)}:{}),
+    ...(media(input.managerPhoto)?{managerPhoto:media(input.managerPhoto)}:{}),
     divisi,
     playVersion:input.playVersion===2?2:1,
     coach:Object.fromEntries(["chem","alat","tak","draft"].filter(k=>int(input.coach?.[k],0,100)).map(k=>[k,input.coach[k]])),
@@ -186,7 +203,7 @@ const leaderboard = async (db) => {
   const rows = await all(db, totalSQL + " WHERE NOT EXISTS(SELECT 1 FROM oa_suspension z WHERE z.akun=o.akun) GROUP BY o.akun ORDER BY poin DESC,juara DESC,o.akun LIMIT 200");
   return rows.map((row, i) => {
     const p = readProfile(row);
-    return { id: p.id, nama: p.nama, manajer: p.manajer, jabatan: p.jabatan, logo: p.logo, warna: p.warna,
+    return { id: p.id, nama: p.nama, manajer: p.manajer, jabatan: p.jabatan, logo: p.logo, warna: p.warna, ...(p.logoImage?{logoImage:p.logoImage}:{}),
       online: p.online, poin: row.poin, rank: i + 1 };
   });
 };
@@ -218,13 +235,17 @@ const viewEvent = async (db, event, akun, now=Date.now(), knownRevision=null, de
   if(live&&live.payload===null&&event.status==="running"&&live.revision===knownRevision&&live.deadline>now)return {unchanged:true,revision:live.revision,now,deadline:live.deadline};
   const results = event.status === "done" ? await all(db, "SELECT * FROM oa_result WHERE event=? ORDER BY posisi,peserta", event.id) : [];
   const ls=live?parse(live.payload):null;
+  if(ls&&Object.values(ls.teams||{}).some(t=>t.logoImage||t.players?.some(p=>p.photo))){
+    const revoked=await all(db,"SELECT s.akun FROM oa_suspension s JOIN oa_entry e ON e.akun=s.akun WHERE e.event=?",event.id);
+    for(const row of revoked){const t=ls.teams?.[own(row.akun)];if(t){delete t.logoImage;for(const p of t.players||[])delete p.photo}}
+  }
   const last=ls?.engineVersion===2?ls.replay.filter(r=>r.kind==="b"||r.keys?.includes(own(akun))).at(-1):null;
   return {
     ...meta(event),revision:live?.revision??null,
     lastResult:last?{kind:last.kind,final:last.final,keys:last.keys||last.config?.keys,game:last.game,round:last.round,wins:last.wins,eval:last.eval,time:last.time,map:last.map}:null, jumlah: entries.length, kode: inside || event.host === akun ? event.kode : null, inside,
     peserta: entries.map(row => {
       const p = parse(row.profil);
-      return { id: row.akun, key: row.peserta, nama: p.nama, logo: p.logo, warna: p.warna,
+      return { id: row.akun, key: row.peserta, nama: p.nama, logo: p.logo, warna: p.warna, ...(p.logoImage?{logoImage:p.logoImage}:{}),
         jabatan: p.jabatan, npc: row.akun == null };
     }),
     live:live&&event.status==="running"?liveView(ls,akun,now):null,
@@ -287,7 +308,7 @@ export async function onlineRoute(request, db, account, { body, fail, now = Date
     await q(db, "UPDATE oa_invite SET status='accepted' WHERE event=? AND akun=?", e.id, account.id).run();
   };
   if (route === "POST /online/profile") {
-    const profile = publicProfile(await body(request, 40000), account);
+    const profile = publicProfile(await body(request, 90000), account);
     if (!profile.nama || !Object.keys(profile.divisi).length) error("skuad_belum_lengkap");
     await q(db, `INSERT INTO oa_org(akun,profil,hadir) VALUES(?,?,?) ON CONFLICT(akun)
       DO UPDATE SET profil=excluded.profil,hadir=excluded.hadir`, account.id, json(profile), now).run();

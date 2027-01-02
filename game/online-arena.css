@@ -299,3 +299,6 @@
 /* Legal links on login and account screens, including narrow landscape devices. */
 .msk-legal{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 7px;margin-top:8px;font-size:11px;line-height:1.2}
 .msk-legal .msku{padding:5px 6px;min-height:28px;white-space:normal}
+
+.oa-ident-photo{height:30px;width:30px;border-radius:6px;flex-shrink:0;overflow:hidden}
+.oa-ident-player{display:flex;align-items:center;gap:6px;min-width:0;overflow-wrap:anywhere}

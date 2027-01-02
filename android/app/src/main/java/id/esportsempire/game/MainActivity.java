@@ -130,7 +130,12 @@ public class MainActivity extends Activity {
             if (tunggu != null) tunggu.onReceiveValue(null);
             tunggu = cb;
             try {
-                startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), PILIH_GAMBAR);
+                boolean imagesOnly = true;
+                String[] types = p.getAcceptTypes();
+                if (types == null || types.length == 0) imagesOnly = false;
+                else for (String type : types) if (type == null || !type.startsWith("image/")) imagesOnly = false;
+                startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE)
+                        .setType(imagesOnly ? "image/*" : "*/*"), PILIH_GAMBAR);
             } catch (ActivityNotFoundException e) {
                 tunggu = null;
                 cb.onReceiveValue(null);
@@ -177,12 +182,16 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void simpan(String nama, String b64) {
-            byte[] isi = Base64.decode(b64, Base64.DEFAULT);
+            if (nama == null || b64 == null || b64.length() > 1600000) return;
+            final boolean patch = nama.endsWith(".eepatch");
+            if (!patch && !nama.endsWith(".png")) return;
+            final byte[] isi;
+            try { isi = Base64.decode(b64, Base64.DEFAULT); } catch (IllegalArgumentException e) { return; }
             runOnUiThread(() -> {
                 ekspor = isi;
                 try {
                     startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-                            .setType("image/png").putExtra(Intent.EXTRA_TITLE, nama), SIMPAN_GAMBAR);
+                            .setType(patch ? "application/octet-stream" : "image/png").putExtra(Intent.EXTRA_TITLE, nama), SIMPAN_GAMBAR);
                 } catch (ActivityNotFoundException e) {
                     ekspor = null;
                 }

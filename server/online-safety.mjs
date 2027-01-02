@@ -34,7 +34,7 @@ export async function safetyRoute(route,request,db,account,{body,error,now,visib
      target=Number(b.target);subject=String(target);
      if(!Number.isSafeInteger(target)||target<=0||target===id)error("isi_salah");
      const p=await first(db,"SELECT profil FROM oa_org WHERE akun=?",target);if(!p)error("profil_tidak_ada",404);
-     const v=JSON.parse(p.profil);evidence=JSON.stringify({nama:v.nama,manajer:v.manajer,username:v.username});
+     const v=JSON.parse(p.profil);evidence=JSON.stringify({nama:v.nama,manajer:v.manajer,username:v.username,logoImage:v.logoImage,managerPhoto:v.managerPhoto,players:Object.values(v.divisi||{}).flat().map(p=>({nama:p.nama,photo:p.photo}))});
    }else{
      if(typeof b.event!=="string"||b.event.length>100)error("isi_salah");
      const room=await visibleRoom(b.event);if(!room||!room.host||room.host===id)error("room_tidak_ada",404);
@@ -78,6 +78,10 @@ export async function moderationRoute(request,env){
    const ops=[];
    if(b.action==="hide_room")ops.push(q(db,"UPDATE oa_event SET nama='Room dimoderasi',status=CASE WHEN status='open' THEN 'cancelled' ELSE status END WHERE id=?",r.subject));
    if(b.action==="suspend"){
+     // Strip published media from profile and room entries in bounded SQL writes.
+     const paths=["$.logoImage","$.managerPhoto",...["m","b"].flatMap(d=>Array.from({length:d==="m"?5:4},(_,i)=>"$.divisi."+d+"["+i+"].photo"))].map(p=>"'"+p+"'").join(",");
+     ops.push(q(db,"UPDATE oa_org SET profil=json_remove(profil,"+paths+") WHERE akun=?",r.target));
+     ops.push(q(db,"UPDATE oa_entry SET profil=json_remove(profil,"+paths+") WHERE akun=?",r.target));
      ops.push(q(db,"INSERT INTO oa_suspension(akun,created,reason) VALUES(?,?,?) ON CONFLICT(akun) DO UPDATE SET reason=excluded.reason",r.target,now,r.reason));
      ops.push(q(db,"UPDATE oa_event SET nama='Room dimoderasi',status=CASE WHEN status='open' THEN 'cancelled' ELSE status END WHERE host=?",r.target));
      ops.push(q(db,"UPDATE oa_invite SET status='declined' WHERE status='pending' AND (akun=? OR pengirim=?)",r.target,r.target));
