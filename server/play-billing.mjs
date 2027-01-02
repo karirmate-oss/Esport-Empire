@@ -1,4 +1,4 @@
-// Production receipt validation foundation. No HTTP route or checkout enabled until end-to-end Play verification.
+// Production receipt validation foundation. Activation remains explicitly gated until live Play verification and refund handling.
 import {PRODUCTS} from "./play-products.mjs";
 const PACKAGE="id.esportsempire.game", SCOPE="https://www.googleapis.com/auth/androidpublisher";
 const encoder=new TextEncoder();
@@ -11,10 +11,10 @@ export function product(id){return PRODUCTS.find(x=>x.productId===id)||reject("u
 export function validateReceipt(data,sku,token,binding,{allowTest=false}={}){
  const p=product(sku);
  if(!data||data.productId!==sku||data.purchaseToken!==token||data.obfuscatedExternalAccountId!==binding)reject("receipt_mismatch");
- if(data.purchaseState!==0||data.consumptionState!==0||(data.quantity??1)!==1||(data.refundableQuantity??1)!==1)reject("not_purchased");
+ if(data.purchaseState!==0||(!p.cash&&data.consumptionState!==0)||(p.cash&&![0,1].includes(data.consumptionState))||(data.quantity??1)!==1||(data.refundableQuantity??1)!==1)reject("not_purchased");
  if(data.purchaseType===0&&!allowTest)reject("test_purchase");
  if(data.acknowledgementState!==0&&data.acknowledgementState!==1)reject("receipt_mismatch");
- return {productId:sku,grants:p.grants,acknowledged:data.acknowledgementState===1};
+ return {productId:sku,grants:p.grants,acknowledged:data.acknowledgementState===1,consumed:data.consumptionState===1};
 }
 async function oauth(env,fetcher){
  let secret;try{secret=JSON.parse(env.PLAY_SERVICE_ACCOUNT_JSON||"")}catch{reject("billing_unconfigured")}
@@ -37,7 +37,7 @@ export async function verifyWithGoogle(env,{sku,token,accountId},{fetcher=fetch,
  const r=await fetcher(url,{headers});if(!r.ok)reject(r.status===404||r.status===410?"invalid_receipt":"billing_unavailable");
  const receipt=validateReceipt(await r.json(),sku,token,binding,{allowTest:env.PLAY_BILLING_TEST==="1"});
  // Caller must persist unique token ownership and entitlement before acknowledgment.
- return {...receipt,acknowledge:async()=>{if(receipt.acknowledged)return;const ack=await fetcher(url+":acknowledge",{method:"POST",headers:{...headers,"content-type":"application/json"},body:"{}"});if(!ack.ok)reject("billing_ack_retry")}};
+ return {...receipt,consume:async()=>{if(receipt.consumed)return;const c=await fetcher(url+":consume",{method:"POST",headers});if(!c.ok)reject("billing_consume_retry")},acknowledge:async()=>{if(receipt.acknowledged)return;const ack=await fetcher(url+":acknowledge",{method:"POST",headers:{...headers,"content-type":"application/json"},body:"{}"});if(!ack.ok)reject("billing_ack_retry")}};
 }
 
 // Durable idempotent entitlement ledger. Exposed only after checkout/RTDN/restore QA is complete.
@@ -45,6 +45,7 @@ const digest=async v=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",en
 const q=(db,sql,...args)=>db.prepare(sql).bind(...args);
 export async function registerVerifiedPurchase(db,accountId,sku,token,verified,{now=Date.now()}={}){
  const p=product(sku);
+ if(p.cash)reject("wrong_product_type");
  if(verified.productId!==sku||JSON.stringify(verified.grants)!==JSON.stringify(p.grants))reject("receipt_mismatch");
  const key=await digest(token);
  await q(db,"INSERT INTO play_purchase(token_hash,akun,sku,token,state,updated) SELECT ?,?,?,?,'verified',? WHERE EXISTS(SELECT 1 FROM akun WHERE id=?) ON CONFLICT(token_hash) DO NOTHING",key,accountId,sku,token,now,accountId).run();
@@ -60,7 +61,8 @@ export async function ownedProducts(db,id){
  return [...new Set((result.results||[]).flatMap(x=>product(x.sku).grants))].sort();
 }
 export async function revokePurchase(db,token,now=Date.now()){
- await q(db,"UPDATE play_purchase SET state='revoked',updated=? WHERE token_hash=?",now,await digest(token)).run();
+ const key=await digest(token);
+ await db.batch([q(db,"UPDATE play_purchase SET state='revoked',updated=? WHERE token_hash=?",now,key),q(db,"UPDATE store_credit SET ready=0 WHERE id=?",key)]);
 }
 // Account deletion removes identity and receipt token, preserving only one-way replay-prevention marker.
 export const billingCleanup=(db,id)=>q(db,"UPDATE play_purchase SET akun=NULL,token=NULL,state='revoked' WHERE akun=?",id);

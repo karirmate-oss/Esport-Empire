@@ -1090,3 +1090,67 @@ html,body { background:var(--cp-deep); color:var(--cp-ink); }
 .ee-id-row>span svg{width:38px;height:38px;grid-row:1/3}.ee-id-row>span b,.ee-id-row>span small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ee-id-row button,.ee-id-controls button{min-height:34px;padding:6px 12px}.ee-id-controls{display:flex;gap:6px;flex-wrap:wrap}
 .ee-id-form{padding:14px;display:grid;gap:10px}.ee-id-form label{display:grid;gap:4px}.ee-id-form input,.ee-id-form select{padding:8px;min-height:36px}
+
+/* Store virtual funds: honest availability, four equal-width cards */
+#st #mg .ee-cash{padding:12px;display:flex;flex-direction:column;gap:10px}
+#st #mg .ee-cash-head{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:10px 14px;background:var(--cp-paper);border:1px solid var(--cp-line)}
+#st #mg .ee-cash-head h3{margin:0;color:var(--cp-navy);font-size:24px}
+#st #mg .ee-cash-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#st #mg .ee-cash-grid section{min-width:0;padding:14px;display:flex;flex-direction:column}
+#st #mg .ee-cash-grid section>div{width:100%;margin:0}
+#st #mg .ee-cash-grid button:disabled{opacity:.65;cursor:not-allowed}
+#st #mg .pf.sk-toko header nav{min-width:0;flex-wrap:nowrap;overflow-x:auto}
+
+#st #mg .pkt2 ul{gap:4px;margin-top:8px}
+#st #mg .pkt2 footer{margin-top:9px}
+#st #mg .pf.sk-toko .pfd{overflow-y:auto}
+
+/* Royale tournament broadcast identity persists when a cosmetic map skin is equipped. */
+#st #brl.br-tournament {background:var(--pl2)!important}
+#st #brl.br-tournament :is(.bl1,.br1) {background:linear-gradient(165deg,var(--pl1),var(--pl2))!important}
+#st #brl.br-tournament .bpl:not(.k) {background:color-mix(in srgb,var(--pl1) 89%,var(--pl2))!important;border-color:color-mix(in srgb,var(--ak) 38%,var(--pl1))!important}
+#st #brl.br-tournament .dok::after {background:linear-gradient(180deg,var(--pl1),var(--pl2))!important}
+#st #brl.br-tournament .bhs>div {background:var(--pl2)!important;border-color:var(--ak2)}
+#st #brl .br-broadcast-event {display:flex;align-items:center;gap:5px;padding:4px 5px;border-left:3px solid var(--ak);background:var(--pl1);color:white;min-width:0;flex:none}
+#st #brl .br-broadcast-event>b {font:italic 700 11px/1.12 var(--cp-display);overflow-wrap:anywhere}
+#st #brl .br-broadcast-event .br-event-mark {display:grid;place-items:center;flex:none;width:24px;height:24px;border:1px solid var(--ak);color:var(--ak);background:var(--pl2)}
+#st #brl .br-broadcast-event .br-event-mark img {width:100%;height:100%;object-fit:contain}
+#st #brl .br-broadcast-event .br-event-mark b {font:italic 700 10px/1 var(--cp-display)}
+#st #brl .bh2 .br-broadcast-event {padding:2px 4px;margin-bottom:2px}
+#st #brl .bh2 .br-broadcast-event>b {font-size:11px}
+#st #mg .sh .tb .tbw {flex:none}
+#st #mg .sh .tb .tbw .go {max-width:118px;white-space:normal;line-height:1.1;font-size:11px}
+
+/* Shared management layout across both divisions. Rank headers are outside scrolling rows. */
+#st #mg .sh .hm>.division-lineup{display:grid!important;grid-template-rows:auto repeat(var(--roles),minmax(32px,1fr))!important;min-height:0;gap:3px}
+#st #mg .sh .division-menu{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:none!important;grid-auto-rows:minmax(72px,1fr);min-height:0;overflow:auto}
+#st #mg .sh .division-menu>button{grid-column:auto!important;min-width:0;min-height:72px}
+#st #mg .sh .division-league-tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;min-width:0;gap:3px}
+#st #mg .sh .division-league-tabs>button{flex:0 0 auto;white-space:nowrap}
+#st #mg .sh .division-league-tabs>.sm{white-space:nowrap;flex:none}
+#st #mg .sh .rank-panel{display:flex!important;flex-direction:column;min-width:0;min-height:0;overflow:hidden;gap:5px}
+#st #mg .sh .rank-panel>.hh{flex:0 0 auto;min-width:0}
+#st #mg .sh .rank-panel>.hh .sm{max-width:45%;text-align:right;white-space:normal;color:#43536d}
+#st #mg .sh :is(.rank-table,.region-table){display:flex;flex-direction:column;min-height:0;min-width:0;flex:1;overflow:hidden;--rank-cols:28px minmax(0,1fr) minmax(0,180px) 44px 62px}
+#st #mg .sh .rank-compact .rank-table{--rank-cols:20px minmax(0,1fr) minmax(0,110px) 34px 44px}
+#st #mg .sh :is(.rank-grid,.region-grid){display:grid!important;grid-template-columns:var(--rank-cols);align-items:center;text-align:left;gap:7px;padding:6px 8px;min-width:0;box-sizing:border-box}
+#st #mg .sh .region-grid{grid-template-columns:20px minmax(0,1fr) 36px 36px 48px}
+#st #mg .sh .rank-header{flex:none;min-height:32px;background:#e3eaf4!important;color:#35445d!important;border-bottom:1px solid #aab8cf;font-size:12px;font-weight:600;z-index:1}
+#st #mg .sh .rank-header>*{min-width:0;color:#35445d!important}
+#st #mg .sh .rank-scroll{flex:1;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none}
+#st #mg .sh .rank-scroll::-webkit-scrollbar{display:none}
+#st #mg .sh button.rank-row{width:100%;min-height:40px;height:auto!important;margin:0;border:0!important;border-bottom:1px solid #c9d4e4!important;border-radius:0!important;box-shadow:none!important;background:#edf2f8!important;color:#14284a!important;font:inherit;clip-path:none!important;white-space:normal;cursor:pointer}
+#st #mg .sh button.rank-row.on{background:#dce7fc!important;box-shadow:inset 3px 0 #1649d8!important}
+#st #mg .sh .rank-grid>*:nth-last-child(-n+2),#st #mg .sh .region-grid>*:nth-last-child(-n+3){text-align:right;justify-self:end}
+#st #mg .sh :is(.rank-team,.rank-region){display:flex;align-items:center;gap:6px;min-width:0;text-align:left}
+#st #mg .sh .rank-team>b,#st #mg .sh .rank-region>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#st #mg .sh .rank-team :is(svg,img){width:24px;height:24px;flex:none;object-fit:contain}
+#st #mg .sh .rank-region,#st #mg .sh .rank-region span{font-size:12px;color:#43536d!important}
+#st #mg .sh .rank-region :is(svg,img){width:20px;height:14px;object-fit:contain;flex:none}
+#st #mg .sh .rank-info{flex:none;max-height:85px;overflow:auto;color:#43536d;font-size:12px}
+#st #mg .sh .rank-note{padding:6px 8px;color:#43536d}
+#st #mg .sh .division-region{min-height:0}
+#st #mg .sh .division-region>.bxx{display:flex!important;flex-direction:column;min-height:0;min-width:0}
+#st #mg .sh .pbt>p.qth{position:sticky;top:0;z-index:5;isolation:isolate;flex:none;background:#e3eaf4!important;opacity:1!important;border-bottom:1px solid #aab8cf;border-radius:0;color:#35445d!important}
+#st #mg .sh .pbt>p.qth :is(span,b,i,u,em,button){color:#35445d!important}
+#st #mg .sh :is(.rkt,.rgt,.pst,.qtb) p:not(.qth) :is(span,small,u,i){color:#43536d!important}

@@ -1,4 +1,5 @@
-import {billingCleanup} from "./play-billing.mjs";
+import {storeRoute,storeCleanup,verifyAdCallback,registerAd} from "./store.mjs";
+import {BillingError,billingCleanup} from "./play-billing.mjs";
 import {moderationRoute} from "./online-safety.mjs";
 import {publicPage} from "./public-pages.mjs";
 import { onlineRoute, cleanupOnline, maintenance } from "./online-arena.js";
@@ -29,9 +30,9 @@ const RUTE={
 "POST /pulih":async(r,db,ip)=>{const b=await badan(r),n=cekNama(b.nama),k=cekKunci(b.kunci);await batas(db,"p:"+ip+n,8,30);await batas(db,"q:"+n,30,60);const a=await db.prepare("SELECT id,nama,pulih FROM akun WHERE kunci_nama=?").bind(n).first();if(!sama(a?.pulih||"0".repeat(64),await sidik(n+rapiK(b.kode)))||!a)throw new Gagal("kode_salah",401);if(await diblokir(db,a.id))throw new Gagal("diblokir",403);const g=acak(16),p=kodeP();await db.batch([db.prepare("UPDATE akun SET garam=?,sidik=?,pulih=? WHERE id=?").bind(g,await sidik(g+k),await sidik(n+rapiK(p)),a.id),db.prepare("DELETE FROM sesi WHERE akun=?").bind(a.id)]);return jwb({token:await buatSesi(db,a.id),nama:a.nama,id:a.id,pulih:p})},
 "POST /sandi":async(r,db,ip)=>{const a=await siapa(r,db),b=await badan(r);await batas(db,"s:"+a.id,10,10);if(!await cekSandi(a,cekKunci(b.lama)))throw new Gagal("salah",403);const g=acak(16);await db.batch([db.prepare("UPDATE akun SET garam=?,sidik=? WHERE id=?").bind(g,await sidik(g+cekKunci(b.kunci)),a.id),db.prepare("DELETE FROM sesi WHERE akun=? AND sidik<>?").bind(a.id,a.sesi)]);return jwb({ok:1})},
 "POST /keluar":async(r,db)=>{const a=await siapa(r,db);await db.prepare("DELETE FROM sesi WHERE sidik=?").bind(a.sesi).run();return jwb({ok:1})},
-"POST /hapus":async(r,db)=>{const a=await siapa(r,db),b=await badan(r);await batas(db,"h:"+a.id,10,10);if(!await cekSandi(a,cekKunci(b.kunci)))throw new Gagal("salah",403);await db.batch([...cleanupOnline(db,a.id),billingCleanup(db,a.id),...hapusAdmin(db,a.id),db.prepare("DELETE FROM simpan WHERE akun=?").bind(a.id),db.prepare("DELETE FROM sesi WHERE akun=?").bind(a.id),db.prepare("DELETE FROM coba WHERE k=? OR k=? OR k=? OR k=? OR k=? OR k=? OR (substr(k,1,2) IN ('m:','p:') AND substr(k,27)=?)").bind("n:"+a.nama.toLowerCase(),"q:"+a.nama.toLowerCase(),"s:"+a.id,"h:"+a.id,"oa:"+a.id,"oa-live:"+a.id,a.nama.toLowerCase()),db.prepare("DELETE FROM akun WHERE id=?").bind(a.id)]);return jwb({ok:1})},
+"POST /hapus":async(r,db)=>{const a=await siapa(r,db),b=await badan(r);await batas(db,"h:"+a.id,10,10);if(!await cekSandi(a,cekKunci(b.kunci)))throw new Gagal("salah",403);await db.batch([...cleanupOnline(db,a.id),...storeCleanup(db,a.id),billingCleanup(db,a.id),...hapusAdmin(db,a.id),db.prepare("DELETE FROM simpan WHERE akun=?").bind(a.id),db.prepare("DELETE FROM sesi WHERE akun=?").bind(a.id),db.prepare("DELETE FROM coba WHERE k=? OR k=? OR k=? OR k=? OR k=? OR k=? OR (substr(k,1,2) IN ('m:','p:') AND substr(k,27)=?)").bind("n:"+a.nama.toLowerCase(),"q:"+a.nama.toLowerCase(),"s:"+a.id,"h:"+a.id,"oa:"+a.id,"oa-live:"+a.id,a.nama.toLowerCase()),db.prepare("DELETE FROM akun WHERE id=?").bind(a.id)]);return jwb({ok:1})},
 "POST /detak":async(r,db)=>{const a=await siapa(r,db),b=await badan(r);return jwb(await detak(db,a.id,!!b.pergi))},
-"POST /beli":async(r,db)=>{const a=await siapa(r,db);await batas(db,"b:"+a.id,30,60);const b=await badan(r);if(typeof b.produk!=="string"||!/^[A-Za-z0-9_-]{1,40}$/.test(b.produk)||!Number.isInteger(b.harga)||b.harga<0||b.harga>200000)throw new Gagal("isi_salah");await catatBeli(db,a.id,b.produk,b.harga);return jwb({ok:1})},
+"POST /beli":async()=>{throw new Gagal("billing_disabled",403)},
 "GET /simpan":async(r,db)=>{const a=await siapa(r,db),x=await db.prepare(new URL(r.url).searchParams.has("ringkas")?"SELECT ver,ket,waktu FROM simpan WHERE akun=?":"SELECT ver,ket,waktu,data FROM simpan WHERE akun=?").bind(a.id).first();return jwb(x||{ver:0})},
 // ver: nomor simpanan server yang terakhir dilihat HP ini. Kalau server sudah lebih baru, ditolak supaya tidak menimpa HP lain
 "PUT /simpan":async(r,db)=>{const a=await siapa(r,db);await batas(db,"w:"+a.id,60,10);const b=await badan(r,MAKS);if(typeof b.data!=="string"||!b.data||!Number.isInteger(b.ver)||b.ver<0||typeof b.ket!=="string"||b.ket.length>200)throw new Gagal("isi_salah");const t=Date.now(),x=await db.prepare("INSERT INTO simpan(akun,ver,data,ket,waktu) SELECT ?1,1,?2,?3,?4 WHERE ?5=0 OR EXISTS(SELECT 1 FROM simpan WHERE akun=?1) ON CONFLICT(akun) DO UPDATE SET ver=ver+1,data=?2,ket=?3,waktu=?4 WHERE ver=?5 RETURNING ver").bind(a.id,b.data,b.ket,t,b.ver).first();if(!x){const y=await db.prepare("SELECT ver,ket,waktu FROM simpan WHERE akun=?").bind(a.id).first();throw new Gagal("beda",409,y||{ver:0})}return jwb({ver:x.ver,waktu:t})}
@@ -42,6 +43,8 @@ if(path.startsWith("/admin/")){
  const a=await siapa(r,env.DB);
  return jwb(await adminRoute(r,env.DB,a,{body:badan,Gagal,sidik,acak}));
 }
+if(path==="/store/ad-callback"&&r.method==="GET"){return jwb(await registerAd(env.DB,await verifyAdCallback(r.url,env)))}
+if(path.startsWith("/store/")){const a=await siapa(r,env.DB);if(a.perbaikan)throw new Gagal("perbaikan",503);await batas(env.DB,"store:"+a.id,60,10);return jwb(await storeRoute(r,env,a,{body:badan}))}
 if(path.startsWith("/online/")){
  const a=await siapa(r,env.DB);
  if(a.perbaikan)throw new Gagal("perbaikan",503);
@@ -52,4 +55,4 @@ if(path.startsWith("/online/")){
  }
  return jwb(await onlineRoute(r,env.DB,a,{body:badan,fail:(code,status)=>new Gagal(code,status),requireTerms:env.REQUIRE_ONLINE_TERMS==="1"}));
 }
-const f=RUTE[r.method+" "+path];if(!f)throw new Gagal("tidak_ada",404);const ip=(await sidik((r.headers.get("cf-connecting-ip")||"-")+new Date().toISOString().slice(0,10))).slice(0,24);return await f(r,env.DB,ip)}catch(e){if(e instanceof Gagal)return jwb({galat:e.message,...e.x},e.s);console.error(e?.message);return jwb({galat:"server"},500)}}};
+const f=RUTE[r.method+" "+path];if(!f)throw new Gagal("tidak_ada",404);const ip=(await sidik((r.headers.get("cf-connecting-ip")||"-")+new Date().toISOString().slice(0,10))).slice(0,24);return await f(r,env.DB,ip)}catch(e){if(e instanceof Gagal)return jwb({galat:e.message,...e.x},e.s);if(e instanceof BillingError)return jwb({galat:e.code},["billing_disabled","ads_disabled"].includes(e.code)?503:400);console.error(e?.message);return jwb({galat:"server"},500)}}};

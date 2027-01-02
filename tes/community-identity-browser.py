@@ -5,7 +5,7 @@ with sync_playwright() as p:
   b=p.chromium.launch(args=["--no-sandbox"])
   page=b.new_page(viewport={"width":980,"height":530},accept_downloads=True)
   errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
-  page.add_init_script("localStorage.setItem('ee_beli',JSON.stringify({kustom:1}));")
+  page.add_init_script("window.EE={isCommerceQa:()=>true};localStorage.setItem('ee_beli',JSON.stringify({kustom:1}));")
   page.goto((Path(__file__).resolve().parents[1]/"game/index.html").as_uri(),wait_until="domcontentloaded")
   page.wait_for_timeout(400)
   assert not errors,errors

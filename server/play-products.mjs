@@ -1,5 +1,5 @@
-// Proposed non-consumable Google Play one-time products. Prices are reference IDR values only.
-export const PRODUCTS=Object.freeze([
+// Google Play one-time products. Prices are proposed IDR only; client uses Google Play localized prices.
+const BASE=[
   {
     "productId": "ee_arsip",
     "name": "Arsip Karier",
@@ -96,4 +96,14 @@ export const PRODUCTS=Object.freeze([
       "kustom"
     ]
   }
+];
+
+const skins=["arsip","sorot","dinding"];
+export const PRODUCTS=Object.freeze([
+ ...BASE,{productId:"ee_iklan",name:"Remove Ads",priceIDR:25000,grants:["iklan"]},
+ ...skins.flatMap(s=>[
+ {productId:"ee_premium_"+s,name:"Empire Premium - "+s,priceIDR:49000,grants:[s,"kustom","iklan","premium"]},
+ {productId:"ee_elite_"+s,name:"Empire Elite - "+s,priceIDR:79000,grants:[s,"kustom","iklan","premium","elite","moba","royale"]}
+ ]),
+ ...[25,100,500].map(cash=>({productId:"ee_cash_"+cash,name:"Kas "+cash+" juta",cash,grants:[]}))
 ]);

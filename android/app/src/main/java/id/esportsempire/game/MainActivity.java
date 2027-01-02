@@ -36,6 +36,7 @@ public class MainActivity extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> tunggu;
     private byte[] ekspor;
+    private StoreBridge store;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -80,9 +81,10 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(true); // gambar yang dipilih pemain dibaca lewat content://
         web.setWebViewClient(new Klien());
         web.setWebChromeClient(new Pemilih());
+        store = new StoreBridge(this);
         web.addJavascriptInterface(new Jembatan(), "EE");
         // uji: dipakai tes emulator supaya tidak membuat akun sungguhan. Tidak memberi akses ke server.
-        web.loadUrl(ASAL + "index.html" + (!BuildConfig.PLAY_RELEASE && getIntent().getBooleanExtra("uji", false) ? "?uji=1" : ""));
+        web.loadUrl(ASAL + "index.html" + (BuildConfig.COMMERCE_QA && getIntent().getBooleanExtra("uji", false) ? "?uji=1" : ""));
 
         if (Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(0, this::kembali);
@@ -169,7 +171,14 @@ public class MainActivity extends Activity {
     /** Dipanggil game untuk menyimpan gambar buatan pemain. Lokasinya dipilih pemain sendiri. */
     private class Jembatan {
         @JavascriptInterface
-        public boolean isTestBuild() { return !BuildConfig.PLAY_RELEASE; }
+        public boolean isTestBuild() { return BuildConfig.COMMERCE_QA; }
+        @JavascriptInterface public boolean isCommerceQa() { return BuildConfig.COMMERCE_QA && getIntent().getBooleanExtra("uji",false); }
+        @JavascriptInterface public boolean commerceAvailable() { return store != null && store.available(); }
+        @JavascriptInterface public void storeInit(String products) { if(products!=null && products.length()<10000)runOnUiThread(()->store.init(products)); }
+        @JavascriptInterface public void storeBuy(String sku,String binding) {runOnUiThread(()->store.buy(sku,binding));}
+        @JavascriptInterface public void storeRestore() {runOnUiThread(()->store.restore());}
+        @JavascriptInterface public void storePrivacy() {runOnUiThread(()->store.privacy());}
+        @JavascriptInterface public void storeAd(String nonce) {runOnUiThread(()->store.ad(nonce));}
 
         @JavascriptInterface
         public void info(String page) {
@@ -199,6 +208,9 @@ public class MainActivity extends Activity {
         }
     }
 
+    void storeEvent(String json) {
+        runOnUiThread(()->{if(web!=null)web.evaluateJavascript("window.EEStoreNative&&window.EEStoreNative("+json+")",null);});
+    }
     private static String jenis(String f) {
         if (f.endsWith(".html")) return "text/html";
         if (f.endsWith(".js")) return "text/javascript";
@@ -256,10 +268,12 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (web != null) { web.resumeTimers(); web.onResume(); }
+        if (store != null) store.resume();
     }
 
     @Override
     protected void onDestroy() {
+        if (store != null) store.close();
         if (web != null) { web.destroy(); web = null; }
         super.onDestroy();
     }

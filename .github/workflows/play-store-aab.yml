@@ -1,11 +1,9 @@
 name: Play Store AAB (closed test candidate)
 on:
-  push:
-    branches: ['release/play-0.1.111']
   workflow_dispatch:
     inputs:
       version_code:
-        description: "Unique versionCode above all distributed builds (currently >110)"
+        description: "Unique versionCode above all distributed builds (currently >113)"
         required: true
         type: string
 permissions:
@@ -35,8 +33,11 @@ jobs:
           node --test tes/online-*.test.mjs
           node alat/katalog_cek.js
       - name: Build non-production APK for existing Android regression
+        env:
+          NO: ${{ inputs.version_code }}
         run: |
-          NO=111 gradle -p android assembleRelease --stacktrace
+          [[ "$NO" =~ ^[1-9][0-9]{0,8}$ ]] && (( NO > 113 ))
+          EE_COMMERCE_QA=1 gradle -p android assembleRelease --stacktrace
           cp android/app/build/outputs/apk/release/app-release.apk candidate-test.apk
       - name: Enable KVM
         run: |
@@ -75,7 +76,10 @@ jobs:
       - name: Build and verify signed production bundle
         env:
           PLAY_RELEASE: '1'
-          NO: ${{ github.event_name == 'push' && '111' || inputs.version_code }}
+          EE_COMMERCE: ${{ vars.EE_COMMERCE }}
+          EE_ADMOB_APP_ID: ${{ vars.EE_ADMOB_APP_ID }}
+          EE_ADMOB_REWARDED_UNIT: ${{ vars.EE_ADMOB_REWARDED_UNIT }}
+          NO: ${{ inputs.version_code }}
           PLAY_KEY_B64: ${{ secrets.PLAY_UPLOAD_KEYSTORE_BASE64 }}
           KUNCI_SANDI: ${{ secrets.PLAY_UPLOAD_KEYSTORE_PASSWORD }}
           KUNCI_ALIAS: ${{ secrets.PLAY_UPLOAD_KEY_ALIAS }}
@@ -84,7 +88,7 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
-          [[ "$NO" =~ ^[1-9][0-9]{0,8}$ ]] && (( NO > 110 ))
+          [[ "$NO" =~ ^[1-9][0-9]{0,8}$ ]] && (( NO > 113 ))
           test -n "$PLAY_KEY_B64" && test -n "$KUNCI_SANDI" && test -n "$KUNCI_ALIAS"
           expected=$(printf '%s' "$EXPECTED_CERT" | tr -d '[:space:]:' | tr '[:lower:]' '[:upper:]')
           [[ "$expected" =~ ^[0-9A-F]{64}$ ]]

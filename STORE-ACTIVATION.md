@@ -1,0 +1,21 @@
+# Esports Empire — Store Economy & Package Fix
+
+Base: main a14d04c7790592d5a8bb38e34f7b17dc9170ef2c (v0.1.113). The patch prepares the next version but does not deploy any financial services.
+
+## What's changed
+- Public APK / AAB never expose testing-mode purchases or unrestricted balance addition. Private QA is compiled separately and is never the released APK.
+- Tap + next to club cash or open Store > Kas. Ads reward Rp1 million; purchased consumable virtual career cash: Rp25 million / Rp100 million / Rp500 million. No ranked OVR change.
+- Empire Elite explicitly lists and grants a chosen profile skin, **Customization Pack**, Remove Ads, Rimba Neon, Alien Invasion and Premium ownership. The six package SKUs encode the skin choice.
+- Real prices come only from Play ProductDetails. When Google services or product SKUs are not configured, the UI honestly shows unavailable. No trial money is granted.
+- Consent-aware native providers are compiled only when explicitly enabled. Verified Google Play receipts and AdMob SSV callback issue cash credits, assigned to one career; local save applies each receipt once. This is still an offline career simulation, not a fully server-authoritative financial ledger. User-modified/rolled-back offline saves cannot be made tamper-proof without redesigning all career simulation server-side. Ranked online is not based on purchased cash.
+
+## Activation checklist (do not enable early)
+1. In Play Console, create one-time products for all entries in server/play-products.mjs. Cosmetic and package products are nonconsumables. Cash SKUs ee_cash_25, ee_cash_100, ee_cash_500 are consumables. Set actual cash SKU prices in the console; no cash prices assumed here. Set only one active purchase offer each initially. Map currencies automatically through Play. Existing reference package prices Rp49,000 and Rp79,000 are unchanged.
+2. Create AdMob app for id.esportsempire.game and rewarded ad unit with reward amount 1 and reward item career_cash. Configure SSV URL https://esports-empire.ilhamramdhani763-dc9.workers.dev/store/ad-callback. Set privacy/consent messages in AdMob. Add actual app and ad unit IDs to GitHub repo Variables EE_ADMOB_APP_ID and EE_ADMOB_REWARDED_UNIT. Leave EE_COMMERCE unset until those IDs are confirmed.
+3. Deploy additive D1 schema and server code to staging first. Configure service account with scoped Android Publisher access as an encrypted Worker secret PLAY_SERVICE_ACCOUNT_JSON; never commit secret JSON or upload key. Set server ADMOB_REWARDED_UNIT to matching unit. Do not set production PLAY_BILLING_ENABLED / PLAY_REFUND_QA / ADMOB_REWARDED_ENABLED until full provider integration tests pass.
+4. Compile enabled commerce candidate using EE_COMMERCE=1 (Play-signed AAB, actual IDs required), run license tester Google Play checkout/restore, pending/canceled payments, Google verified SSV, consent + privacy option workflow, and physical devices. Confirm one-time SKUs, price, account bindings, Google receipt fields, reward signature format, and expiry. Implement/verify real-time developer notifications and voided purchase/revocation policy before setting PLAY_REFUND_QA=1. No real checkout or ad delivery has been tested in this workspace.
+5. Publish release only after successful QA and update Data Safety/privacy policy for ads and billing. AdMob reward cash is virtual and cannot be withdrawn, transferred, exchanged for real money or used as stakes. Real purchases never increase ranked OVR. Prior inflated test saves are not automatically reset.
+6. The public APK/AAB default commerce-disabled flavor still shows Store and never grants purchase from test mode. Existing private UI regression uses EE_COMMERCE_QA=1 only inside an isolated CI build. AAB workflow build on release/main must use a fresh version code (above 113 and any later Play Console build).
+
+## Local verification
+Run `node --test tes/online-*.test.mjs`; includes SKU consistency, entitlement verification, SSV cryptographic signature tests, repeat grant protection, test gating, and UI template rendering checks. These are local model/provider-mocking tests, not actual payments or Ads. Android SDK/Gradle and real provider configuration are not available in this environment, so no new APK/AAB is claimed.

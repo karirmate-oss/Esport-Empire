@@ -2,11 +2,18 @@ plugins { id 'com.android.application' }
 
 def nomor = (System.getenv('NO') ?: System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
 def playRelease = System.getenv('PLAY_RELEASE') == '1'
+def commerceQa = !playRelease && System.getenv('EE_COMMERCE_QA') == '1'
+def commerceLive = playRelease && System.getenv('EE_COMMERCE') == '1'
+def adAppId = System.getenv('EE_ADMOB_APP_ID') ?: ''
+def adUnit = commerceLive ? (System.getenv('EE_ADMOB_REWARDED_UNIT') ?: '') : ''
+if (commerceLive && (!(adAppId ==~ /ca-app-pub-\d{16}~\d{10}/) || !(adUnit ==~ /ca-app-pub-\d{16}\/\d{10}/))) {
+    throw new GradleException("Real AdMob application and rewarded unit IDs required for commerce build")
+}
 if (playRelease) {
     ['KUNCI_FILE','KUNCI_SANDI','KUNCI_ALIAS','NO'].each { k ->
         if (!System.getenv(k)) throw new GradleException("Play release requires "+k)
     }
-    if (nomor <= 110) throw new GradleException("Play release versionCode must exceed latest distributed APK (110)")
+    if (nomor <= 113) throw new GradleException("Play release versionCode must exceed latest distributed APK (113)")
     if (!file(System.getenv('KUNCI_FILE')).isFile() || file(System.getenv('KUNCI_FILE')).canonicalFile == file('../uji.keystore').canonicalFile) {
         throw new GradleException("Play release requires a private upload keystore, not uji.keystore")
     }
@@ -21,12 +28,18 @@ android {
         minSdk 26
         targetSdk 36
         buildConfigField 'boolean', 'PLAY_RELEASE', playRelease.toString()
+        buildConfigField 'boolean', 'COMMERCE_QA', commerceQa.toString()
+        buildConfigField 'String', 'ADMOB_REWARDED_UNIT', '"'+adUnit+'"'
         manifestPlaceholders = [allowBackup: playRelease ? 'false' : 'true']
         versionCode nomor
         versionName "0.1.$nomor"
     }
     // File game dipakai langsung dari folder game/, tidak disalin.
-    sourceSets { main { assets.srcDirs = ['../../game'] } }
+    sourceSets { main {
+        assets.srcDirs = ['../../game']
+        java.srcDirs += [commerceLive ? 'src/commerce/java' : 'src/noCommerce/java']
+        if (commerceLive) manifest.srcFile 'src/commerce/AndroidManifest.xml'
+    } }
     // Kunci khusus versi uji supaya APK baru bisa menimpa APK lama. Rilis Play Store wajib pakai kunci lain.
     signingConfigs {
         // Kunci rilis Play Store tidak disimpan di repo ini. Diisi lewat variabel lingkungan saat membuat AAB.
@@ -48,4 +61,13 @@ android {
     buildTypes { release { minifyEnabled false; signingConfig playRelease ? signingConfigs.toko : signingConfigs.uji } }
     buildFeatures { buildConfig true }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+if (commerceLive) {
+    dependencies {
+        implementation 'com.android.billingclient:billing:8.0.0'
+        implementation 'com.google.android.gms:play-services-ads:25.6.0'
+        implementation 'com.google.android.ump:user-messaging-platform:4.0.0'
+    }
+    android.defaultConfig.manifestPlaceholders.admobAppId = adAppId
 }

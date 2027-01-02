@@ -20,10 +20,20 @@ jobs:
       # lanjut dari APK lokal terakhir (0.1.64), supaya versi GitHub selalu bisa dipasang di atasnya
       - name: Nomor versi
         run: echo "NO=$((GITHUB_RUN_NUMBER + 38))" >> "$GITHUB_ENV"
-      - name: Periksa katalog efek
-        run: node alat/katalog_cek.js
+      - uses: actions/setup-node@v4
+        with: { node-version: '24' }
+      - name: Regression tests and asset catalog
+        run: |
+          for file in game/*.js server/*.js server/*.mjs; do node --check "$file"; done
+          node --test tes/online-*.test.mjs
+          node alat/katalog_cek.js
       - name: Build
         run: gradle -p android assembleRelease bundleRelease --stacktrace && ls -la android/app/build/outputs/bundle/release && cp android/app/build/outputs/apk/release/app-release.apk Esports-Empire-0.1.${{ env.NO }}.apk
+      - name: Build private commerce QA APK
+        run: |
+          mkdir -p qa
+          EE_COMMERCE_QA=1 gradle -p android assembleRelease --stacktrace
+          cp android/app/build/outputs/apk/release/app-release.apk qa/candidate.apk
       - name: Aktifkan KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
@@ -38,9 +48,15 @@ jobs:
           cores: 4
           ram-size: 4096M
           emulator-options: -no-window -gpu swangle_indirect -noaudio -no-boot-anim
-          script: python3 tes/android.py Esports-Empire-0.1.${{ env.NO }}.apk
-      - name: Simpan screenshot dan APK ke cabang hasil-uji
+          script: python3 tes/android.py qa/candidate.apk
+      - uses: actions/upload-artifact@v4
         if: always()
+        with:
+          name: Android-QA-screenshots
+          path: layar/*.png
+          if-no-files-found: ignore
+      - name: Simpan screenshot dan APK ke cabang hasil-uji
+        if: success()
         run: |
           mkdir -p hasil && cp *.apk layar/*.png hasil/ 2>/dev/null || true
           cd hasil && git init -q -b hasil-uji && git add -A
@@ -48,4 +64,4 @@ jobs:
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" hasil-uji
       - name: Rilis uji
         env: { GH_TOKEN: '${{ github.token }}' }
-        run: gh release create v0.1.${{ env.NO }} *.apk --prerelease --title "Esports Empire 0.1.${{ env.NO }} (uji)" --notes "APK uji untuk Android 8 ke atas."
+        run: gh release create v0.1.${{ env.NO }} *.apk --prerelease --title "Esports Empire 0.1.${{ env.NO }} (preview)" --notes "APK preview Android 8 ke atas. Pembelian simulasi dinonaktifkan."

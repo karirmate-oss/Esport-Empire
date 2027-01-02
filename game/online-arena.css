@@ -302,3 +302,7 @@
 
 .oa-ident-photo{height:30px;width:30px;border-radius:6px;flex-shrink:0;overflow:hidden}
 .oa-ident-player{display:flex;align-items:center;gap:6px;min-width:0;overflow-wrap:anywhere}
+
+#st #mg .oa-br-prep {background:linear-gradient(145deg,color-mix(in srgb,var(--tp) 23%,#eef2f7),#dae2ee);border-top:3px solid var(--tb)}
+#st #mg .oa-br-prep .oa-br-event {display:block;color:var(--tp);font:italic 700 13px/1.2 var(--cp-display);margin-bottom:3px}
+#st #mg .oa-br-prep .pbg button[aria-pressed=true],#st #mg .oa-br-prep .pbx button {background:var(--tp)!important;border-color:var(--tb)!important;color:white!important}

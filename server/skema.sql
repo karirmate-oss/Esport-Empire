@@ -121,3 +121,15 @@ CREATE TABLE IF NOT EXISTS blokir(akun INTEGER PRIMARY KEY,alasan TEXT NOT NULL,
 CREATE TABLE IF NOT EXISTS admin(akun INTEGER PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS atur(k TEXT PRIMARY KEY,v TEXT NOT NULL,waktu INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS catatan(id INTEGER PRIMARY KEY AUTOINCREMENT,waktu INTEGER NOT NULL,admin TEXT NOT NULL,aksi TEXT NOT NULL,sasaran TEXT NOT NULL);
+
+-- Verified Store credit ledger, not part of multiplayer OVR. Cash is assigned to one career.
+CREATE TABLE IF NOT EXISTS store_credit (
+ id TEXT PRIMARY KEY, akun INTEGER NOT NULL, amount INTEGER NOT NULL CHECK(amount IN (1,25,100,500)),
+ source TEXT NOT NULL CHECK(source IN ('ad','play')), career TEXT, ready INTEGER NOT NULL CHECK(ready IN (0,1)),
+ created INTEGER NOT NULL, ad_nonce TEXT UNIQUE
+);
+CREATE INDEX IF NOT EXISTS store_credit_account ON store_credit(akun,career,ready);
+CREATE TABLE IF NOT EXISTS store_ad (
+ nonce TEXT PRIMARY KEY, akun INTEGER NOT NULL, career TEXT NOT NULL, created INTEGER NOT NULL, expires INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS store_ad_account ON store_ad(akun,created);

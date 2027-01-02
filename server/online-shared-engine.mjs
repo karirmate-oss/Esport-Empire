@@ -17,7 +17,7 @@ function brRoster(t,key){
 }
 export function makeMoba(s,p){
  const teams=p.keys.map((k,i)=>mobaRoster(s.teams[k],p.picks[i])),seed=hash(s.seed,p.keys.join("/")+"/"+p.game);
- const config={teams,seed};const g=startMatch("m",config);
+ const config={teams,seed,recallRules:2};const g=startMatch("m",config);
  // Both human managers are allowed to respond to tactical decision events. NPC defaults.
  g.tanyaSides=p.keys.map(k=>s.teams[k].account!==null);config.tanyaSides=[...g.tanyaSides];
  p.config=config;p.engine=saveMatch("m",g);p.steps=0;p.commandsLog=[];p.final=null;p.eval=Sys.evaluate(...teams).x;

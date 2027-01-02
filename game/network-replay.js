@@ -16,7 +16,7 @@ const NetworkReplay=(()=>{
   const {Sim,Sys,BR}=engines,c=structuredClone(record.config),m=record.kind==="m";
   let g;
   if(m){const ev=Sys.evaluate(...c.teams);g=Sim.create([ev.a.U,ev.b.U].map((u,i)=>u.map((p,j)=>({...p,id:Sys.HR.indexOf(c.teams[i].hs[j])}))),c.seed);
-   g.tac=[1,1];g.tanya=0;g.ct=c.teams.map(t=>t.coach?.tak??45);g.tanyaSides=c.tanyaSides||[true,true];
+   g.recallRules=c.recallRules===2?2:1;g.tac=[1,1];g.tanya=0;g.ct=c.teams.map(t=>t.coach?.tak??45);g.tanyaSides=c.tanyaSides||[true,true];
   }else g=BR.create(c.teams,c.seed,c.map);
   let step=0,at=0;
   const cmds=record.commands;
