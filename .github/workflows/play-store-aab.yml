@@ -1,7 +1,7 @@
 name: Play Store AAB (closed test candidate)
 on:
   push:
-    branches: ['release/play-0.1.111']
+    branches: ['release/play-0.1.113']
   workflow_dispatch:
     inputs:
       version_code:
@@ -36,7 +36,7 @@ jobs:
           node alat/katalog_cek.js
       - name: Build non-production APK for existing Android regression
         run: |
-          NO=111 gradle -p android assembleRelease --stacktrace
+          NO=113 gradle -p android assembleRelease --stacktrace
           cp android/app/build/outputs/apk/release/app-release.apk candidate-test.apk
       - name: Enable KVM
         run: |
@@ -75,7 +75,7 @@ jobs:
       - name: Build and verify signed production bundle
         env:
           PLAY_RELEASE: '1'
-          NO: ${{ github.event_name == 'push' && '111' || inputs.version_code }}
+          NO: ${{ github.event_name == 'push' && '113' || inputs.version_code }}
           PLAY_KEY_B64: ${{ secrets.PLAY_UPLOAD_KEYSTORE_BASE64 }}
           KUNCI_SANDI: ${{ secrets.PLAY_UPLOAD_KEYSTORE_PASSWORD }}
           KUNCI_ALIAS: ${{ secrets.PLAY_UPLOAD_KEY_ALIAS }}
